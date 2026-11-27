@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "raasta",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    // Self-reference binding required by OpenNext; must match "name".
+    { "binding": "WORKER_SELF_REFERENCE", "service": "raasta" }
+  ],
+  "observability": { "enabled": true }
+  // Secrets (SUPABASE_SECRET_KEY, ANTHROPIC_API_KEY, INNGEST_*, ...) are set with `wrangler secret put`, never here.
+}

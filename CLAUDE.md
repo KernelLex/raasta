@@ -1,0 +1,35 @@
+@AGENTS.md
+
+# Raasta: conventions for Claude Code
+
+Full spec: **BUILD.md**. Owner decisions and spec deviations: **DECISIONS.md** (wins over BUILD.md). Status: **PROGRESS.md**.
+Build one phase at a time. After each phase: `pnpm typecheck && pnpm lint && pnpm test` (+ integration/e2e), update PROGRESS.md, commit, then stop and report.
+
+## Stack (as built)
+- Next.js 16.4 App Router on **Cloudflare Workers** via OpenNext (D-005). `proxy.ts` replaces middleware; `cacheComponents` is off (D-007).
+- Supabase (project `raasta`, Mumbai): migrations in `supabase/migrations`, push with `pnpm db:push`, regenerate types with `pnpm db:types`.
+- Inngest for anything > ~10 s; progress goes to the `tasks` table → Realtime → `components/app/task-progress.tsx`.
+- pnpm workspace: root app + `harvester/` + `extension/` (stubs until Phases 3b / 6).
+
+## Rules (BUILD.md §19–20)
+- TypeScript strict, no `any` in `lib/`. Zod at every boundary (env, API input, AI output, external API responses).
+- Server Actions for mutations; route handlers only for `/api/inngest`, `/api/render`, `/api/extension`, `/callback`.
+- **AI:** only through `lib/ai` (`ai()` / `runAI`). One task per file in `lib/ai/tasks` with a prompt, zod schema and a mocked-provider unit test. Never call a provider SDK elsewhere. `runAI` always runs `checkQuota` and writes `ai_usage`.
+- Model IDs only in `lib/ai/router.ts`; prices only in `lib/ai/cost.ts`.
+- **Budget:** $10/month hard cap on all AI, admin included (D-002). Grok is off (`XAI_ENABLED=false`, D-003); Grok tasks fall back to Claude.
+- Wrap JDs, web pages and READMEs with `wrapUntrusted()`. No user PII in search queries. Contact block stripped before critique.
+- Never fabricate resume content; never auto-submit applications; never scrape LinkedIn/Indeed/Naukri/Glassdoor/Wellfound; no Meta API (D-006).
+- `createAdminClient()` (secret key) only in Inngest functions, admin routes, metering and the auth callback. Everything else uses RLS-scoped clients.
+- New tables: enable RLS and grant explicitly (default privileges are revoked).
+- Logs never contain resume text or PII. Test fixtures are synthetic people only; real resumes go in `tests/fixtures/private/` (gitignored).
+
+## UI (BUILD.md §3A): minimal, cozy, very clean
+- Only tokens from `lib/ui/tokens.css` (Tailwind's default palette is removed). Sizes: `text-meta/body/lead/section/title/hero`. Radii: `rounded-chip/control/card`.
+- One `variant="primary"` button per view. Cards: border, no shadow. Lucide icons, stroke 1.5. Sentence case, no emoji.
+- Use `components/ui/*` and `components/app/*`; check new screens on `/styleguide` and against §3A.5 before calling them done.
+- Resume templates (Phase 4) are exempt: ATS rules win.
+
+## Commands
+- `pnpm dev` · `pnpm inngest:dev` (second terminal) · `pnpm build`
+- `pnpm test` · `pnpm test:integration` (`RUN_LIVE_AI=1` for one real Claude call) · `pnpm test:e2e` (`E2E_INNGEST=1` with the Inngest dev server)
+- `pnpm preview` / `pnpm deploy`: Cloudflare (needs `wrangler login`; on Windows needs Developer Mode, or use CI)

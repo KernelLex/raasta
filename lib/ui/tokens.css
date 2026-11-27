@@ -1,0 +1,38 @@
+/*
+ * Raasta design tokens (BUILD.md §3A.2). The ONLY colors, radii and shadows the UI may use.
+ * Shared by the web app (app/globals.css) and the extension. Contrast is checked by tests/unit/contrast.test.ts.
+ */
+:root,
+.light {
+  --background: #faf7f2;
+  --card: #fffdf9;
+  --muted: #f3eee6;
+  --border: #e7e0d5;
+  --foreground: #2b2622;
+  --muted-foreground: #6e655c;
+  --primary: #4a6b52;
+  --primary-foreground: #ffffff;
+  --warning: #8a5f0e;
+  --destructive: #b04a2f;
+  --paper: #ffffff;
+  --shadow-pop: 0 8px 24px rgb(43 38 34 / 0.08);
+  --shadow-paper: 0 2px 12px rgb(43 38 34 / 0.08);
+  color-scheme: light;
+}
+
+.dark {
+  --background: #1c1917;
+  --card: #24201d;
+  --muted: #2c2724;
+  --border: #38312c;
+  --foreground: #ede7df;
+  --muted-foreground: #a89f94;
+  --primary: #8fb596;
+  --primary-foreground: #1c1917;
+  --warning: #d9a94a;
+  --destructive: #e08a70;
+  --paper: #ffffff;
+  --shadow-pop: 0 8px 24px rgb(0 0 0 / 0.35);
+  --shadow-paper: 0 2px 12px rgb(0 0 0 / 0.4);
+  color-scheme: dark;
+}

@@ -1,0 +1,8 @@
+{
+  "name": "@raasta/extension",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Chrome extension (WXT, MV3). Stub until Phase 6.",
+  "scripts": { "typecheck": "echo \"extension: stub\"", "test": "echo \"extension: no tests yet\"" }
+}

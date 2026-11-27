@@ -1,0 +1,93 @@
+import { describe, expect, it, vi } from "vitest";
+import { AIOutputError, AIRefusalError, QuotaExceededError } from "@/lib/ai/errors";
+import { MODELS, resolveRoutes } from "@/lib/ai/router";
+import type { RunDeps } from "@/lib/ai/run";
+import { runPing } from "@/lib/ai/tasks/ping";
+import { emptyUsage, type ProviderCall } from "@/lib/ai/types";
+
+const okUsage = { ...emptyUsage(), inputTokens: 100, outputTokens: 20 };
+
+function makeDeps(providers: Partial<Record<"anthropic" | "xai", ProviderCall>>, extra: Partial<RunDeps> = {}) {
+  const rows: Parameters<RunDeps["recordUsage"]>[0][] = [];
+  const deps: RunDeps = {
+    checkQuota: vi.fn(async () => {}),
+    recordUsage: vi.fn(async (row) => {
+      rows.push(row);
+    }),
+    providers: {
+      anthropic: providers.anthropic ?? (async () => { throw new Error("anthropic not mocked"); }),
+      xai: providers.xai ?? (async () => { throw new Error("xai not mocked"); }),
+    },
+    xaiEnabled: true,
+    now: () => 1_000,
+    ...extra,
+  };
+  return { deps, rows };
+}
+
+const claudeOk: ProviderCall = async (route) => ({
+  text: JSON.stringify({ ok: true, echo: "hello" }),
+  model: route.model,
+  usage: okUsage,
+  stopReason: "end_turn",
+});
+
+describe("runAI", () => {
+  it("returns validated output and writes one usage row with cost", async () => {
+    const { deps, rows } = makeDeps({ anthropic: claudeOk });
+    const res = await runPing("hello", "user-1", deps);
+    expect(res.output).toEqual({ ok: true, echo: "hello" });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ userId: "user-1", task: "ping", provider: "anthropic", model: MODELS.haiku, ok: true });
+    expect(rows[0].costUsd).toBeCloseTo((100 * 0.1 + 20 * 0.5) / 1e6, 9);
+  });
+
+  it("checks the quota before calling any provider", async () => {
+    const provider = vi.fn(claudeOk);
+    const { deps } = makeDeps(
+      { anthropic: provider },
+      { checkQuota: async () => { throw new QuotaExceededError("task_daily_limit", "ping"); } },
+    );
+    await expect(runPing("hi", "user-1", deps)).rejects.toBeInstanceOf(QuotaExceededError);
+    expect(provider).not.toHaveBeenCalled();
+  });
+
+  it("rejects output that doesn't match the schema", async () => {
+    const bad: ProviderCall = async (r) => ({ text: '{"ok":"yes"}', model: r.model, usage: okUsage, stopReason: "end_turn" });
+    const { deps, rows } = makeDeps({ anthropic: bad });
+    await expect(runPing("hi", "user-1", deps)).rejects.toBeInstanceOf(AIOutputError);
+    expect(rows[0]).toMatchObject({ ok: false, error: "schema_mismatch" });
+  });
+
+  it("surfaces refusals", async () => {
+    const refuse: ProviderCall = async (r) => ({ text: "", model: r.model, usage: okUsage, stopReason: "refusal", refusalCategory: "cyber" });
+    const { deps } = makeDeps({ anthropic: refuse });
+    await expect(runPing("hi", "user-1", deps)).rejects.toBeInstanceOf(AIRefusalError);
+  });
+
+  it("falls back from Grok to Claude on a retryable error, logging both calls", async () => {
+    const grokDown: ProviderCall = async () => { throw Object.assign(new Error("overloaded"), { status: 503 }); };
+    const { deps, rows } = makeDeps({ xai: grokDown, anthropic: claudeOk });
+    const res = await runPing("hello", "user-1", deps, "ping_grok");
+    expect(res.provider).toBe("anthropic");
+    expect(rows.map((r) => [r.provider, r.ok])).toEqual([["xai", false], ["anthropic", true]]);
+    expect(rows[0].error).toBe("Error (HTTP 503)");
+  });
+
+  it("does not fall back on a non-retryable error", async () => {
+    const bad: ProviderCall = async () => { throw Object.assign(new Error("bad request"), { status: 400 }); };
+    const anthropic = vi.fn(claudeOk);
+    const { deps } = makeDeps({ xai: bad, anthropic });
+    await expect(runPing("hi", "user-1", deps, "ping_grok")).rejects.toThrow("bad request");
+    expect(anthropic).not.toHaveBeenCalled();
+  });
+
+  it("skips Grok entirely while XAI_ENABLED=false (D-003)", async () => {
+    const xai = vi.fn(claudeOk);
+    const { deps } = makeDeps({ xai, anthropic: claudeOk }, { xaiEnabled: false });
+    const res = await runPing("hello", "user-1", deps, "ping_grok");
+    expect(res.provider).toBe("anthropic");
+    expect(xai).not.toHaveBeenCalled();
+    expect(resolveRoutes("recruiter_critique", { xaiEnabled: false }).map((r) => r.model)).toEqual([MODELS.sonnet]);
+  });
+});

@@ -32,3 +32,13 @@ tests/fixtures/private/
 *.log
 .DS_Store
 Thumbs.db
+
+# playwright
+.playwright/
+blob-report/
+
+# build output
+.open-next/
+cloudflare-env.d.ts
+.dev.vars
+test-results/

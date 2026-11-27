@@ -35,3 +35,32 @@ The owner can't add an xAI key right now.
 - Project `raasta`, ref `ourxrqurpqpctmkakcsc`, region `ap-south-1` (Mumbai), created with the Supabase CLI.
 - Migrations are pushed with the Supabase CLI (`supabase link` + `supabase db push`), so `.env.local` also holds `SUPABASE_PROJECT_REF` and `SUPABASE_DB_PASSWORD` (local only).
 - Email signups require confirmation (Supabase default, verified). That's what makes the `ADMIN_EMAILS` rule safe.
+
+## D-005 · 2026-11-28 · Host on Cloudflare Workers, not Vercel
+- The Next.js app runs on Cloudflare Workers through the OpenNext adapter (`@opennextjs/cloudflare`, `wrangler.jsonc`, `open-next.config.ts`). Replaces "on Vercel" in BUILD.md §2, §3, §6 and §17 ("Deploy a Vercel preview" → "deploy a Cloudflare preview").
+- No R2 incremental cache yet (pages are per-user and dynamic). Secrets go in with `wrangler secret put`.
+- **Windows:** the OpenNext build needs to create symbolic links, which Windows blocks unless Developer Mode is on. CI (`.github/workflows/ci.yml`, Linux) runs the Cloudflare build on every push instead, and deploys can run from there too.
+- Watch in later phases: `@react-pdf/renderer`, `pdf-lib`, `unpdf`, `mammoth` and `docx` must work on Workers with `nodejs_compat`. If one doesn't, render in an Inngest step or a Supabase Edge Function.
+- The harvester (§9A) still needs an always-on host (Railway / Fly.io / small VPS). Workers can't run long crawls.
+
+## D-006 · 2026-11-28 · No Meta / Instagram Graph API
+The owner can't use Meta's API. `instagram_graph` is dropped from §9A.2 and the Meta env vars from §4. Instagram coverage comes from:
+1. **Search-API snippets** (`site:instagram.com` hiring queries, via `SEARCH_API_PROVIDER`), resolved to the official listing (§9A.4 step 5), the same way as LinkedIn.
+2. **Cross-posts:** the same job pages post to Telegram channels and blogs, which the harvester reads anyway.
+3. **`instagram_vendor` (Apify)** stays possible but is off (`APIFY_DAILY_BUDGET_USD=0`) under the $10/month cap (D-002).
+The Phase 3b target "≥ 100 IG pages/hashtags" becomes "IG covered via search snippets + cross-posts". The recall audit (§9A.8) measures whether that's enough.
+
+## D-007 · 2026-11-28 · Next.js 16.4: `cacheComponents` off, `proxy.ts` instead of middleware
+- `create-next-app` now turns on Cache Components, which makes every cookie read outside a `<Suspense>` boundary a build error. Nearly every page here reads the signed-in user, so it's off. It can be adopted per route later if speed needs it.
+- Next 16 renamed `middleware.ts` to `proxy.ts`. Session refresh and route guarding live there (`lib/supabase/proxy.ts`).
+
+## D-008 · 2026-11-28 · Phase 0 implementation notes
+- **Claude server tools:** `web_search_20260209` / `web_fetch_20260209` (the current versions for Sonnet/Haiku 5.5) instead of the `_20260318` names in §8.2.
+- **Refusal fallback:** Sonnet 5.5 calls go through the beta endpoint with `fallbacks: "default"` (server-side fallback on refusals). Cost is computed from the model that actually answered.
+- **shadcn/ui:** components are written by hand in shadcn's style (cva + tailwind-merge) in `components/ui`, instead of running the shadcn CLI, so they use only the §3A tokens. Tailwind's default palette is removed in `app/globals.css`, so off-token colors don't exist.
+- **Tests:** `pnpm test` = unit tests (no network, CI-safe). `pnpm test:integration` = real Supabase (+ one live Claude call with `RUN_LIVE_AI=1`). `pnpm test:e2e` = Playwright against the dev server (+ the Inngest/Realtime demo with `E2E_INNGEST=1`).
+- **Admin rule:** checked on every sign-in (password sign-in and `/callback`). It also demotes when an email is removed from `ADMIN_EMAILS`.
+- **Extra env:** `NEXT_PUBLIC_GOOGLE_SIGNIN` hides the Google button until the provider is on; `INNGEST_DEV=1` for local runs.
+
+## D-009 · 2026-11-28 · Sign-up emails need our own email sender before launch
+Supabase's built-in email sender only delivers to the project's own team members, a few per hour. Confirmation emails to real users need custom SMTP. Plan: Resend, moved from Phase 12 to "before inviting any users". Until then: sign up with a team-member email, or create test users with the Supabase admin API (what the tests do).

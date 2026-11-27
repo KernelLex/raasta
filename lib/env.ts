@@ -1,0 +1,68 @@
+import "server-only";
+import { z } from "zod";
+
+/** Empty strings in .env files mean "not set". */
+const optionalString = z.preprocess((v) => (v === "" ? undefined : v), z.string().optional());
+const flag = (fallback: boolean) =>
+  z.preprocess((v) => (v === "" || v === undefined ? String(fallback) : v), z.enum(["true", "false"])).transform((v) => v === "true");
+const usd = (fallback: number) =>
+  z.preprocess((v) => (v === "" || v === undefined ? fallback : v), z.coerce.number().nonnegative());
+
+export const serverEnvSchema = z
+  .object({
+    APP_URL: z.url().default("http://localhost:3000"),
+    ADMIN_EMAILS: z
+      .string()
+      .default("")
+      .transform((s) => s.split(",").map((e) => e.trim().toLowerCase()).filter(Boolean)),
+
+    NEXT_PUBLIC_SUPABASE_URL: z.url(),
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
+    SUPABASE_SECRET_KEY: z.string().min(1),
+
+    ANTHROPIC_API_KEY: z.string().min(1),
+
+    XAI_ENABLED: flag(false),
+    XAI_API_KEY: optionalString,
+
+    INNGEST_EVENT_KEY: optionalString,
+    INNGEST_SIGNING_KEY: optionalString,
+
+    EMBEDDINGS_PROVIDER: z.enum(["supabase", "voyage"]).default("supabase"),
+    VOYAGE_API_KEY: optionalString,
+
+    // Budgets (USD). See DECISIONS.md D-002.
+    MONTHLY_AI_HARD_CAP_USD: usd(10),
+    DAILY_GLOBAL_AI_BUDGET_USD: usd(1),
+    FREE_USER_MONTHLY_AI_BUDGET_USD: usd(0.5),
+    CLAUDE_WEB_SEARCH_DAILY_CAP: usd(10),
+    GROK_DAILY_SEARCH_CALL_CAP: usd(0),
+  })
+  .superRefine((e, ctx) => {
+    if (e.XAI_ENABLED && !e.XAI_API_KEY) {
+      ctx.addIssue({ code: "custom", path: ["XAI_API_KEY"], message: "required when XAI_ENABLED=true" });
+    }
+    if (e.EMBEDDINGS_PROVIDER === "voyage" && !e.VOYAGE_API_KEY) {
+      ctx.addIssue({ code: "custom", path: ["VOYAGE_API_KEY"], message: "required when EMBEDDINGS_PROVIDER=voyage" });
+    }
+  });
+
+export type ServerEnv = z.infer<typeof serverEnvSchema>;
+
+/** Parses an env source and throws one readable error listing every bad key. */
+export function parseServerEnv(source: Record<string, string | undefined>): ServerEnv {
+  const result = serverEnvSchema.safeParse(source);
+  if (!result.success) {
+    const lines = result.error.issues.map((i) => `  - ${i.path.join(".") || "(root)"}: ${i.message}`);
+    throw new Error(`Invalid environment variables (check .env.local):\n${lines.join("\n")}`);
+  }
+  return result.data;
+}
+
+let cached: ServerEnv | undefined;
+
+/** Validated server env. Throws on first use if anything required is missing. */
+export function env(): ServerEnv {
+  cached ??= parseServerEnv(process.env);
+  return cached;
+}

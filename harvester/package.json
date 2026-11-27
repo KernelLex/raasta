@@ -1,0 +1,8 @@
+{
+  "name": "@raasta/harvester",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Always-on job collection service (BUILD.md §9A). Stub until Phase 3b.",
+  "scripts": { "typecheck": "tsc --noEmit -p .", "test": "echo \"harvester: no tests yet\"" }
+}

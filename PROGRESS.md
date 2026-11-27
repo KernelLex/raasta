@@ -1,0 +1,45 @@
+# PROGRESS.md
+
+## Phase checklist
+- [x] **Phase 0: Foundation** (2026-11-28)
+- [ ] Phase 1: Career Vault
+- [ ] Phase 2: Preferences, Resume Score, Career Fit v1
+- [ ] Phase 3: Job data layer + Job Feed
+- [ ] Phase 3b: Harvester
+- [ ] Phase 4: Tailor Engine
+- [ ] Phase 5: Apply (web) + external jobs + tracker
+- [ ] Phase 6: Chrome extension
+- [ ] Phase 7: Market insights + Career Fit v2
+- [ ] Phase 8: E1 Cover letter + outreach
+- [ ] Phase 9: E2 Salary check
+- [ ] Phase 10: E3 Company intel + interview prep
+- [ ] Phase 11: E4 GitHub import
+- [ ] Phase 12: Hardening & launch
+
+## Phase 0: acceptance criteria
+| Criterion | Status | Evidence |
+|---|---|---|
+| Sign-up / login with email | ✅ | `tests/e2e/auth.spec.ts`: sign-in, wrong password, sign-out, sign-up validation |
+| Sign-up / login with Google | ⏳ owner | Code + button ready; provider must be enabled in the Supabase dashboard |
+| Verified email in `ADMIN_EMAILS` → admin; others not | ✅ | `tests/integration/security.test.ts` (listed / unlisted / unverified / demotion) |
+| User can't change own role (or plan) | ✅ | `security.test.ts` |
+| Test Claude call writes correct `ai_usage` row with cost | ✅ | `tests/integration/ai.test.ts` (`RUN_LIVE_AI=1`) |
+| Test Grok call writes `ai_usage` row | ↪ D-003 | No xAI key; mocked-provider tests in `tests/unit/ai-run.test.ts` incl. Grok → Claude fallback |
+| Free user over test quota → `QuotaExceededError`; admin not | ✅ | `ai.test.ts` (real DB) + `tests/unit/quota.test.ts` |
+| RLS cross-user test | ✅ | `security.test.ts`: vault rows, profiles, ops tables, tasks, storage, signed-out visitors |
+| `/styleguide` renders every token + base component in light & dark | ✅ | `/styleguide` + e2e screenshot |
+| Token contrast test | ✅ | `tests/unit/contrast.test.ts` (WCAG AA, both themes) |
+| Inngest + `tasks` + Realtime progress | ✅ | e2e with `E2E_INNGEST=1`: demo task runs to "Done" live |
+| `/privacy` and `/terms` public | ✅ | Operator name + contact still placeholders (see below) |
+| Cloudflare preview deploy | ⏳ owner | Build verified in CI; deploy needs `wrangler login` |
+
+## Waiting on owner
+1. **Google sign-in:** create a Google OAuth client (Web), redirect URI `https://ourxrqurpqpctmkakcsc.supabase.co/auth/v1/callback`; paste ID + secret in Supabase → Authentication → Sign In / Providers → Google; then set `NEXT_PUBLIC_GOOGLE_SIGNIN=true`.
+2. **Cloudflare:** `wrangler login` (or a Cloudflare API token for CI deploys).
+3. **Inngest Cloud:** event key + signing key (needed for the deployed site).
+4. **Privacy/terms:** operator name and a contact email (`app/(marketing)/legal.ts`).
+5. **Email sender for real users (D-009):** a Resend account + a domain.
+6. **Claude Console:** $10 monthly spend limit (backstop for D-002); rotate the API key that was pasted in chat.
+
+## Notes for next phase
+- Phase 1 needs no new keys. PDF/DOCX parsing libraries must be checked on Cloudflare Workers (D-005).
