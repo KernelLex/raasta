@@ -1,11 +1,11 @@
-import { AlertTriangle, ArrowLeft, Check, ExternalLink, Minus, Plus } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, ExternalLink, FileText, Minus, Plus, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Score } from "@/components/app/score";
 import { payLabel, placeLabel, timeAgo } from "@/components/jobs/job-card";
 import { MatchExplanation } from "@/components/jobs/match-explanation";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import { Progress } from "@/components/ui/progress";
@@ -24,7 +24,12 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
   const { id } = await params;
   const user = await requireUser();
   const supabase = await createClient();
-  const [{ data: job }, { data: match }] = await Promise.all([supabase.from("jobs").select("*").eq("id", id).maybeSingle(), supabase.from("job_matches").select("score, breakdown, explanation, state").eq("user_id", user.id).eq("job_id", id).maybeSingle()]);
+  const [{ data: job }, { data: match }, { data: versions }] = await Promise.all([
+    supabase.from("jobs").select("*").eq("id", id).maybeSingle(),
+    supabase.from("job_matches").select("score, breakdown, explanation, state").eq("user_id", user.id).eq("job_id", id).maybeSingle(),
+    supabase.from("resume_versions").select("id, ats_score, status, created_at").eq("user_id", user.id).eq("job_id", id).order("created_at", { ascending: false }).limit(3),
+  ]);
+  const latestVersion = versions?.find((v) => v.status === "ready");
   if (!job) notFound();
   if (match?.state === "new") await supabase.from("job_matches").update({ state: "seen" }).eq("user_id", user.id).eq("job_id", id);
 
@@ -55,8 +60,18 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
           {job.seen_count > 1 ? <Chip>Posted in {job.seen_count} places</Chip> : null}
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-2">
+          {/* One primary action: tailor (BUILD.md §10.3). The original posting is secondary. */}
+          {latestVersion ? (
+            <Link href={`/tailor/${latestVersion.id}`} className={buttonVariants({ variant: "primary" })}>
+              <FileText /> Your tailored resume (ATS {latestVersion.ats_score})
+            </Link>
+          ) : (
+            <Link href={`/tailor/new?job=${id}`} className={buttonVariants({ variant: "primary" })}>
+              <Sparkles /> Tailor my resume
+            </Link>
+          )}
           {job.apply_url ? (
-            <a href={job.apply_url} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-control bg-primary px-4 text-body font-medium text-primary-foreground hover:bg-primary/90">
+            <a href={job.apply_url} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "secondary" })}>
               Open original <ExternalLink className="size-4" aria-hidden />
             </a>
           ) : null}

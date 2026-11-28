@@ -13,4 +13,5 @@ export const EVENTS = {
   jobsIngested: "jobs/ingested",
   jobsMatchUser: "jobs/match.user",
   jobsExtractRequested: "jobs/extract.requested",
+  tailorRequested: "app/tailor.requested",
 } as const;

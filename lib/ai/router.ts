@@ -44,10 +44,10 @@ export const ROUTES = {
   career_fit: sonnet(8_000),
   jd_extract: haiku(4_000),
   skill_normalize: haiku(2_000),
-  tailor_resume: sonnet(16_000, { effort: "high" }),
-  trim_to_one_page: sonnet(8_000),
+  tailor_resume: sonnet(16_000, { structured: "prompt" }),
+  trim_to_one_page: sonnet(12_000, { structured: "prompt" }),
   recruiter_critique: { ...grok(4_000), fallback: sonnet(4_000) },
-  apply_critique_fixes: sonnet(16_000),
+  apply_critique_fixes: sonnet(16_000, { structured: "prompt" }),
   job_match_explain: haiku(1_500),
   market_pulse: {
     ...grok(4_000, { tools: ["web_search", "x_search"], maxToolUses: 3 }),

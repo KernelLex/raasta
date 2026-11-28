@@ -42,3 +42,6 @@ blob-report/
 cloudflare-env.d.ts
 .dev.vars
 test-results/
+
+# eval output
+.eval-results/

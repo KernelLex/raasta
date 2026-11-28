@@ -98,3 +98,16 @@ The API rejected `parse_resume`'s strict schema ("compiled grammar is too large"
 - **Embeddings:** Supabase Edge Function `embed` (gte-small), protected by a shared secret header (new API keys aren't JWTs), 8 texts per call (resource limits). Cosine similarities sit around 0.75 (unrelated) to 0.95, and the matcher maps that range to 0–1.
 - **Verified badge (until Phase 3b's scam scoring):** jobs whose apply link is the employer's own ATS board show "Verified".
 - **Cloudflare note:** Inngest steps run inside the Worker. Crawl/match steps need the Workers Paid plan's CPU limits (the free plan's 10 ms isn't enough); from Phase 3b the harvester service does the polling.
+
+## D-014 · 2026-11-28 · Phase 4 implementation notes (Tailor Engine)
+- **The model can't touch facts it shouldn't.** It only writes the summary, the bullets and the skills grouping. Company, title, dates, project names, education, certifications and contact details are copied from the vault by id (`lib/resume/assemble.ts`). Vault items use short ids (E1, E1.B2) in prompts; they're mapped back before checking.
+- **Provenance rules (`lib/resume/provenance.ts`), stricter than §10.4 in two places:** a bullet may only cite sources from the *same* role/project (no moving achievements between jobs), and number words count ("six engineers" is checked like "6"). Numbers are normalised ("40%" = "40 percent", "10k" = "10,000", lakh/crore). Years from the item's own dates are allowed ("since 2023"), and the summary may use any vault date. Technologies may come from the cited bullets, the project's tech or the user's own skills (spec rule). Skills-list and project-tech items not in the vault are removed automatically rather than flagged.
+- **Approvals:** "It's true, approve" marks a bullet approved; a bullet the user edits counts as approved ("Edited by you"). Approvals survive re-saves while the text is unchanged. Downloads (`/api/render/...`) return 409 while anything is unverified; the inline preview always works.
+- **Candidate selection** uses skill overlap (0.6) + word overlap with the job text (0.4) instead of embedding similarity for the second part: deterministic, instant, and good enough at this size.
+- **Page fit:** up to 3 AI trims, then deterministic trimming. The recruiter-critique fix pass is kept only if it doesn't lower the ATS score (by more than 2), add unverified bullets, or break the one-page/self-test checks.
+- **Critique runs on Claude Sonnet** while Grok is off (D-003), with the contact block removed.
+- **Templates:** Classic (Times), Modern and Compact (Helvetica), standard PDF fonts, hyphenation turned off (a split "li-nkedin.com" breaks ATS parsing). Standard fonts only cover Latin text, so "₹" prints as "INR".
+- **Files:** the pipeline stores PDF/DOCX in the `resumes` bucket; downloads are rendered from the saved document so they always match the editor.
+- **Deferred:** per-bullet "regenerate" (§10.5). The editor has edit, remove, "Show source" and approve; regenerate adds AI cost per click and can come later.
+- **Cost:** about 2.5¢ per tailored resume (rewrite + critique + fix pass, with prompt caching).
+- **Cloudflare:** react-pdf and pdf-lib rendering inside the Worker is still to be confirmed on a real deploy (D-005); fallback is rendering in the Inngest step only.

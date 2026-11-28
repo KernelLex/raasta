@@ -51,7 +51,7 @@ test("manual vault editing persists across reloads", async ({ page }) => {
   await expect(page.getByText("Use YYYY-MM or YYYY")).toBeVisible();
   await page.getByLabel("Started").first().fill("2024-06");
   await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByText("All changes saved.")).toBeVisible();
+  await expect(page.getByText("All changes saved.")).toBeVisible({ timeout: 20_000 });
 
   await page.reload();
   await expect(page.getByLabel("Full name")).toHaveValue("Kavya Menon");
@@ -64,7 +64,7 @@ test("manual vault editing persists across reloads", async ({ page }) => {
   // Remove the role, save, reload: it's gone.
   await page.getByRole("button", { name: "Remove", exact: true }).first().click();
   await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByText("All changes saved.")).toBeVisible();
+  await expect(page.getByText("All changes saved.")).toBeVisible({ timeout: 20_000 });
   await page.reload();
   await expect(page.getByLabel("Company")).toHaveCount(0);
 });

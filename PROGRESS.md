@@ -6,7 +6,7 @@
 - [x] **Phase 2: Preferences, Resume Score, Career Fit v1** (2026-11-28)
 - [x] **Phase 3: Job data layer + Job Feed** (2026-11-28)
 - [ ] Phase 3b: Harvester
-- [ ] Phase 4: Tailor Engine
+- [x] **Phase 4: Tailor Engine** (2026-11-28)
 - [ ] Phase 5: Apply (web) + external jobs + tracker
 - [ ] Phase 6: Chrome extension
 - [ ] Phase 7: Market insights + Career Fit v2
@@ -61,6 +61,17 @@
 | `ingestion_runs` records every run | ✅ | every board crawl, failed fetch, cap skip and keyless skip writes a row (tested) |
 | ≥50 seeded companies hiring in India or remote | ✅ | 95 verified live boards (56 with India roles) |
 
+## Phase 4: acceptance criteria
+| Criterion | Status | Evidence |
+|---|---|---|
+| Eval on 10 synthetic (resume, JD) pairs: 0 provenance violations reaching "ok" | ✅ | `pnpm eval:tailor`: 0 violations (independent re-check), 0 unverified after the date fix |
+| 100% single-page PDFs | ✅ | 10/10 one page (3 templates) |
+| Text extractable from every PDF with all headings | ✅ | self-test on every PDF (unpdf): headings in order + contact details |
+| ATS score after ≥ before in ≥ 9/10 | ✅ | 10/10 (e.g. 78→83, 86→90, 90→94); ~2.7¢ per resume |
+| DOCX opens with the same content | ✅ | every bullet present in the DOCX text (mammoth), all 10 pairs + unit test |
+| Unverified bullets block download until approved | ✅ | `tests/e2e/tailor.spec.ts`: 409 before approve, 200 after; other users get 404 |
+| Live end to end | ✅ | e2e: upload → vault → real job → tailor (Inngest + Claude) → editor → download |
+
 ## Owner tasks: deferred until all phases are built (owner's choice, 2026-11-28)
 Nothing in Phases 1–12 is blocked by these; the app runs locally with email sign-in and placeholders. Do them before launch.
 1. **Google sign-in:** create a Google OAuth client (Web), redirect URI `https://ourxrqurpqpctmkakcsc.supabase.co/auth/v1/callback`; paste ID + secret in Supabase → Authentication → Sign In / Providers → Google; then set `NEXT_PUBLIC_GOOGLE_SIGNIN=true`.
@@ -72,6 +83,7 @@ Nothing in Phases 1–12 is blocked by these; the app runs locally with email si
 7. **Claude Console:** $10 monthly spend limit (backstop for D-002); rotate the API key that was pasted in chat.
 
 ## Notes for next phase
+- Phase 5 (apply flow, external jobs, tracker) needs no new keys. Phase 3b (harvester) still needs a server + search key (see above).
 - Phase 3b (harvester) needs: a search API key (Brave by default), an always-on host for the harvester service, and optionally an alert bot. Instagram via search snippets + cross-posts (D-006). Its AI budget must fit inside the $10/month cap (D-002).
 - Run the pipeline by hand any time: `pnpm crawl` (crawl all boards, embed, match).
 - Still to confirm on a real Cloudflare deploy: unpdf/mammoth inside the Worker (D-005).

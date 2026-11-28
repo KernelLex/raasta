@@ -1251,6 +1251,8 @@ export type Database = {
           docx_path: string | null
           id: string
           job_id: string | null
+          job_snapshot: Json | null
+          keyword_coverage: Json | null
           kind: string
           page_count: number | null
           parent_id: string | null
@@ -1258,8 +1260,11 @@ export type Database = {
           provenance: Json
           score_before: number | null
           score_breakdown: Json | null
+          status: string
+          task_id: string | null
           template: string
           title: string | null
+          updated_at: string
           user_id: string
         }
         Insert: {
@@ -1270,6 +1275,8 @@ export type Database = {
           docx_path?: string | null
           id?: string
           job_id?: string | null
+          job_snapshot?: Json | null
+          keyword_coverage?: Json | null
           kind: string
           page_count?: number | null
           parent_id?: string | null
@@ -1277,8 +1284,11 @@ export type Database = {
           provenance: Json
           score_before?: number | null
           score_breakdown?: Json | null
+          status?: string
+          task_id?: string | null
           template?: string
           title?: string | null
+          updated_at?: string
           user_id: string
         }
         Update: {
@@ -1289,6 +1299,8 @@ export type Database = {
           docx_path?: string | null
           id?: string
           job_id?: string | null
+          job_snapshot?: Json | null
+          keyword_coverage?: Json | null
           kind?: string
           page_count?: number | null
           parent_id?: string | null
@@ -1296,8 +1308,11 @@ export type Database = {
           provenance?: Json
           score_before?: number | null
           score_breakdown?: Json | null
+          status?: string
+          task_id?: string | null
           template?: string
           title?: string | null
+          updated_at?: string
           user_id?: string
         }
         Relationships: [
@@ -1740,6 +1755,7 @@ export type Database = {
         Args: { p_since: string; p_task: string; p_user: string }
         Returns: number
       }
+      company_key: { Args: { name: string }; Returns: string }
       expire_old_jobs: { Args: never; Returns: number }
       ingest_jobs: { Args: { p: Json }; Returns: Json }
       is_admin: { Args: never; Returns: boolean }

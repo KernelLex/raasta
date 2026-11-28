@@ -2,6 +2,7 @@ import { demoProgress } from "./demo-progress";
 import { careerFit, marketPulse, scoreRubric } from "./insights";
 import { crawlBoards, extractRequirements, matchUser, pollAggregators, processIngested } from "./jobs";
 import { parseResume } from "./parse-resume";
+import { tailorResume } from "./tailor";
 
 export const functions = [
   demoProgress,
@@ -14,4 +15,5 @@ export const functions = [
   processIngested,
   matchUser,
   extractRequirements,
+  tailorResume,
 ];

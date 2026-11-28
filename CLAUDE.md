@@ -23,6 +23,7 @@ Build one phase at a time. After each phase: `pnpm typecheck && pnpm lint && pnp
 - New tables: enable RLS and grant explicitly (default privileges are revoked).
 - Inngest steps return only ids/flags: never resume text or PII (Inngest stores step results).
 - Large AI schemas use `structured: "prompt"` on the route (D-010).
+- Tailored resumes: the model never writes headers/dates/companies; every version passes `checkProvenance()`; downloads 409 while anything is unverified.
 - Vault writes go through `saveVaultDraft()` → `save_vault()` only. Jobs are written only via `ingest_jobs()` (secret key).
 - Scripts that import `server-only` modules run with `tsx --conditions=react-server`.
 - Logs never contain resume text or PII. Test fixtures are synthetic people only; real resumes go in `tests/fixtures/private/` (gitignored).
@@ -36,6 +37,7 @@ Build one phase at a time. After each phase: `pnpm typecheck && pnpm lint && pnp
 ## Commands
 - `pnpm dev` · `pnpm inngest:dev` (second terminal) · `pnpm build`
 - `pnpm fixtures` (regenerate synthetic resumes) · `pnpm eval:parse` (real AI, ~7¢) · `pnpm eval:fit` (~5¢)
+- `pnpm eval:tailor` (10 resume/job pairs, ~27¢)
 - `pnpm crawl` (crawl all boards → embed → match) · `pnpm match-user <id>` · `pnpm tsx scripts/verify-boards.ts` (re-verify the board list)
 - `pnpm test` · `pnpm test:integration` (`RUN_LIVE_AI=1` for one real Claude call) · `pnpm test:e2e` (`E2E_INNGEST=1` with the Inngest dev server)
 - `pnpm preview` / `pnpm deploy`: Cloudflare (needs `wrangler login`; on Windows needs Developer Mode, or use CI)
