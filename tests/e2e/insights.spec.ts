@@ -26,6 +26,31 @@ test("insights: demand you have vs gaps, learning plan links, roles tied to real
   await admin.from("user_skills").insert({ user_id: userId, raw_name: top![0].skill, source: "manual" });
 
   const { data: job } = await admin.from("jobs").select("id, title, company").eq("is_active", true).is("added_by", null).limit(1).single();
+  // Phase 9: a saved salary check (every figure with its source).
+  await admin.from("generated_docs").insert({
+    user_id: userId,
+    type: "salary_check",
+    content: {
+      version: 1,
+      ask: 1_000_000,
+      cached: false,
+      result: {
+        version: 1,
+        role: "Software Engineer",
+        country: "IN",
+        city: "Bengaluru",
+        seniority: "entry",
+        currency: "INR",
+        stats: { p25: 600_000, median: 780_000, p75: 950_000, n: 12, currency: "INR", byKind: { posted: 4, web: 8 } },
+        confidence: "medium",
+        sources: [
+          { kind: "posted", label: `${job!.title} · ${job!.company}`, jobId: job!.id, count: 4, range: "₹6–9 LPA" },
+          { kind: "web", label: "Synthetic salary survey 2026", url: "https://salary.example.org/survey", count: 8, range: "₹6.5–10 LPA" },
+        ],
+        explanation: "Most entry-level Software Engineer offers in Bengaluru sit between ₹6 LPA and ₹9.5 LPA.",
+      },
+    },
+  });
   await admin.from("generated_docs").insert([
     {
       user_id: userId,
@@ -75,5 +100,17 @@ test("insights: demand you have vs gaps, learning plan links, roles tied to real
   await expect(page.getByRole("link", { name: `${job!.title} · ${job!.company}` })).toHaveAttribute("href", `/jobs/${job!.id}`);
   await expect(page.getByText("(from 5 salaries posted on these jobs)")).toBeVisible();
   await expect(page.getByRole("button", { name: "Refresh my plan" })).toBeVisible();
+
+  const salary = page.getByLabel("Salary result");
+  await expect(salary.getByText("₹6–9.5 LPA", { exact: true })).toBeVisible();
+  await expect(salary.getByText("Median ₹7.8 LPA")).toBeVisible();
+  await expect(salary.getByText("Medium confidence")).toBeVisible();
+  await expect(salary).toContainText("Your ask of ₹10 LPA is above the typical range.");
+  await expect(salary).toContainText("Based on 12 salaries: 4 posted on job listings, 8 web-sourced.");
+  await salary.getByText("Sources (2)").click();
+  await expect(salary.getByRole("link", { name: /Synthetic salary survey 2026/ })).toHaveAttribute("href", "https://salary.example.org/survey");
+  await expect(salary.getByRole("link", { name: `${job!.title} · ${job!.company}` })).toHaveAttribute("href", `/jobs/${job!.id}`);
+  await expect(page.getByLabel(/Your expected pay \(LPA/)).toHaveValue("10");
+  await expect(page.getByLabel("Where")).toHaveValue("Bengaluru");
   if (shots) await page.screenshot({ path: `${shots}/insights.png`, fullPage: true });
 });

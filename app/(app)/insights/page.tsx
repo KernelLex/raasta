@@ -6,10 +6,12 @@ import { PageHeader } from "@/components/app/page-header";
 import { CareerFitView, type FitDocV1, type FitDocV2 } from "@/components/insights/career-fit";
 import { DemandList, regionName } from "@/components/insights/demand";
 import { RoadmapList, type RoadmapDoc } from "@/components/insights/roadmap";
+import { SalaryCheck, type SalaryDoc } from "@/components/insights/salary-check";
 import { TaskRunner } from "@/components/insights/task-runner";
 import { requireUser } from "@/lib/auth/roles";
 import { loadDemand } from "@/lib/insights/store";
 import { loadPreferences } from "@/lib/preferences/store";
+import { currencyFor } from "@/lib/salary/core";
 import { createClient } from "@/lib/supabase/server";
 import { loadVaultDraft } from "@/lib/vault/store";
 import { startCareerFit, startLearningRoadmap } from "./actions";
@@ -22,7 +24,7 @@ export default async function InsightsPage() {
   const user = await requireUser();
   const supabase = await createClient();
   const latest = (type: string) => supabase.from("generated_docs").select("content, created_at").eq("user_id", user.id).eq("type", type).order("created_at", { ascending: false }).limit(1).maybeSingle();
-  const [{ prefs, saved }, vault, { data: fitRow }, { data: roadmapRow }] = await Promise.all([loadPreferences(supabase, user.id), loadVaultDraft(supabase, user.id), latest("career_fit"), latest("learning_roadmap")]);
+  const [{ prefs, saved }, vault, { data: fitRow }, { data: roadmapRow }, { data: salaryRow }] = await Promise.all([loadPreferences(supabase, user.id), loadVaultDraft(supabase, user.id), latest("career_fit"), latest("learning_roadmap"), latest("salary_check")]);
 
   if (!saved || prefs.target_titles.length === 0) {
     return (
@@ -77,6 +79,18 @@ export default async function InsightsPage() {
         </div>
         <TaskRunner action={startCareerFit} label={fit ? "Refresh" : "Find roles that fit me"} icon={<Compass />} primary={!fit} />
         {fit ? <CareerFitView doc={fit} /> : null}
+      </section>
+
+      <section className="flex flex-col gap-5" aria-labelledby="pay-h">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2 id="pay-h" className="text-section font-medium">Salary check</h2>
+          {salaryRow?.created_at ? <p className="text-meta text-muted-foreground">Checked {shortDate(salaryRow.created_at)}</p> : null}
+        </div>
+        <p className="text-body text-muted-foreground">What this role really pays, from salaries posted on real jobs first. Every number has a source.</p>
+        <SalaryCheck
+          latest={(salaryRow?.content as SalaryDoc | null) ?? null}
+          defaults={{ roles: prefs.target_titles, cities: prefs.cities, country, countryName: regionName(country), currency: currencyFor(country), seniority: prefs.seniority ?? "" }}
+        />
       </section>
     </div>
   );

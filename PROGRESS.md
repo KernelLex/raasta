@@ -11,7 +11,7 @@
 - [x] **Phase 6: Chrome extension** (2026-11-28; 6b Workday behind a flag)
 - [x] **Phase 7: Market insights + Career Fit v2** (2026-11-28)
 - [x] **Phase 8: E1 Cover letter + outreach** (2026-11-28)
-- [ ] Phase 9: E2 Salary check
+- [x] **Phase 9: E2 Salary check** (2026-11-28)
 - [ ] Phase 10: E3 Company intel + interview prep
 - [ ] Phase 11: E4 GitHub import
 - [ ] Phase 12: Hardening & launch
@@ -108,6 +108,14 @@
 | Length limits enforced | ✅ | unit: over-long model output trimmed to 250 / 120 words, subject ≤ 80 characters, note ≤ its limit. Integration and e2e: user edits over a limit are refused (save disabled, server rejects) |
 | Attached to the Application Kit | ✅ | `tests/e2e/letters.spec.ts`: cover letter and outreach in the kit; a flagged line blocks PDF/Word (409) until "It's true, approve", then both download. `tests/e2e/extension.spec.ts`: the extension attaches the cover letter PDF to the Greenhouse form's cover-letter upload |
 
+## Phase 9: acceptance criteria
+| Criterion | Status | Evidence |
+|---|---|---|
+| Every number shown has a source | ✅ | `tests/integration/salary.test.ts`: every posted source is a real job with a salary, and source counts add up to the sample size. Unit: web figures without a search-result URL, in another currency or with missing units are dropped; an explanation with an unsourced number is replaced. Live (India, about 3.6¢): web sources all carry URLs |
+| Confidence shown | ✅ | unit: high/medium/low rules (web-only never high). e2e: "Medium confidence" and "Based on 12 salaries: 4 posted on job listings, 8 web-sourced" |
+| INR LPA formatting correct | ✅ | unit: ₹8.5 LPA, ₹10 LPA, ₹6–9.5 LPA, monthly and hourly converted to yearly; $/£ for other countries. e2e: range, median and "Your ask of ₹10 LPA is above the typical range" |
+| Cache works | ✅ | integration: the second check returns the cached result with no model calls |
+
 ## Owner tasks: deferred until all phases are built (owner's choice, 2026-11-28)
 Nothing in Phases 1–12 is blocked by these; the app runs locally with email sign-in and placeholders. Do them before launch.
 1. **Google sign-in:** create a Google OAuth client (Web), redirect URI `https://ourxrqurpqpctmkakcsc.supabase.co/auth/v1/callback`; paste ID + secret in Supabase → Authentication → Sign In / Providers → Google; then set `NEXT_PUBLIC_GOOGLE_SIGNIN=true`.
@@ -120,7 +128,8 @@ Nothing in Phases 1–12 is blocked by these; the app runs locally with email si
 8. **Claude Console:** $10 monthly spend limit (backstop for D-002); rotate the API key that was pasted in chat.
 
 ## Notes for next phase
-- Phase 9 (salary check) works on posted salaries without keys; Adzuna/JSearch salary data joins once those keys are added (owner list).
+- Phase 10 (company intel + interview prep) needs no new keys; intel is cached per company and shared.
+- Salary check gets better data once the Adzuna/JSearch keys are added (owner list, item 6).
 - Known flaky e2e on a cold dev server: `vault.spec.ts` can time out on its first run and passes on rerun.
 - Recompute skill demand any time: `pnpm skill-demand`.
 - Try the extension locally: `pnpm ext:build`, then open chrome://extensions → Developer mode → Load unpacked → `extension/.output/chrome-mv3`; generate a token in Settings and paste it into the popup.

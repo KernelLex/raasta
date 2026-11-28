@@ -21,6 +21,7 @@ export const FREE_TASK_LIMITS: Partial<Record<TaskName, TaskLimit>> = {
   cold_email: { day: 10, month: 40 },
   linkedin_note: { day: 10, month: 40 },
   salary_explain: { day: 5, month: 20 },
+  salary_web_data: { day: 5, month: 20 },
   company_intel: { day: 5, month: 20 },
   interview_prep: { day: 3, month: 10 },
   learning_roadmap: { day: 2, month: 5 },

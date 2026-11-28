@@ -4,6 +4,7 @@ import { careerFit, learningRoadmap, marketPulse, scoreRubric, skillDemand } fro
 import { crawlBoards, extractRequirements, matchUser, pollAggregators, processIngested } from "./jobs";
 import { writeLetters } from "./letters";
 import { parseResume } from "./parse-resume";
+import { salaryCheckFn } from "./salary";
 import { tailorResume } from "./tailor";
 
 export const functions = [
@@ -22,4 +23,5 @@ export const functions = [
   tailorResume,
   addExternalJobFn,
   writeLetters,
+  salaryCheckFn,
 ];

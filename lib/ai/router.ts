@@ -62,8 +62,9 @@ export const ROUTES = {
   cover_letter: sonnet(4_000),
   cold_email: sonnet(2_000),
   linkedin_note: sonnet(1_000),
-  salary_explain: sonnet(2_000),
-  salary_web_data: { ...grok(3_000, { tools: ["web_search"], maxToolUses: 3 }), fallback: sonnet(3_000, { tools: ["web_search"], maxToolUses: 3 }) },
+  // Short and fully grounded (numbers are checked): Haiku is enough (D-019).
+  salary_explain: haiku(1_000),
+  salary_web_data: { ...grok(3_000, { tools: ["web_search"], maxToolUses: 3 }), fallback: haiku(6_000, { tools: ["web_search"], maxToolUses: 4, effort: "medium" }) },
   company_intel: {
     ...grok(6_000, { tools: ["web_search", "x_search"], maxToolUses: 4 }),
     fallback: sonnet(6_000, { tools: ["web_search"], maxToolUses: 4 }),
