@@ -16,7 +16,7 @@ import { checkQuota } from "@/lib/quota";
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 import { createTask } from "@/lib/tasks";
-import { loadVaultDraft } from "@/lib/vault/store";
+import { loadConfirmedVault } from "@/lib/vault/store";
 
 export async function saveDefaultsAction(input: unknown) {
   const user = await requireUser();
@@ -36,7 +36,7 @@ async function draft(jobId: string, questions: string[]): Promise<AnswersResult>
   const supabase = await createClient();
   const { data: job } = await supabase.from("jobs").select("title, company, description, req").eq("id", z.uuid().parse(jobId)).maybeSingle();
   if (!job) return { ok: false, error: "That job isn't available." };
-  const vault = await loadVaultDraft(supabase, user.id);
+  const vault = await loadConfirmedVault(supabase, user.id);
   try {
     const { answers } = await runApplicationAnswers({ vault, job, questions }, user.id, defaultRunDeps());
     const { data: prev } = await supabase.from("generated_docs").select("id, content").eq("user_id", user.id).eq("job_id", jobId).eq("type", "application_answers").order("created_at", { ascending: false }).limit(1).maybeSingle();

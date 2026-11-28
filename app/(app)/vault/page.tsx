@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/app/page-header";
 import { buttonVariants } from "@/components/ui/button";
+import { GithubImport } from "@/components/vault/github-import";
 import { MissingChecklist } from "@/components/vault/missing-checklist";
 import { VaultEditor } from "@/components/vault/vault-editor";
 import { requireUser } from "@/lib/auth/roles";
@@ -16,7 +17,10 @@ export const metadata: Metadata = { title: "Career Vault" };
 export default async function VaultPage() {
   const user = await requireUser();
   const supabase = await createClient();
-  const draft = await loadVaultDraft(supabase, user.id);
+  const [draft, { data: gh }] = await Promise.all([
+    loadVaultDraft(supabase, user.id),
+    supabase.from("github_imports").select("username").eq("user_id", user.id).order("imported_at", { ascending: false }).limit(1).maybeSingle(),
+  ]);
   const report = checkMissingInfo(draft);
   const empty = isDraftEmpty(draft);
 
@@ -32,7 +36,9 @@ export default async function VaultPage() {
         }
       />
       {!empty ? <MissingChecklist report={report} hrefBase="" limit={5} /> : null}
-      <VaultEditor initial={draft} mode="vault" />
+      <GithubImport savedUsername={gh?.username ?? ""} />
+      {/* Remount when projects are added from outside the editor (GitHub import). */}
+      <VaultEditor key={draft.projects.map((p) => p.id).join(",")} initial={draft} mode="vault" />
     </div>
   );
 }

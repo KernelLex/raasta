@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { env } from "@/lib/env";
 import { loadPreferences } from "@/lib/preferences/store";
 import type { Database, Json } from "@/lib/supabase/database.types";
-import { loadVaultDraft } from "@/lib/vault/store";
+import { loadConfirmedVault } from "@/lib/vault/store";
 import { boardFromUrl } from "./discover-boards";
 import { embedTexts, toVector } from "./embed";
 import { scoreMatch, type MatchJob, type MatchProfile } from "./match";
@@ -212,7 +212,7 @@ async function ensureProfileEmbedding(admin: Admin, userId: string, text: string
 export const MAX_MATCHES_PER_USER = 400;
 
 export async function recomputeMatches(admin: Admin, userId: string) {
-  const [{ prefs, saved }, draft] = await Promise.all([loadPreferences(admin, userId), loadVaultDraft(admin, userId)]);
+  const [{ prefs, saved }, draft] = await Promise.all([loadPreferences(admin, userId), loadConfirmedVault(admin, userId)]);
   if (!saved) return { skipped: "no preferences" };
 
   const profileText = [

@@ -111,6 +111,16 @@ export type Bullet = Experience["bullets"][number];
 
 export const emptyDraft = (): VaultDraft => vaultDraftSchema.parse({ basics: {} });
 
+/**
+ * The vault as AI features may use it: drafts the user hasn't confirmed yet (e.g. projects imported from GitHub,
+ * BUILD.md §14/E4) are left out of tailoring, letters, answers, prep, scores and matching until confirmed.
+ */
+export function confirmedOnly(d: VaultDraft): VaultDraft {
+  const keep = <T extends { verified: boolean; bullets: { verified: boolean }[] }>(items: T[]) =>
+    items.filter((x) => x.verified).map((x) => ({ ...x, bullets: x.bullets.filter((b) => b.verified) }));
+  return { ...d, experiences: keep(d.experiences), projects: keep(d.projects) };
+}
+
 // ── Partial dates ⇄ Postgres date + precision ────────────
 export type DbDate = { date: string | null; precision: "month" | "year" | null };
 

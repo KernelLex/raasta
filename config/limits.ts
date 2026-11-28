@@ -26,7 +26,8 @@ export const FREE_TASK_LIMITS: Partial<Record<TaskName, TaskLimit>> = {
   interview_prep: { day: 3, month: 10 },
   interview_feedback: { day: 30, month: 200 },
   learning_roadmap: { day: 2, month: 5 },
-  github_project_draft: { day: 2, month: 5 },
+  // One call per repo; about two runs of up to 6 repos a day (BUILD.md §15 "GitHub import runs 2/5", D-021).
+  github_project_draft: { day: 12, month: 30 },
   form_answer: { day: 50, month: 500 },
   form_answer_long: { day: 50, month: 500 },
 };

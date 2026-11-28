@@ -4,13 +4,13 @@ import { marketPulseSchema, pulseKey } from "@/lib/ai/tasks/market-pulse";
 import { loadPreferences } from "@/lib/preferences/store";
 import type { Database } from "@/lib/supabase/database.types";
 import { isDraftEmpty } from "@/lib/vault/draft";
-import { loadVaultDraft } from "@/lib/vault/store";
+import { loadConfirmedVault } from "@/lib/vault/store";
 import { rubricHash, scoreResume, type ParseabilityFlags, type Rubric } from "./resume-score";
 
 /** Everything the score needs, read with the user's RLS-scoped client. */
 export async function loadResumeScore(supabase: SupabaseClient<Database>, userId: string) {
   const [draft, prefsRes, upload, scoreRow] = await Promise.all([
-    loadVaultDraft(supabase, userId),
+    loadConfirmedVault(supabase, userId),
     loadPreferences(supabase, userId),
     supabase
       .from("uploads")

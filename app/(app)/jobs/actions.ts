@@ -10,7 +10,7 @@ import type { MatchBreakdown } from "@/lib/jobs/match";
 import { loadPreferences } from "@/lib/preferences/store";
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
-import { loadVaultDraft } from "@/lib/vault/store";
+import { loadConfirmedVault } from "@/lib/vault/store";
 
 const stateSchema = z.enum(["new", "seen", "saved", "hidden"]);
 
@@ -53,7 +53,7 @@ export async function explainMatch(jobId: string): Promise<ExplainResult> {
   const cached = matchExplainSchema.safeParse(match.explanation);
   if (cached.success) return { ok: true, explanation: cached.data };
 
-  const [{ prefs }, draft] = await Promise.all([loadPreferences(supabase, user.id), loadVaultDraft(supabase, user.id)]);
+  const [{ prefs }, draft] = await Promise.all([loadPreferences(supabase, user.id), loadConfirmedVault(supabase, user.id)]);
   try {
     const res = await runMatchExplain(
       {

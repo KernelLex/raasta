@@ -11,7 +11,7 @@ import type { ParseabilityFlags } from "@/lib/scoring/resume-score";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Json } from "@/lib/supabase/database.types";
 import { updateTask } from "@/lib/tasks";
-import { loadVaultDraft } from "@/lib/vault/store";
+import { loadConfirmedVault } from "@/lib/vault/store";
 import { EVENTS, inngest } from "../client";
 
 /**
@@ -58,7 +58,7 @@ export const tailorResume = inngest.createFunction(
           }
         }
 
-        const vault = await loadVaultDraft(admin, userId);
+        const vault = await loadConfirmedVault(admin, userId);
         const { data: upload } = await admin.from("uploads").select("parseability").eq("user_id", userId).eq("parse_status", "done").order("created_at", { ascending: false }).limit(1).maybeSingle();
         const template = ((TEMPLATES as readonly string[]).includes(v.template) ? v.template : "classic") as TemplateName;
 

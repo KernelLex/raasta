@@ -14,7 +14,7 @@ import { rubricHash } from "@/lib/scoring/resume-score";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Json } from "@/lib/supabase/database.types";
 import { updateTask } from "@/lib/tasks";
-import { loadVaultDraft } from "@/lib/vault/store";
+import { loadConfirmedVault } from "@/lib/vault/store";
 import { EVENTS, inngest } from "../client";
 
 const PULSE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -72,7 +72,7 @@ export const scoreRubric = inngest.createFunction(
     const { userId } = z.object({ userId: z.uuid() }).parse(event.data);
     return step.run("rubric", async () => {
       const admin = createAdminClient();
-      const draft = await loadVaultDraft(admin, userId);
+      const draft = await loadConfirmedVault(admin, userId);
       const bullets = draft.experiences.length + draft.projects.length;
       if (bullets === 0) return { skipped: "empty vault" };
       const hash = rubricHash(draft);
@@ -117,7 +117,7 @@ export const careerFit = inngest.createFunction(
     const outcome = await step.run("fit", async () => {
       await updateTask(taskId, { progress: 50, message: "Matching roles to your profile…" });
       const admin = createAdminClient();
-      const [vault, { prefs }] = await Promise.all([loadVaultDraft(admin, userId), loadPreferences(admin, userId)]);
+      const [vault, { prefs }] = await Promise.all([loadConfirmedVault(admin, userId), loadPreferences(admin, userId)]);
       const country = prefs.countries[0];
       const views = await loadDemand(admin, { titles: prefs.target_titles, country, city: prefs.cities[0], vault });
       const matches = await loadMatchedJobs(admin, userId);
@@ -190,7 +190,7 @@ export const learningRoadmap = inngest.createFunction(
     const outcome = await step.run("roadmap", async () => {
       await updateTask(taskId, { status: "running", progress: 20, message: "Finding free resources…" });
       const admin = createAdminClient();
-      const [vault, { prefs }] = await Promise.all([loadVaultDraft(admin, userId), loadPreferences(admin, userId)]);
+      const [vault, { prefs }] = await Promise.all([loadConfirmedVault(admin, userId), loadPreferences(admin, userId)]);
       const country = prefs.countries[0];
       const [view] = await loadDemand(admin, { titles: prefs.target_titles.slice(0, 1), country, city: prefs.cities[0], vault }, 25);
       const gaps = roadmapGaps(view);

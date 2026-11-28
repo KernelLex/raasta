@@ -13,7 +13,7 @@ import { loadDemand } from "@/lib/insights/store";
 import { loadPreferences } from "@/lib/preferences/store";
 import { currencyFor } from "@/lib/salary/core";
 import { createClient } from "@/lib/supabase/server";
-import { loadVaultDraft } from "@/lib/vault/store";
+import { loadConfirmedVault } from "@/lib/vault/store";
 import { startCareerFit, startLearningRoadmap } from "./actions";
 
 export const metadata: Metadata = { title: "Insights" };
@@ -24,7 +24,7 @@ export default async function InsightsPage() {
   const user = await requireUser();
   const supabase = await createClient();
   const latest = (type: string) => supabase.from("generated_docs").select("content, created_at").eq("user_id", user.id).eq("type", type).order("created_at", { ascending: false }).limit(1).maybeSingle();
-  const [{ prefs, saved }, vault, { data: fitRow }, { data: roadmapRow }, { data: salaryRow }] = await Promise.all([loadPreferences(supabase, user.id), loadVaultDraft(supabase, user.id), latest("career_fit"), latest("learning_roadmap"), latest("salary_check")]);
+  const [{ prefs, saved }, vault, { data: fitRow }, { data: roadmapRow }, { data: salaryRow }] = await Promise.all([loadPreferences(supabase, user.id), loadConfirmedVault(supabase, user.id), latest("career_fit"), latest("learning_roadmap"), latest("salary_check")]);
 
   if (!saved || prefs.target_titles.length === 0) {
     return (

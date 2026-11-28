@@ -8,7 +8,7 @@ import { requireUser } from "@/lib/auth/roles";
 import { selectCandidates } from "@/lib/resume/select";
 import { createClient } from "@/lib/supabase/server";
 import { formatPartialDate } from "@/lib/vault/draft";
-import { loadVaultDraft } from "@/lib/vault/store";
+import { loadConfirmedVault } from "@/lib/vault/store";
 import { FileText } from "lucide-react";
 
 export const metadata: Metadata = { title: "Tailor your resume" };
@@ -18,7 +18,7 @@ export default async function TailorNewPage({ searchParams }: { searchParams: Pr
   const user = await requireUser();
   const supabase = await createClient();
   if (!jobId) notFound();
-  const [{ data: job }, vault] = await Promise.all([supabase.from("jobs").select("id, title, company, req").eq("id", jobId).maybeSingle(), loadVaultDraft(supabase, user.id)]);
+  const [{ data: job }, vault] = await Promise.all([supabase.from("jobs").select("id, title, company, req").eq("id", jobId).maybeSingle(), loadConfirmedVault(supabase, user.id)]);
   if (!job) notFound();
 
   if (vault.experiences.length + vault.projects.length === 0) {

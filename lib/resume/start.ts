@@ -7,7 +7,7 @@ import { checkQuota } from "@/lib/quota";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { createTask } from "@/lib/tasks";
 import { isDraftEmpty } from "@/lib/vault/draft";
-import { loadVaultDraft } from "@/lib/vault/store";
+import { loadConfirmedVault } from "@/lib/vault/store";
 import type { TemplateName } from "./schema";
 
 export type StartTailorInput = { jobId: string; template: TemplateName; pinned?: string[]; excluded?: string[] };
@@ -18,7 +18,7 @@ export type StartTailorOutcome = { ok: true; versionId: string; taskId: string }
  * extension API (secret-key client), so every query is scoped to userId explicitly.
  */
 export async function startTailorFor(db: SupabaseClient<Database>, userId: string, input: StartTailorInput): Promise<StartTailorOutcome> {
-  const vault = await loadVaultDraft(db, userId);
+  const vault = await loadConfirmedVault(db, userId);
   if (isDraftEmpty(vault) || vault.experiences.length + vault.projects.length === 0) {
     return { ok: false, error: "Add some experience or projects to your vault first." };
   }

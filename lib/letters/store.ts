@@ -9,7 +9,7 @@ import { masterResume } from "@/lib/resume/master";
 import { buildVaultIndex } from "@/lib/resume/provenance";
 import { loadVersion } from "@/lib/resume/versions";
 import type { Database, Json } from "@/lib/supabase/database.types";
-import { loadVaultDraft } from "@/lib/vault/store";
+import { loadConfirmedVault, loadVaultDraft } from "@/lib/vault/store";
 import {
   checkParts,
   coldEmailDocSchema,
@@ -54,7 +54,7 @@ export async function generateLetters(admin: Db, input: { userId: string; jobId:
   const { userId, jobId } = input;
   const { data: job } = await admin.from("jobs").select("id, title, company, description, req").eq("id", jobId).or(`added_by.is.null,added_by.eq.${userId}`).maybeSingle();
   if (!job) throw new LetterError("That job isn't available any more.");
-  const vault = await loadVaultDraft(admin, userId);
+  const vault = await loadConfirmedVault(admin, userId);
   if (vault.experiences.length + vault.projects.length === 0) throw new LetterError("Add some experience or projects to your vault first.");
 
   // The tailored resume for this job when there is one, else the master resume from the vault.
@@ -84,7 +84,7 @@ export async function generateLetters(admin: Db, input: { userId: string; jobId:
 export async function saveLetterEdit(db: Db, userId: string, docId: string, edit: { paragraphs?: string[]; greeting?: string; sign_off?: string; subject?: string; body?: string; note?: string }) {
   const { data: row } = await db.from("generated_docs").select("id, type, content").eq("id", docId).eq("user_id", userId).maybeSingle();
   if (!row) throw new LetterError("That letter isn't available.");
-  const index = buildVaultIndex(await loadVaultDraft(db, userId));
+  const index = buildVaultIndex(await loadConfirmedVault(db, userId));
 
   let content: CoverLetterDoc | ColdEmailDoc | LinkedinNoteDoc;
   if (row.type === "cover_letter") {

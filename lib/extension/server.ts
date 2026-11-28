@@ -8,7 +8,7 @@ import { coverLetterDocSchema, coverLetterText, letterReady } from "@/lib/letter
 import { provenanceSchema, unverifiedKeys } from "@/lib/resume/schema";
 import type { Database } from "@/lib/supabase/database.types";
 import type { VaultDraft } from "@/lib/vault/draft";
-import { loadVaultDraft } from "@/lib/vault/store";
+import { loadConfirmedVault } from "@/lib/vault/store";
 import type { MatchJobOutput, Profile, VersionSummary } from "./contract";
 
 /**
@@ -41,7 +41,7 @@ export function profileFrom(vault: VaultDraft, defaults: Profile["defaults"]): P
 }
 
 export async function loadProfile(db: Db, userId: string) {
-  const [vault, defaults] = await Promise.all([loadVaultDraft(db, userId), loadDefaults(db, userId)]);
+  const [vault, defaults] = await Promise.all([loadConfirmedVault(db, userId), loadDefaults(db, userId)]);
   return { vault, profile: profileFrom(vault, defaults) };
 }
 

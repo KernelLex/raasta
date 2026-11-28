@@ -13,7 +13,7 @@
 - [x] **Phase 8: E1 Cover letter + outreach** (2026-11-28)
 - [x] **Phase 9: E2 Salary check** (2026-11-28)
 - [x] **Phase 10: E3 Company intel + interview prep** (2026-11-28)
-- [ ] Phase 11: E4 GitHub import
+- [x] **Phase 11: E4 GitHub import** (2026-11-28)
 - [ ] Phase 12: Hardening & launch
 
 ## Phase 0: acceptance criteria
@@ -124,6 +124,13 @@
 | STAR stories cite vault bullet ids | ✅ | unit: refs map to real bullet ids, invented refs drop the story, inflated stories are flagged. Live: every story's `source_ids` exist in the user's vault. e2e: each story shows the vault bullet it came from |
 | Practice feedback works | ✅ | live: feedback with scores and a better version (under 0.1¢). Unit: the better version may only use vault or answer facts. e2e: practice history card, prefilled question |
 
+## Phase 11: acceptance criteria
+| Criterion | Status | Evidence |
+|---|---|---|
+| Importing a public username creates unverified project drafts | ✅ | `tests/integration/github.test.ts`: two repos → two `source='github'`, `verified=false` projects with unverified bullets. Live: GitHub's public demo account (octocat) → one unverified draft. Unit: invented numbers dropped (README numbers and star counts kept), tech limited to what the repo uses |
+| Nothing is usable in tailoring until confirmed | ✅ | integration: `loadConfirmedVault` has no projects and `startTailorFor` refuses ("Add some experience or projects…") while only drafts exist; after confirming, exactly that project and its points are used. e2e: "Draft from GitHub" note → "Looks right, use it" → save → `verified=true` in the database |
+| Re-sync adds only new repos | ✅ | integration: after one new repo appears, listing marks the old ones "in your vault" and importing all three adds only the new one |
+
 ## Owner tasks: deferred until all phases are built (owner's choice, 2026-11-28)
 Nothing in Phases 1–12 is blocked by these; the app runs locally with email sign-in and placeholders. Do them before launch.
 1. **Google sign-in:** create a Google OAuth client (Web), redirect URI `https://ourxrqurpqpctmkakcsc.supabase.co/auth/v1/callback`; paste ID + secret in Supabase → Authentication → Sign In / Providers → Google; then set `NEXT_PUBLIC_GOOGLE_SIGNIN=true`.
@@ -136,7 +143,8 @@ Nothing in Phases 1–12 is blocked by these; the app runs locally with email si
 8. **Claude Console:** $10 monthly spend limit (backstop for D-002); rotate the API key that was pasted in chat.
 
 ## Notes for next phase
-- Phase 11 (GitHub import) works without a key (60 GitHub API requests/hour); `GITHUB_TOKEN` raises that to 5,000.
+- Phase 12 (hardening & launch): export/delete data, admin dashboard, rate limits, email digest (needs Resend, owner list), monitoring, Chrome Web Store and production deploy (owner list).
+- GitHub import works without a key (60 requests an hour); setting `GITHUB_TOKEN` raises that to 5,000.
 - Salary check gets better data once the Adzuna/JSearch keys are added (owner list, item 6).
 - Recompute skill demand any time: `pnpm skill-demand`.
 - Try the extension locally: `pnpm ext:build`, then open chrome://extensions → Developer mode → Load unpacked → `extension/.output/chrome-mv3`; generate a token in Settings and paste it into the popup.

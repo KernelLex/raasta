@@ -8,7 +8,7 @@ import { runInterviewFeedback, type Feedback } from "@/lib/ai/tasks/interview-fe
 import { runInterviewPrep, type InterviewPrep } from "@/lib/ai/tasks/interview-prep";
 import { companyKey } from "@/lib/jobs/text";
 import type { Database, Json } from "@/lib/supabase/database.types";
-import { loadVaultDraft } from "@/lib/vault/store";
+import { loadConfirmedVault } from "@/lib/vault/store";
 
 /**
  * Company intel (shared cache) and interview prep (per user + job), BUILD.md §14/E3.
@@ -58,7 +58,7 @@ export const prepDocSchema = z.object({ version: z.literal(1), prep: z.custom<In
 /** Interview prep for one job: intel (cached or researched; skipped if the intel budget is used up) + prep. */
 export async function generatePrep(admin: Db, userId: string, jobId: string, run: RunDeps): Promise<string> {
   const job = await visibleJob(admin, userId, jobId);
-  const vault = await loadVaultDraft(admin, userId);
+  const vault = await loadConfirmedVault(admin, userId);
   if (vault.experiences.length + vault.projects.length === 0) throw new PrepError("Add some experience or projects to your vault first.");
   let intel: Intel | null = null;
   try {
@@ -82,7 +82,7 @@ export type PracticeDoc = { version: 1; question: string; answer: string; feedba
 /** Practice mode: feedback on a typed answer, saved with the job (user's RLS client). */
 export async function practice(db: Db, userId: string, jobId: string, question: string, answer: string, run: RunDeps): Promise<{ id: string; doc: PracticeDoc }> {
   const job = await visibleJob(db, userId, jobId);
-  const vault = await loadVaultDraft(db, userId);
+  const vault = await loadConfirmedVault(db, userId);
   const { feedback } = await runInterviewFeedback({ vault, question, answer, job }, userId, run);
   const doc: PracticeDoc = { version: 1, question, answer, feedback };
   const { data, error } = await db.from("generated_docs").insert({ user_id: userId, job_id: jobId, type: "interview_practice", content: doc as unknown as Json }).select("id").single();

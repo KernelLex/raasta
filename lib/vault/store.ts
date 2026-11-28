@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { canonicalSkill, extractMetrics, findSkillsInText, skillKey } from "@/lib/skills/canonical";
 import type { Database, Json } from "@/lib/supabase/database.types";
-import { emptyDraft, fromDbDate, toDbDate, vaultDraftSchema, type VaultDraft } from "./draft";
+import { confirmedOnly, emptyDraft, fromDbDate, toDbDate, vaultDraftSchema, type VaultDraft } from "./draft";
 import { checkMissingInfo } from "./missing-info";
 
 type Client = SupabaseClient<Database>;
@@ -228,6 +228,11 @@ export async function buildSavePayload(supabase: Client, input: unknown, newId: 
   };
 
   return { draft, payload, report };
+}
+
+/** The vault without unconfirmed drafts: what every AI feature uses (see confirmedOnly). */
+export async function loadConfirmedVault(supabase: Client, userId: string): Promise<VaultDraft> {
+  return confirmedOnly(await loadVaultDraft(supabase, userId));
 }
 
 /** Validates, prepares and saves the whole vault in one transaction (save_vault RPC, runs as the user). */

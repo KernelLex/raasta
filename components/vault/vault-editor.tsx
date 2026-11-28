@@ -212,6 +212,16 @@ export function VaultEditor({ initial, mode }: { initial: VaultDraft; mode: "vau
               </div>
               <ChipsInput id={`${x._k}-tech`} label="Tech used" placeholder="Type and press Enter" values={x.tech} onChange={(tech) => set({ tech })} />
               <BulletsEditor idPrefix={x._k} bullets={x.bullets} errorAt={(j) => e(`${p}.bullets.${j}.text`)} onChange={(bullets) => set({ bullets })} />
+              {!x.verified || x.bullets.some((b) => !b.verified) ? (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-warning/40 bg-warning/5 px-4 py-3" role="note">
+                  <p className="text-meta text-muted-foreground">
+                    <span className="font-medium text-warning">Draft{x.source === "github" ? " from GitHub" : ""}.</span> Check the details and points, then confirm. It isn&apos;t used in resumes until you do.
+                  </p>
+                  <Button size="sm" variant="secondary" onClick={() => set({ verified: true, bullets: x.bullets.map((b) => ({ ...b, verified: true })) })}>
+                    Looks right, use it
+                  </Button>
+                </div>
+              ) : null}
             </ItemCard>
           );
         })}

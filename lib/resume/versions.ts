@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { atsScore } from "@/lib/scoring/ats-score";
 import type { Database, Json } from "@/lib/supabase/database.types";
-import { loadVaultDraft } from "@/lib/vault/store";
+import { loadConfirmedVault } from "@/lib/vault/store";
 import { checkProvenance } from "./provenance";
 import { pageCount, renderPdf } from "./render";
 import { provenanceSchema, resumeDocSchema, TEMPLATES, type Provenance, type ResumeDoc, type TemplateName } from "./schema";
@@ -81,7 +81,7 @@ export async function loadVersion(supabase: Client, id: string): Promise<LoadedV
 export async function saveEditedDoc(supabase: Client, version: LoadedVersion, input: unknown, editedKeys: string[], template?: TemplateName) {
   const doc = resumeDocSchema.parse(input);
   if (!version.doc) throw new Error("version has no document yet");
-  const vault = await loadVaultDraft(supabase, version.userId);
+  const vault = await loadConfirmedVault(supabase, version.userId);
   const checked = checkProvenance(doc, vault, { doc: version.doc, provenance: version.provenance, userEdited: new Set(editedKeys) });
   const tpl = template ?? version.template;
   const snapshot = version.snapshot;
