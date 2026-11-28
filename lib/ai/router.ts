@@ -67,10 +67,12 @@ export const ROUTES = {
   salary_web_data: { ...grok(3_000, { tools: ["web_search"], maxToolUses: 3 }), fallback: haiku(6_000, { tools: ["web_search"], maxToolUses: 4, effort: "medium" }) },
   company_intel: {
     ...grok(6_000, { tools: ["web_search", "x_search"], maxToolUses: 4 }),
-    fallback: sonnet(6_000, { tools: ["web_search"], maxToolUses: 4 }),
+    // Haiku + web search: a shared, cached brief for about 4¢ instead of ~15¢ (D-020).
+    fallback: haiku(8_000, { tools: ["web_search"], maxToolUses: 4, effort: "medium" }),
   },
-  interview_prep: sonnet(8_000),
-  interview_feedback: sonnet(3_000),
+  interview_prep: sonnet(10_000, { structured: "prompt" }),
+  // Fast, per-answer feedback; the better version is checked against the vault (D-020).
+  interview_feedback: haiku(3_000, { effort: "medium" }),
   github_project_draft: haiku(2_000),
   form_answer: haiku(1_500),
   form_answer_long: sonnet(3_000),

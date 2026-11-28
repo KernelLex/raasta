@@ -19,7 +19,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <ThemeProvider>
           {children}
-          <Toaster position="bottom-right" toastOptions={{ className: "!bg-card !text-foreground !border-border !shadow-pop" }} />
+          <Toaster position="top-center" toastOptions={{ className: "!bg-card !text-foreground !border-border !shadow-pop" }} />
         </ThemeProvider>
       </body>
     </html>

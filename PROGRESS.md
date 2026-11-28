@@ -12,7 +12,7 @@
 - [x] **Phase 7: Market insights + Career Fit v2** (2026-11-28)
 - [x] **Phase 8: E1 Cover letter + outreach** (2026-11-28)
 - [x] **Phase 9: E2 Salary check** (2026-11-28)
-- [ ] Phase 10: E3 Company intel + interview prep
+- [x] **Phase 10: E3 Company intel + interview prep** (2026-11-28)
 - [ ] Phase 11: E4 GitHub import
 - [ ] Phase 12: Hardening & launch
 
@@ -116,6 +116,14 @@
 | INR LPA formatting correct | ✅ | unit: ₹8.5 LPA, ₹10 LPA, ₹6–9.5 LPA, monthly and hourly converted to yearly; $/£ for other countries. e2e: range, median and "Your ask of ₹10 LPA is above the typical range" |
 | Cache works | ✅ | integration: the second check returns the cached result with no model calls |
 
+## Phase 10: acceptance criteria
+| Criterion | Status | Evidence |
+|---|---|---|
+| Every intel claim has a citation | ✅ | unit: links not in the search results are removed and uncited facts dropped. Live (`tests/integration/interview.test.ts`): every fact in a real brief has at least one URL from the search results. e2e: every fact shows numbered source links |
+| Cache shared across users | ✅ | integration: user B gets user A's brief with no model call; both read it through RLS and neither can write it |
+| STAR stories cite vault bullet ids | ✅ | unit: refs map to real bullet ids, invented refs drop the story, inflated stories are flagged. Live: every story's `source_ids` exist in the user's vault. e2e: each story shows the vault bullet it came from |
+| Practice feedback works | ✅ | live: feedback with scores and a better version (under 0.1¢). Unit: the better version may only use vault or answer facts. e2e: practice history card, prefilled question |
+
 ## Owner tasks: deferred until all phases are built (owner's choice, 2026-11-28)
 Nothing in Phases 1–12 is blocked by these; the app runs locally with email sign-in and placeholders. Do them before launch.
 1. **Google sign-in:** create a Google OAuth client (Web), redirect URI `https://ourxrqurpqpctmkakcsc.supabase.co/auth/v1/callback`; paste ID + secret in Supabase → Authentication → Sign In / Providers → Google; then set `NEXT_PUBLIC_GOOGLE_SIGNIN=true`.
@@ -128,9 +136,8 @@ Nothing in Phases 1–12 is blocked by these; the app runs locally with email si
 8. **Claude Console:** $10 monthly spend limit (backstop for D-002); rotate the API key that was pasted in chat.
 
 ## Notes for next phase
-- Phase 10 (company intel + interview prep) needs no new keys; intel is cached per company and shared.
+- Phase 11 (GitHub import) works without a key (60 GitHub API requests/hour); `GITHUB_TOKEN` raises that to 5,000.
 - Salary check gets better data once the Adzuna/JSearch keys are added (owner list, item 6).
-- Known flaky e2e on a cold dev server: `vault.spec.ts` can time out on its first run and passes on rerun.
 - Recompute skill demand any time: `pnpm skill-demand`.
 - Try the extension locally: `pnpm ext:build`, then open chrome://extensions → Developer mode → Load unpacked → `extension/.output/chrome-mv3`; generate a token in Settings and paste it into the popup.
 - Phase 3b (harvester) needs: a search API key (Brave by default), an always-on host for the harvester service, and optionally an alert bot. Instagram via search snippets + cross-posts (D-006). Its AI budget must fit inside the $10/month cap (D-002).

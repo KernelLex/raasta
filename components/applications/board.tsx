@@ -14,7 +14,7 @@ import {
   type DragEndEvent,
 } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
-import { CalendarClock, ChevronDown, FileText, GripVertical, Trash2 } from "lucide-react";
+import { CalendarClock, ChevronDown, FileText, GripVertical, MessagesSquare, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { deleteApplication, moveApplication, updateApplication } from "@/app/(app)/applications/actions";
@@ -177,6 +177,11 @@ function Card({ card, now, onMove, onChange, onDelete }: { card: BoardCard; now:
             {card.versionId ? (
               <Link href={`/tailor/${card.versionId}`} className="inline-flex items-center gap-1 text-primary hover:underline">
                 <FileText className="size-3.5 stroke-[1.5]" aria-hidden /> Resume{card.atsScore !== null ? ` · ${card.atsScore}` : ""}
+              </Link>
+            ) : null}
+            {card.jobId && (card.status === "interview" || card.status === "assessment") ? (
+              <Link href={`/jobs/${card.jobId}/prep`} className="inline-flex items-center gap-1 text-primary hover:underline">
+                <MessagesSquare className="size-3.5 stroke-[1.5]" aria-hidden /> Prep
               </Link>
             ) : null}
             {card.nextActionAt ? (

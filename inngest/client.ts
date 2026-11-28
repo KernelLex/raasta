@@ -13,6 +13,7 @@ export const EVENTS = {
   roadmapRequested: "app/roadmap.requested",
   lettersRequested: "app/letters.requested",
   salaryRequested: "app/salary.requested",
+  interviewRequested: "app/interview.requested",
   jobsCrawlRequested: "jobs/crawl.requested",
   jobsIngested: "jobs/ingested",
   jobsMatchUser: "jobs/match.user",

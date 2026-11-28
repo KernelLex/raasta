@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowLeft, Check, ExternalLink, FileText, Minus, Plus, Sparkles } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, ExternalLink, FileText, MessagesSquare, Minus, Plus, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -74,6 +74,9 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
               <FileText /> Tailor my resume
             </Link>
           )}
+          <Link href={`/jobs/${id}/prep`} className={buttonVariants({ variant: "ghost" })}>
+            <MessagesSquare /> Interview prep
+          </Link>
           {job.apply_url ? (
             <a href={job.apply_url} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "secondary" })}>
               Open original <ExternalLink className="size-4" aria-hidden />

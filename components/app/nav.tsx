@@ -1,6 +1,6 @@
 "use client";
 
-import { Briefcase, Columns3, FileText, Home, Lightbulb, Archive, Settings } from "lucide-react";
+import { Briefcase, Columns3, FileText, Home, Lightbulb, Archive, MessagesSquare, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -10,6 +10,7 @@ export const NAV_ITEMS = [
   { href: "/jobs", label: "Jobs", icon: Briefcase, mobile: true },
   { href: "/resumes", label: "Resumes", icon: FileText, mobile: true },
   { href: "/applications", label: "Applications", icon: Columns3, mobile: true },
+  { href: "/interview", label: "Interviews", icon: MessagesSquare, mobile: false },
   { href: "/insights", label: "Insights", icon: Lightbulb, mobile: false },
   { href: "/vault", label: "Vault", icon: Archive, mobile: false },
 ] as const;
