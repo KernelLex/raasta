@@ -8,9 +8,15 @@ const STEPS = [
 ];
 
 /** One headline, one line, one CTA, three how-it-works lines (§3A.4). */
-export default function LandingPage() {
+export default async function LandingPage({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
+  const { deleted } = await searchParams;
   return (
     <main className="mx-auto flex max-w-[680px] flex-col gap-16 px-5 py-16 md:py-24">
+      {deleted ? (
+        <p role="status" className="rounded-card border border-border bg-card px-5 py-4 text-body">
+          Your account and everything in it have been deleted. Thanks for trying Raasta.
+        </p>
+      ) : null}
       <section className="flex flex-col gap-6">
         <h1 className="font-serif text-hero font-medium">Find work that fits. Apply with a resume that&apos;s honest.</h1>
         <p className="text-lead text-muted-foreground">

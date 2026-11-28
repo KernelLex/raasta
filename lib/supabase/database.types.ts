@@ -60,6 +60,7 @@ export type Database = {
           error: string | null
           id: number
           input_tokens: number | null
+          is_system: boolean
           latency_ms: number | null
           model: string
           ok: boolean
@@ -76,6 +77,7 @@ export type Database = {
           error?: string | null
           id?: number
           input_tokens?: number | null
+          is_system?: boolean
           latency_ms?: number | null
           model: string
           ok: boolean
@@ -92,6 +94,7 @@ export type Database = {
           error?: string | null
           id?: number
           input_tokens?: number | null
+          is_system?: boolean
           latency_ms?: number | null
           model?: string
           ok?: boolean
@@ -110,6 +113,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      app_errors: {
+        Row: {
+          at: string
+          digest: string | null
+          id: number
+          kind: string
+          message: string | null
+          method: string | null
+          path: string | null
+        }
+        Insert: {
+          at?: string
+          digest?: string | null
+          id?: number
+          kind?: string
+          message?: string | null
+          method?: string | null
+          path?: string | null
+        }
+        Update: {
+          at?: string
+          digest?: string | null
+          id?: number
+          kind?: string
+          message?: string | null
+          method?: string | null
+          path?: string | null
+        }
+        Relationships: []
       }
       applications: {
         Row: {
@@ -526,6 +559,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      feature_flags: {
+        Row: {
+          enabled: boolean
+          key: string
+          note: string | null
+          updated_at: string
+        }
+        Insert: {
+          enabled?: boolean
+          key: string
+          note?: string | null
+          updated_at?: string
+        }
+        Update: {
+          enabled?: boolean
+          key?: string
+          note?: string | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       generated_docs: {
         Row: {
@@ -1042,6 +1096,7 @@ export type Database = {
           email_digest: boolean
           full_name: string | null
           id: string
+          last_digest_at: string | null
           last_seen_feed_at: string | null
           onboarding_step: string
           plan: string
@@ -1053,6 +1108,7 @@ export type Database = {
           email_digest?: boolean
           full_name?: string | null
           id: string
+          last_digest_at?: string | null
           last_seen_feed_at?: string | null
           onboarding_step?: string
           plan?: string
@@ -1064,6 +1120,7 @@ export type Database = {
           email_digest?: boolean
           full_name?: string | null
           id?: string
+          last_digest_at?: string | null
           last_seen_feed_at?: string | null
           onboarding_step?: string
           plan?: string

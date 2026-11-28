@@ -1,4 +1,5 @@
 import { demoProgress } from "./demo-progress";
+import { sendDigests } from "./digest";
 import { addExternalJobFn } from "./external-job";
 import { careerFit, learningRoadmap, marketPulse, scoreRubric, skillDemand } from "./insights";
 import { crawlBoards, extractRequirements, matchUser, pollAggregators, processIngested } from "./jobs";
@@ -26,4 +27,5 @@ export const functions = [
   writeLetters,
   salaryCheckFn,
   prepareInterview,
+  sendDigests,
 ];

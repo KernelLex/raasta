@@ -22,6 +22,7 @@ export async function recordUsage(row: UsageRow): Promise<void> {
   const admin = createAdminClient();
   const { error } = await admin.from("ai_usage").insert({
     user_id: row.userId,
+    is_system: row.userId === null, // background work (deleted users' rows also lose user_id, so mark it here)
     task: row.task,
     provider: row.provider,
     model: row.model,
@@ -43,6 +44,8 @@ export async function recordUsage(row: UsageRow): Promise<void> {
 }
 
 /** Real quota dependencies backed by Postgres functions (supabase/migrations/...0003). */
+export const AI_BURST_PER_MINUTE = 20;
+
 export function dbQuotaDeps(): QuotaDeps {
   const admin = createAdminClient();
   const e = env();
@@ -60,6 +63,11 @@ export function dbQuotaDeps(): QuotaDeps {
       });
       if (error) throw new Error(`ai_spend_since failed: ${error.message}`);
       return Number(data ?? 0);
+    },
+    // 20 AI calls a minute per user is far above normal use and stops scripted abuse (BUILD.md §16).
+    async burstOk(userId) {
+      const { data, error } = await admin.rpc("rate_limit_hit", { p_key: `ai:${userId}`, p_limit: AI_BURST_PER_MINUTE, p_window_seconds: 60 });
+      return error ? true : data !== false;
     },
     async taskCountSince(userId, task, since) {
       const { data, error } = await admin.rpc("ai_task_count_since", {

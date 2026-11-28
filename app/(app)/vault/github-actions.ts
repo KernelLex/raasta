@@ -8,6 +8,7 @@ import { requireUser } from "@/lib/auth/roles";
 import { env } from "@/lib/env";
 import { githubFetch, GithubError, usernameSchema } from "@/lib/github/client";
 import { importRepos, MAX_REPOS_PER_RUN, reposForUser, type RepoRow } from "@/lib/github/import";
+import { RATE_LIMITED, withinRateLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 /** GitHub import (BUILD.md §14/E4): list public repos, then draft the chosen ones as unconfirmed vault projects. */
@@ -15,6 +16,7 @@ export async function listGithubRepos(raw: string): Promise<{ ok: true; repos: R
   const user = await requireUser();
   const username = usernameSchema.safeParse(raw);
   if (!username.success) return { ok: false, error: username.error.issues[0]?.message ?? "Check the username." };
+  if (!(await withinRateLimit(`gh-list:${user.id}`, 10))) return { ok: false, error: RATE_LIMITED };
   try {
     return { ok: true, repos: await reposForUser(await createClient(), user.id, username.data, githubFetch(env().GITHUB_TOKEN)) };
   } catch (err) {

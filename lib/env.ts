@@ -38,6 +38,9 @@ export const serverEnvSchema = z
     ADZUNA_APP_KEY: optionalString,
     /** Optional: raises the GitHub API limit from 60 to 5,000 requests an hour (Phase 11 import). */
     GITHUB_TOKEN: optionalString,
+    /** Daily digest email (Phase 12). Without a key the digest job runs but sends nothing. */
+    RESEND_API_KEY: optionalString,
+    EMAIL_FROM: z.string().default("Raasta <digest@example.com>"),
     JSEARCH_DAILY_REQUEST_CAP: usd(500),
     ADZUNA_DAILY_REQUEST_CAP: usd(200),
     HARVESTER_USER_AGENT: z.string().default("RaastaBot/1.0 (+https://raasta.app/bot)"),

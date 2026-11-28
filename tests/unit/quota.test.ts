@@ -69,3 +69,12 @@ describe("checkQuota", () => {
     expect(startOfUtcMonth(NOW).toISOString()).toBe("2026-11-01T00:00:00.000Z");
   });
 });
+
+describe("burst limit (BUILD.md §16)", () => {
+  it("blocks a user who starts too many AI tasks in a minute; admins and system tasks are exempt", async () => {
+    expect(await reason(checkQuota("u1", "ping", deps({ burstOk: async () => false })))).toBe("rate_limited");
+    expect(await reason(checkQuota("u1", "ping", deps({ burstOk: async () => true })))).toBeNull();
+    expect(await reason(checkQuota("admin", "ping", deps({ role: "admin", burstOk: async () => false })))).toBeNull();
+    expect(await reason(checkQuota(null, "ping", deps({ burstOk: async () => false })))).toBeNull();
+  });
+});

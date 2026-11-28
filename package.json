@@ -38,6 +38,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "docx": "^9.16.1",
+    "fflate": "^0.8.3",
     "inngest": "^4.27.0",
     "lucide-react": "^1.81.0",
     "mammoth": "^1.13.0",

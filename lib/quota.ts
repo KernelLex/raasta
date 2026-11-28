@@ -15,6 +15,8 @@ export type QuotaDeps = {
   spendSince(since: Date, opts?: { userId?: string; excludeAdmins?: boolean; systemOnly?: boolean }): Promise<number>;
   taskCountSince(userId: string, task: string, since: Date): Promise<number>;
   now(): Date;
+  /** Burst limit (BUILD.md §16): false when the user started too many AI tasks this minute. Optional in tests. */
+  burstOk?(userId: string): Promise<boolean>;
   budgets: Budgets;
   limits: Partial<Record<string, TaskLimit>>;
 };
@@ -46,6 +48,8 @@ export async function checkQuota(userId: string | null, task: TaskName | string,
 
   const role = await deps.getRole(userId);
   if (role === "admin") return;
+
+  if (deps.burstOk && !(await deps.burstOk(userId))) throw new QuotaExceededError("rate_limited", task);
 
   const limit = deps.limits[task];
   if (limit) {

@@ -1,10 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { EVENTS, inngest } from "@/inngest/client";
+import { deleteAccount } from "@/lib/account/data";
 import { requireUser } from "@/lib/auth/roles";
 import { generateExtensionToken } from "@/lib/extension/token";
+import { RATE_LIMITED, withinRateLimit } from "@/lib/rate-limit";
 import { preferencesSchema } from "@/lib/preferences/schema";
 import { savePreferences } from "@/lib/preferences/store";
 import { createClient } from "@/lib/supabase/server";
@@ -49,6 +52,7 @@ export type CreateTokenResult = { ok: true; token: string; id: string } | { ok: 
 /** "Generate extension token" (BUILD.md §12.3): the token is returned once; only its SHA-256 hash is stored. */
 export async function createExtensionTokenAction(label: string): Promise<CreateTokenResult> {
   const user = await requireUser();
+  if (!(await withinRateLimit(`ext-token:${user.id}`, 5))) return { ok: false, error: RATE_LIMITED };
   const supabase = await createClient();
   const { count } = await supabase.from("extension_tokens").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("revoked_at", null);
   if ((count ?? 0) >= MAX_ACTIVE_TOKENS) return { ok: false, error: `You can have ${MAX_ACTIVE_TOKENS} active tokens. Revoke one first.` };
@@ -65,4 +69,25 @@ export async function revokeExtensionTokenAction(id: string) {
   const supabase = await createClient();
   await supabase.from("extension_tokens").update({ revoked_at: new Date().toISOString() }).eq("id", z.uuid().parse(id)).eq("user_id", user.id);
   revalidatePath("/settings");
+}
+
+/** Daily "new jobs for you" email (BUILD.md §12 Phase 12): opt-in only. */
+export async function setEmailDigest(on: boolean) {
+  const user = await requireUser();
+  const supabase = await createClient();
+  await supabase.from("profiles").update({ email_digest: z.boolean().parse(on) }).eq("id", user.id);
+  revalidatePath("/settings");
+}
+
+/** Settings → "Delete my account": the user types their email to confirm. Files first, then the account. */
+export async function deleteAccountAction(confirmEmail: string): Promise<{ ok: false; error: string } | never> {
+  const user = await requireUser();
+  if (confirmEmail.trim().toLowerCase() !== (user.email ?? "").toLowerCase()) return { ok: false, error: "Type your email exactly as shown to confirm." };
+  try {
+    await deleteAccount(user.id);
+  } catch {
+    return { ok: false, error: "We couldn't delete your account. Please try again, or contact us." };
+  }
+  await (await createClient()).auth.signOut();
+  redirect("/?deleted=1");
 }

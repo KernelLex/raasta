@@ -14,7 +14,7 @@
 - [x] **Phase 9: E2 Salary check** (2026-11-28)
 - [x] **Phase 10: E3 Company intel + interview prep** (2026-11-28)
 - [x] **Phase 11: E4 GitHub import** (2026-11-28)
-- [ ] Phase 12: Hardening & launch
+- [x] **Phase 12: Hardening & launch** (2026-11-28; deploy and store listing wait on the owner list below)
 
 ## Phase 0: acceptance criteria
 | Criterion | Status | Evidence |
@@ -131,23 +131,30 @@
 | Nothing is usable in tailoring until confirmed | ✅ | integration: `loadConfirmedVault` has no projects and `startTailorFor` refuses ("Add some experience or projects…") while only drafts exist; after confirming, exactly that project and its points are used. e2e: "Draft from GitHub" note → "Looks right, use it" → save → `verified=true` in the database |
 | Re-sync adds only new repos | ✅ | integration: after one new repo appears, listing marks the old ones "in your vault" and importing all three adds only the new one |
 
-## Owner tasks: deferred until all phases are built (owner's choice, 2026-11-28)
-Nothing in Phases 1–12 is blocked by these; the app runs locally with email sign-in and placeholders. Do them before launch.
-1. **Google sign-in:** create a Google OAuth client (Web), redirect URI `https://ourxrqurpqpctmkakcsc.supabase.co/auth/v1/callback`; paste ID + secret in Supabase → Authentication → Sign In / Providers → Google; then set `NEXT_PUBLIC_GOOGLE_SIGNIN=true`.
-2. **Cloudflare:** `wrangler login` (or a Cloudflare API token for CI deploys).
-3. **Inngest Cloud:** event key + signing key (needed for the deployed site).
-4. **Privacy/terms:** operator name and a contact email (`app/(marketing)/legal.ts`).
-5. **Email sender for real users (D-009):** a Resend account + a domain.
-6. **JSearch + Adzuna keys (Phase 3 sources):** adapters are built and tested on saved samples but stay off until `JSEARCH_API_KEY`, `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` are set.
-7. **Chrome Web Store (to publish the extension):** a developer account (one-time $5), the store listing and privacy answers, and a build with `WXT_APP_URL=https://<your domain>` (`pnpm ext:build`, then `pnpm --filter @raasta/extension zip`). Until then, load it unpacked from `extension/.output/chrome-mv3`.
-8. **Claude Console:** $10 monthly spend limit (backstop for D-002); rotate the API key that was pasted in chat.
+## Phase 12: acceptance criteria
+| Criterion | Status | Evidence |
+|---|---|---|
+| Security test suite green | ✅ | `tests/integration/security.test.ts` + `security-launch.test.ts`: every user table private both ways (read, update, delete), shared caches read-only, ops tables (`app_errors`, `feature_flags`, `rate_limits`, `ai_usage`, `ingestion_runs`) and limiter/token RPCs invisible to users, role/plan/`last_digest_at` not user-writable, storage own-folder only, export contains only your data (no token hashes), digest opt-in with an unforgeable unsubscribe, delete purges files and every row and leaves other users alone, error records scrubbed. `extension-api.test.ts` covers the extension API |
+| Lighthouse ≥ 90 on landing/dashboard | ✅ | `scripts/lighthouse.ts` on a production build (mobile): landing 98 · 100 · 100 · 100, dashboard 97 · 100 · 100 · 100 |
+| Full e2e: signup → upload → score → feed → tailor → apply → tracker | ✅ | `tests/e2e/journey.spec.ts` (real Claude + Inngest, about 15¢): passed in 1.4 min |
+| Rate limits, export/delete, privacy page, admin dashboard, digest, error monitoring | ✅ | unit (`quota`, `launch`), integration (`security-launch`), e2e (`launch.spec.ts`: admin 404 for non-admins, dashboard, flag toggle; digest opt-in, export zip, delete account) |
+| Performance: feed < 1 s from cache | ✅ | `scripts/perf.ts` on a production build: `/jobs` about 220 ms, `/dashboard` about 270 ms |
+| Chrome Web Store unlisted listing, production deploy | Owner | Code, listing text (`extension/store/listing.md`) and zip are ready; publishing and deploying need the owner's accounts (list below) |
+
+## Owner tasks: the launch checklist (all phases are built; do these to go live)
+Nothing below changes code; each item is an account, a key or a setting. In order:
+1. **Domain + Cloudflare:** pick the domain, `wrangler login` (or a Cloudflare API token in CI), then set secrets with `wrangler secret put`: `SUPABASE_SECRET_KEY`, `ANTHROPIC_API_KEY`, `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY`, `ADMIN_EMAILS`, `RESEND_API_KEY` (and the optional keys below). Set `APP_URL=https://<domain>`. Deploy with `pnpm deploy` (on Windows: Developer Mode, or deploy from CI).
+2. **Inngest Cloud:** create the app, copy the event and signing keys (above), and point it at `https://<domain>/api/inngest`. The nightly jobs (crawl 02:00, extraction 04:00, skill demand 05:00, digest 08:00 IST) run from there.
+3. **Supabase Auth settings:** Site URL and redirect URLs → `https://<domain>/callback`. Switch the "Confirm signup" and "Magic link" email templates to `{{ .SiteURL }}/callback?token_hash={{ .TokenHash }}&type=email` (works across browsers). Add a custom SMTP sender (Resend works) so emails reach everyone, not only team members.
+4. **Google sign-in:** create a Google OAuth client (Web), redirect URI `https://ourxrqurpqpctmkakcsc.supabase.co/auth/v1/callback`; paste ID + secret in Supabase → Authentication → Providers → Google; then set `NEXT_PUBLIC_GOOGLE_SIGNIN=true`.
+5. **Resend (daily email + auth emails):** create an account, verify the domain, set `RESEND_API_KEY` and `EMAIL_FROM="Raasta <jobs@<domain>>"`.
+6. **Privacy/terms:** operator name and a contact email in `app/(marketing)/legal.ts`.
+7. **Claude Console:** set a $10 monthly spend limit (backstop for D-002) and rotate the API key that was pasted in chat.
+8. **Chrome Web Store:** developer account (one-time $5). Build with `WXT_APP_URL=https://<domain> pnpm --filter @raasta/extension zip`, upload the zip, and fill the listing from `extension/store/listing.md` (unlisted).
+9. **Optional keys:** `JSEARCH_API_KEY`, `ADZUNA_APP_ID` + `ADZUNA_APP_KEY` (more jobs and salary data), `GITHUB_TOKEN` (higher GitHub limits).
+10. **Phase 3b (harvester), when ready:** an always-on host and a search API key (Brave by default); it must fit the $10/month cap.
 
 ## Notes for next phase
-- Phase 12 (hardening & launch): export/delete data, admin dashboard, rate limits, email digest (needs Resend, owner list), monitoring, Chrome Web Store and production deploy (owner list).
-- GitHub import works without a key (60 requests an hour); setting `GITHUB_TOKEN` raises that to 5,000.
-- Salary check gets better data once the Adzuna/JSearch keys are added (owner list, item 6).
-- Recompute skill demand any time: `pnpm skill-demand`.
-- Try the extension locally: `pnpm ext:build`, then open chrome://extensions → Developer mode → Load unpacked → `extension/.output/chrome-mv3`; generate a token in Settings and paste it into the popup.
-- Phase 3b (harvester) needs: a search API key (Brave by default), an always-on host for the harvester service, and optionally an alert bot. Instagram via search snippets + cross-posts (D-006). Its AI budget must fit inside the $10/month cap (D-002).
-- Run the pipeline by hand any time: `pnpm crawl` (crawl all boards, embed, match).
-- Still to confirm on a real Cloudflare deploy: unpdf/mammoth inside the Worker (D-005).
+- All phases in BUILD.md are built except 3b (harvester), which waits on a server and a search key (owner list, item 10).
+- Production readiness: work through the launch checklist above, then run the e2e journey against the deployed site.
+- Re-run performance and Lighthouse after deploy: `PERF_URL=https://<domain> pnpm tsx --conditions=react-server scripts/perf.ts` (and `scripts/lighthouse.ts`).

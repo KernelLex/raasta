@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import type { z } from "zod";
+import { recordError } from "@/lib/monitoring/errors";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Database } from "@/lib/supabase/database.types";
 import { extensionTokenSchema } from "./contract";
@@ -38,6 +39,7 @@ export function withExtension<P>(handler: (ctx: ExtensionContext, params: P) => 
     } catch (err) {
       // No request bodies or user data in logs.
       console.error("extension api error", err instanceof Error ? err.name : "unknown");
+      await recordError({ kind: "extension", path: new URL(request.url).pathname, method: request.method, error: err });
       return fail("Something went wrong. Please try again.", 500);
     }
   };

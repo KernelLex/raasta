@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { MobileTabBar, SidebarNav } from "./nav";
 
 /** Slim sidebar on --muted, content on --background, no busy top bar (§3A.4). */
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children, admin = false }: { children: ReactNode; admin?: boolean }) {
   return (
     <div className="min-h-dvh md:flex">
       <aside className="hidden w-56 shrink-0 flex-col gap-8 border-r border-border bg-muted px-3 py-6 md:sticky md:top-0 md:flex md:h-dvh">
@@ -11,7 +11,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           Raasta
         </Link>
         <div className="flex-1">
-          <SidebarNav />
+          <SidebarNav admin={admin} />
         </div>
       </aside>
       <main className="flex-1 px-5 pb-24 pt-8 md:px-10 md:pb-12 md:pt-12">

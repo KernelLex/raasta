@@ -1,6 +1,6 @@
 "use client";
 
-import { Briefcase, Columns3, FileText, Home, Lightbulb, Archive, MessagesSquare, Settings } from "lucide-react";
+import { Briefcase, Columns3, FileText, Gauge, Home, Lightbulb, Archive, MessagesSquare, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -19,7 +19,7 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(href + "/");
 }
 
-export function SidebarNav() {
+export function SidebarNav({ admin = false }: { admin?: boolean }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Main" className="flex h-full flex-col justify-between">
@@ -30,7 +30,10 @@ export function SidebarNav() {
           </li>
         ))}
       </ul>
-      <NavLink href="/settings" label="Settings" active={isActive(pathname, "/settings")} icon={<Settings />} />
+      <div className="flex flex-col gap-1">
+        {admin ? <NavLink href="/admin" label="Admin" active={isActive(pathname, "/admin")} icon={<Gauge />} /> : null}
+        <NavLink href="/settings" label="Settings" active={isActive(pathname, "/settings")} icon={<Settings />} />
+      </div>
     </nav>
   );
 }

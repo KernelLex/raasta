@@ -13,18 +13,20 @@ Build one phase at a time. After each phase: `pnpm typecheck && pnpm lint && pnp
 
 ## Rules (BUILD.md §19–20)
 - TypeScript strict, no `any` in `lib/`. Zod at every boundary (env, API input, AI output, external API responses).
-- Server Actions for mutations; route handlers only for `/api/inngest`, `/api/render`, `/api/extension`, `/callback`.
+- Server Actions for mutations; route handlers only for `/api/inngest`, `/api/render`, `/api/extension`, `/api/export`, `/callback`.
 - **AI:** only through `lib/ai` (`ai()` / `runAI`). One task per file in `lib/ai/tasks` with a prompt, zod schema and a mocked-provider unit test. Never call a provider SDK elsewhere. `runAI` always runs `checkQuota` and writes `ai_usage`.
 - Model IDs only in `lib/ai/router.ts`; prices only in `lib/ai/cost.ts`.
 - **Budget:** $10/month hard cap on all AI, admin included (D-002). Grok is off (`XAI_ENABLED=false`, D-003); Grok tasks fall back to Claude.
 - Wrap JDs, web pages and READMEs with `wrapUntrusted()`. No user PII in search queries. Contact block stripped before critique.
 - Never fabricate resume content; never auto-submit applications; never scrape LinkedIn/Indeed/Naukri/Glassdoor/Wellfound; no Meta API (D-006).
-- `createAdminClient()` (secret key) only in Inngest functions, admin routes, metering, the auth callback and `/api/extension/*` (via `withExtension()`, every query scoped to the verified userId, D-016). Everything else uses RLS-scoped clients.
+- `createAdminClient()` (secret key) only in Inngest functions, admin routes (after `requireAdmin()`), metering/rate limiting/error recording, the auth callback, account deletion, the signed unsubscribe page and `/api/extension/*` (via `withExtension()`, every query scoped to the verified userId, D-016). Everything else uses RLS-scoped clients.
 - New tables: enable RLS and grant explicitly (default privileges are revoked).
 - Inngest steps return only ids/flags: never resume text or PII (Inngest stores step results).
 - Large AI schemas use `structured: "prompt"` on the route (D-010).
 - Tailored resumes: the model never writes headers/dates/companies; every version passes `checkProvenance()`; downloads 409 while anything is unverified.
 - Vault writes go through `saveVaultDraft()` → `save_vault()` only. Jobs are written only via `ingest_jobs()` (secret key).
+- AI features read the vault with `loadConfirmedVault()` (unconfirmed drafts, e.g. GitHub imports, are left out). Only the vault editor and onboarding use `loadVaultDraft()`.
+- Background (no-user) AI calls are marked `ai_usage.is_system`; never infer "system" from `user_id is null` (deleted users' rows are null too).
 - Scripts that import `server-only` modules run with `tsx --conditions=react-server`.
 - Logs never contain resume text or PII. Test fixtures are synthetic people only; real resumes go in `tests/fixtures/private/` (gitignored).
 
@@ -40,5 +42,6 @@ Build one phase at a time. After each phase: `pnpm typecheck && pnpm lint && pnp
 - `pnpm eval:tailor` (10 resume/job pairs, ~27¢)
 - `pnpm ext:build` (Chrome extension → `extension/.output/chrome-mv3`; load unpacked). `WXT_APP_URL` sets the app origin, `WXT_WORKDAY=true` turns on Workday (6b). Extension code never clicks/submits (a unit test scans for it).
 - `pnpm skill-demand` (recompute skill demand) · `pnpm crawl` (crawl all boards → embed → match) · `pnpm match-user <id>` · `pnpm tsx scripts/verify-boards.ts` (re-verify the board list)
-- `pnpm test` · `pnpm test:integration` (`RUN_LIVE_AI=1` for one real Claude call) · `pnpm test:e2e` (`E2E_INNGEST=1` with the Inngest dev server)
+- `pnpm test` · `pnpm test:integration` (`RUN_LIVE_AI=1` for the live checks) · `pnpm test:e2e` (`E2E_INNGEST=1 RUN_LIVE_AI=1` also runs the full journey, about 15¢)
+- Performance and Lighthouse on a production build: `pnpm build && npx next start -p 3100`, then `pnpm tsx --conditions=react-server scripts/perf.ts` / `scripts/lighthouse.ts`
 - `pnpm preview` / `pnpm deploy`: Cloudflare (needs `wrangler login`; on Windows needs Developer Mode, or use CI)
