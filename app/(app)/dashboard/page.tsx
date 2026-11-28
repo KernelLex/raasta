@@ -2,10 +2,12 @@ import { ArrowRight, Briefcase, FileUp } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState } from "@/components/app/empty-state";
+import { JobCard } from "@/components/jobs/job-card";
 import { Score } from "@/components/app/score";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth/roles";
+import { feedFiltersSchema, loadFeed } from "@/lib/jobs/feed";
 import { loadResumeScore } from "@/lib/scoring/load";
 import { createClient } from "@/lib/supabase/server";
 import { checkMissingInfo } from "@/lib/vault/missing-info";
@@ -23,6 +25,7 @@ export default async function DashboardPage() {
   const user = await requireUser();
   const supabase = await createClient();
   const { score, draft, empty, prefsSaved } = await loadResumeScore(supabase, user.id);
+  const top = prefsSaved ? await loadFeed(supabase, user.id, feedFiltersSchema.parse({}), 5) : null;
   const firstName = (draft.basics.full_name || user.fullName || "").split(" ")[0];
 
   const steps: { href: string; label: string }[] = [];
@@ -58,8 +61,23 @@ export default async function DashboardPage() {
       )}
 
       <section className="flex flex-col gap-4">
-        <h2 className="text-section font-medium">Top matches</h2>
-        <EmptyState icon={<Briefcase />} title="We're gathering jobs for you. New ones show up here all day." />
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="text-section font-medium">Top matches</h2>
+          {top?.rows.length ? (
+            <Link href="/jobs" className="inline-flex items-center gap-1 text-meta text-primary hover:underline">
+              See all {top.total} <ArrowRight className="size-3.5" aria-hidden />
+            </Link>
+          ) : null}
+        </div>
+        {top?.rows.length ? (
+          <ul className="flex flex-col gap-2">
+            {top.rows.map((r) => (
+              <JobCard key={r.job.id} job={r.job} score={r.score} state={r.state} />
+            ))}
+          </ul>
+        ) : (
+          <EmptyState icon={<Briefcase />} title="We're gathering jobs for you. New ones show up here all day." />
+        )}
       </section>
 
       {steps.length ? (

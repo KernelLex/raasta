@@ -1,0 +1,51 @@
+{
+ "count": 2,
+ "results": [
+  {
+   "id": 5001,
+   "title": "<strong>Data Analyst</strong> - Fresher",
+   "description": "SQL, Excel and Power BI dashboards for a retail chain.",
+   "created": "2026-11-24T08:00:00Z",
+   "redirect_url": "https://www.adzuna.in/land/ad/5001",
+   "company": {
+    "display_name": "Synthetic Retail Ltd"
+   },
+   "location": {
+    "display_name": "Ahmedabad, Gujarat",
+    "area": [
+     "India",
+     "Gujarat",
+     "Ahmedabad"
+    ]
+   },
+   "salary_min": 300000,
+   "salary_max": 450000,
+   "salary_is_predicted": "1",
+   "contract_time": "full_time",
+   "contract_type": "permanent"
+  },
+  {
+   "id": 5002,
+   "title": "QA Engineer",
+   "description": "Manual and automation testing with Selenium.",
+   "created": "2026-11-23T08:00:00Z",
+   "redirect_url": "https://www.adzuna.in/land/ad/5002",
+   "company": {
+    "display_name": "Synthetic QA Labs"
+   },
+   "location": {
+    "display_name": "Chennai",
+    "area": [
+     "India",
+     "Tamil Nadu",
+     "Chennai"
+    ]
+   },
+   "salary_min": null,
+   "salary_max": null,
+   "salary_is_predicted": "0",
+   "contract_time": "full_time",
+   "contract_type": null
+  }
+ ]
+}

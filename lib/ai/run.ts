@@ -1,7 +1,7 @@
 import type { z } from "zod";
 import { computeCostUsd } from "./cost";
 import { AIOutputError, AIRefusalError, ProviderDisabledError, describeError, isRetryableError } from "./errors";
-import { extractJson } from "./json-schema";
+import { extractJson, trimArraysToSchema } from "./json-schema";
 import { resolveRoutes, type TaskName } from "./router";
 import type { AIRequest, ModelRoute, ProviderCall, Provider, UsageCounts } from "./types";
 import { emptyUsage } from "./types";
@@ -104,7 +104,7 @@ export async function runAI<S extends z.ZodType | undefined = undefined>(
         lastOutputError = new AIOutputError(task, "response was not JSON");
         continue;
       }
-      const validated = schema.safeParse(parsed);
+      const validated = schema.safeParse(trimArraysToSchema(parsed, schema));
       if (!validated.success) {
         await d.recordUsage({ ...base, ok: false, error: "schema_mismatch" });
         lastOutputError = new AIOutputError(task, validated.error.issues.map((x) => x.path.join(".")).join(", "));

@@ -4,7 +4,7 @@
 - [x] **Phase 0: Foundation** (2026-11-28)
 - [x] **Phase 1: Career Vault** (2026-11-28)
 - [x] **Phase 2: Preferences, Resume Score, Career Fit v1** (2026-11-28)
-- [ ] Phase 3: Job data layer + Job Feed
+- [x] **Phase 3: Job data layer + Job Feed** (2026-11-28)
 - [ ] Phase 3b: Harvester
 - [ ] Phase 4: Tailor Engine
 - [ ] Phase 5: Apply (web) + external jobs + tracker
@@ -51,6 +51,16 @@
 | Career Fit shows cited sources | ✅ | `pnpm eval:fit`: real research, 11 sources across sites, every URL from search results; pay only with a source |
 | Onboarding flow completes end to end | ✅ | `tests/e2e/vault.spec.ts`: upload → review → checklist → preferences → dashboard score → /score |
 
+## Phase 3: acceptance criteria
+| Criterion | Status | Evidence |
+|---|---|---|
+| "Software Engineer, Bengaluru" + "Full Stack Developer, Remote" → ≥100 active, de-duplicated jobs | ✅ | `tests/integration/jobs.test.ts` (real crawl data, no duplicate company+title+place) + e2e feed (318 jobs) |
+| Same job from 2 sources appears once | ✅ | `jobs.test.ts`: Greenhouse + JSearch versions → 1 row, employer link kept, `seen_count` 2 |
+| Match breakdown adds up to the score | ✅ | unit (allocatePoints + scoreMatch), integration (every stored match), e2e (job page DOM) |
+| Caps stop calls when reached | ✅ | `jobs.test.ts`: at cap → 0 calls + "daily_cap" run recorded; 1 left → exactly 1 call |
+| `ingestion_runs` records every run | ✅ | every board crawl, failed fetch, cap skip and keyless skip writes a row (tested) |
+| ≥50 seeded companies hiring in India or remote | ✅ | 95 verified live boards (56 with India roles) |
+
 ## Owner tasks: deferred until all phases are built (owner's choice, 2026-11-28)
 Nothing in Phases 1–12 is blocked by these; the app runs locally with email sign-in and placeholders. Do them before launch.
 1. **Google sign-in:** create a Google OAuth client (Web), redirect URI `https://ourxrqurpqpctmkakcsc.supabase.co/auth/v1/callback`; paste ID + secret in Supabase → Authentication → Sign In / Providers → Google; then set `NEXT_PUBLIC_GOOGLE_SIGNIN=true`.
@@ -62,5 +72,6 @@ Nothing in Phases 1–12 is blocked by these; the app runs locally with email si
 7. **Claude Console:** $10 monthly spend limit (backstop for D-002); rotate the API key that was pasted in chat.
 
 ## Notes for next phase
-- Phase 2 (preferences, resume score, Career Fit v1) needs no new keys. Career Fit v1 uses Claude web search while Grok is off (D-003).
+- Phase 3b (harvester) needs: a search API key (Brave by default), an always-on host for the harvester service, and optionally an alert bot. Instagram via search snippets + cross-posts (D-006). Its AI budget must fit inside the $10/month cap (D-002).
+- Run the pipeline by hand any time: `pnpm crawl` (crawl all boards, embed, match).
 - Still to confirm on a real Cloudflare deploy: unpdf/mammoth inside the Worker (D-005).

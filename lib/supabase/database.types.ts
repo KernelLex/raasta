@@ -723,6 +723,7 @@ export type Database = {
         Row: {
           added_by: string | null
           apply_options: Json | null
+          apply_priority: number
           apply_url: string | null
           ats_board_token: string | null
           ats_type: string | null
@@ -730,6 +731,7 @@ export type Database = {
           company: string
           company_domain: string | null
           company_id: string | null
+          company_key: string | null
           company_logo: string | null
           country: string | null
           deadline: string | null
@@ -744,6 +746,7 @@ export type Database = {
           last_checked_at: string | null
           last_seen_at: string | null
           location_raw: string | null
+          missed_crawls: number
           official_url: string | null
           posted_at: string | null
           raw: Json | null
@@ -761,6 +764,7 @@ export type Database = {
           skills: string[] | null
           source: string
           source_job_id: string | null
+          sources: string[]
           title: string
           verification: string
           years_max: number | null
@@ -769,6 +773,7 @@ export type Database = {
         Insert: {
           added_by?: string | null
           apply_options?: Json | null
+          apply_priority?: number
           apply_url?: string | null
           ats_board_token?: string | null
           ats_type?: string | null
@@ -776,6 +781,7 @@ export type Database = {
           company: string
           company_domain?: string | null
           company_id?: string | null
+          company_key?: string | null
           company_logo?: string | null
           country?: string | null
           deadline?: string | null
@@ -790,6 +796,7 @@ export type Database = {
           last_checked_at?: string | null
           last_seen_at?: string | null
           location_raw?: string | null
+          missed_crawls?: number
           official_url?: string | null
           posted_at?: string | null
           raw?: Json | null
@@ -807,6 +814,7 @@ export type Database = {
           skills?: string[] | null
           source: string
           source_job_id?: string | null
+          sources?: string[]
           title: string
           verification?: string
           years_max?: number | null
@@ -815,6 +823,7 @@ export type Database = {
         Update: {
           added_by?: string | null
           apply_options?: Json | null
+          apply_priority?: number
           apply_url?: string | null
           ats_board_token?: string | null
           ats_type?: string | null
@@ -822,6 +831,7 @@ export type Database = {
           company?: string
           company_domain?: string | null
           company_id?: string | null
+          company_key?: string | null
           company_logo?: string | null
           country?: string | null
           deadline?: string | null
@@ -836,6 +846,7 @@ export type Database = {
           last_checked_at?: string | null
           last_seen_at?: string | null
           location_raw?: string | null
+          missed_crawls?: number
           official_url?: string | null
           posted_at?: string | null
           raw?: Json | null
@@ -853,6 +864,7 @@ export type Database = {
           skills?: string[] | null
           source?: string
           source_job_id?: string | null
+          sources?: string[]
           title?: string
           verification?: string
           years_max?: number | null
@@ -1728,7 +1740,39 @@ export type Database = {
         Args: { p_since: string; p_task: string; p_user: string }
         Returns: number
       }
+      expire_old_jobs: { Args: never; Returns: number }
+      ingest_jobs: { Args: { p: Json }; Returns: Json }
       is_admin: { Args: never; Returns: boolean }
+      mark_board_misses: {
+        Args: { p_ats: string; p_since: string; p_token: string }
+        Returns: number
+      }
+      match_candidates: {
+        Args: { p_countries: string[]; p_limit?: number; p_user: string }
+        Returns: {
+          city: string
+          company: string
+          country: string
+          eligibility: Json
+          employment_type: string
+          first_seen_at: string
+          id: string
+          posted_at: string
+          remote: Database["public"]["Enums"]["remote_type"]
+          req: Json
+          salary_currency: string
+          salary_max: number
+          salary_min: number
+          seniority: string
+          similarity: number
+          skills: string[]
+          title: string
+          verification: string
+          years_max: number
+          years_min: number
+        }[]
+      }
+      replace_matches: { Args: { p: Json; p_user: string }; Returns: number }
       save_vault: { Args: { p: Json }; Returns: undefined }
     }
     Enums: {

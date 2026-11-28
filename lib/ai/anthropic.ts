@@ -13,7 +13,7 @@ const SERVER_FALLBACK_MODELS = new Set(["claude-sonnet-5-5", "claude-opus-5-5"])
 const MAX_PAUSE_TURNS = 5;
 
 let client: Anthropic | undefined;
-function getClient() {
+export function getAnthropicClient() {
   // maxRetries 3 = exponential backoff on 429/5xx (BUILD.md §8.4).
   client ??= new Anthropic({ apiKey: env().ANTHROPIC_API_KEY, maxRetries: 3 });
   return client;
@@ -52,7 +52,7 @@ function addUsage(total: UsageCounts, u: Anthropic.Beta.Messages.BetaUsage) {
 }
 
 export const callAnthropic: ProviderCall = async (route, request, schema) => {
-  const anthropic = getClient();
+  const anthropic = getAnthropicClient();
   const usage = emptyUsage();
   const tools = buildTools(route.model, route.tools, route.maxToolUses ?? 3, request.country);
   const useServerFallback = SERVER_FALLBACK_MODELS.has(route.model);

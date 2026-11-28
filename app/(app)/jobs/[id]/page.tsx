@@ -1,0 +1,162 @@
+import { AlertTriangle, ArrowLeft, Check, ExternalLink, Minus, Plus } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Score } from "@/components/app/score";
+import { payLabel, placeLabel, timeAgo } from "@/components/jobs/job-card";
+import { MatchExplanation } from "@/components/jobs/match-explanation";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip";
+import { Progress } from "@/components/ui/progress";
+import { matchExplainSchema } from "@/lib/ai/tasks/job-match-explain";
+import { requireUser } from "@/lib/auth/roles";
+import { isVerified } from "@/lib/jobs/feed";
+import type { MatchBreakdown } from "@/lib/jobs/match";
+import { createClient } from "@/lib/supabase/server";
+import { reportScam, setMatchState } from "../actions";
+
+export const metadata: Metadata = { title: "Job" };
+
+const TYPE_LABEL: Record<string, string> = { full_time: "Full-time", intern: "Internship", contract: "Contract", part_time: "Part-time" };
+
+export default async function JobPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const user = await requireUser();
+  const supabase = await createClient();
+  const [{ data: job }, { data: match }] = await Promise.all([supabase.from("jobs").select("*").eq("id", id).maybeSingle(), supabase.from("job_matches").select("score, breakdown, explanation, state").eq("user_id", user.id).eq("job_id", id).maybeSingle()]);
+  if (!job) notFound();
+  if (match?.state === "new") await supabase.from("job_matches").update({ state: "seen" }).eq("user_id", user.id).eq("job_id", id);
+
+  const breakdown = match?.breakdown as unknown as MatchBreakdown | undefined;
+  const cached = matchExplainSchema.safeParse(match?.explanation);
+  const req = (job.req ?? null) as { must_have_skills?: string[]; responsibilities?: string[] } | null;
+  const pay = payLabel(job);
+
+  return (
+    <div className="mx-auto flex max-w-[760px] flex-col gap-8">
+      <Link href="/jobs" className="inline-flex items-center gap-1.5 self-start text-meta text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="size-4 stroke-[1.5]" aria-hidden /> All jobs
+      </Link>
+
+      <header className="flex flex-col gap-3">
+        <h1 className="font-serif text-title font-medium">{job.title}</h1>
+        <p className="text-body text-muted-foreground">{[job.company, placeLabel(job), timeAgo(job.posted_at ?? job.first_seen_at)].filter(Boolean).join(" · ")}</p>
+        <div className="flex flex-wrap gap-1.5">
+          {isVerified(job) ? (
+            <Chip tone="positive">
+              <Check /> Verified: from {job.company}&apos;s own job board
+            </Chip>
+          ) : (
+            <Chip>Unverified</Chip>
+          )}
+          {job.employment_type ? <Chip>{TYPE_LABEL[job.employment_type] ?? job.employment_type}</Chip> : null}
+          {pay ? <Chip>{pay}{job.salary_source === "estimated" ? " (estimate)" : ""}</Chip> : null}
+          {job.seen_count > 1 ? <Chip>Posted in {job.seen_count} places</Chip> : null}
+        </div>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          {job.apply_url ? (
+            <a href={job.apply_url} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-control bg-primary px-4 text-body font-medium text-primary-foreground hover:bg-primary/90">
+              Open original <ExternalLink className="size-4" aria-hidden />
+            </a>
+          ) : null}
+          {match ? (
+            <>
+              <form action={setMatchState.bind(null, id, match.state === "saved" ? "seen" : "saved")}>
+                <Button type="submit" variant="secondary">
+                  {match.state === "saved" ? "Saved" : "Save"}
+                </Button>
+              </form>
+              <form action={setMatchState.bind(null, id, "hidden")}>
+                <Button type="submit" variant="ghost">
+                  Hide
+                </Button>
+              </form>
+            </>
+          ) : null}
+        </div>
+      </header>
+
+      {match && breakdown ? (
+        <Card className="flex flex-col gap-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <Score value={Number(match.score)} label="Match" />
+            <p className="max-w-xs text-meta text-muted-foreground">Our estimate from your vault and preferences. The parts below add up to the score.</p>
+          </div>
+          <ul className="flex flex-col gap-3">
+            {breakdown.components.map((c) => (
+              <li key={c.key} className="flex flex-col gap-1.5">
+                <div className="flex justify-between text-meta">
+                  <span>{c.label}</span>
+                  <span className="text-muted-foreground tabular-nums">
+                    {c.points} / {Math.round(c.weight * 100)}
+                  </span>
+                </div>
+                <Progress value={(100 * c.points) / (c.weight * 100)} label={c.label} />
+              </li>
+            ))}
+          </ul>
+          {breakdown.matched_skills.length + breakdown.missing_must_haves.length + breakdown.missing_nice.length > 0 ? (
+            <div className="flex flex-wrap gap-1.5">
+              {breakdown.matched_skills.map((s) => (
+                <Chip key={`m-${s}`} tone="positive"><Check /> {s}</Chip>
+              ))}
+              {breakdown.missing_must_haves.map((s) => (
+                <Chip key={`r-${s}`} tone="warning"><Plus /> {s}</Chip>
+              ))}
+              {breakdown.missing_nice.map((s) => (
+                <Chip key={`n-${s}`}><Minus /> {s}</Chip>
+              ))}
+            </div>
+          ) : null}
+          <div className="border-t border-border pt-5">
+            <p className="mb-2 text-body font-medium">Why this match</p>
+            <MatchExplanation jobId={id} initial={cached.success ? { ok: true, explanation: cached.data } : null} />
+          </div>
+        </Card>
+      ) : null}
+
+      {req?.must_have_skills?.length || req?.responsibilities?.length ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-section font-medium">At a glance</h2>
+          {req.must_have_skills?.length ? <p className="text-body"><span className="text-muted-foreground">Asks for:</span> {req.must_have_skills.join(", ")}</p> : null}
+          {req.responsibilities?.length ? (
+            <ul className="flex flex-col gap-1 text-body">
+              {req.responsibilities.map((r) => (
+                <li key={r}>• {r}</li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
+      ) : null}
+
+      {job.description ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-section font-medium">Full description</h2>
+          <details>
+            <summary className="cursor-pointer text-meta text-primary">Show the full description</summary>
+            <div className="mt-4 whitespace-pre-wrap text-body text-muted-foreground">{job.description}</div>
+          </details>
+        </section>
+      ) : null}
+
+      {match ? (
+        <form action={reportScam} className="flex flex-wrap items-center gap-2 border-t border-border pt-6 text-meta text-muted-foreground">
+          <AlertTriangle className="size-4 stroke-[1.5]" aria-hidden />
+          <span>Something off about this job?</span>
+          <input type="hidden" name="jobId" value={id} />
+          <select name="reason" aria-label="Reason" className="h-8 rounded-control border border-input bg-card px-2 text-meta">
+            <option value="asks_for_money">Asks for money</option>
+            <option value="fake_company">Fake company</option>
+            <option value="personal_details">Asks for ID or bank details</option>
+            <option value="misleading">Misleading</option>
+            <option value="other">Other</option>
+          </select>
+          <Button type="submit" size="sm" variant="destructive">
+            Report
+          </Button>
+        </form>
+      ) : null}
+    </div>
+  );
+}

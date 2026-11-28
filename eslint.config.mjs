@@ -13,6 +13,7 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     ".open-next/**",
+    "supabase/functions/**",
     "test-results/**",
     "playwright-report/**",
     "cloudflare-env.d.ts",

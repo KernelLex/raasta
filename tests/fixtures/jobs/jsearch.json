@@ -1,0 +1,82 @@
+{
+ "status": "OK",
+ "data": [
+  {
+   "job_id": "js-dup-1",
+   "employer_name": "Razorpay",
+   "employer_logo": null,
+   "employer_website": "https://razorpay.com",
+   "job_publisher": "LinkedIn",
+   "job_employment_type": "FULLTIME",
+   "job_title": "Associate, Business Operations",
+   "job_apply_link": "https://www.linkedin.com/jobs/view/123",
+   "job_apply_is_direct": false,
+   "apply_options": [
+    {
+     "publisher": "LinkedIn",
+     "apply_link": "https://www.linkedin.com/jobs/view/123",
+     "is_direct": false
+    },
+    {
+     "publisher": "Razorpay",
+     "apply_link": "https://job-boards.greenhouse.io/razorpaysoftwareprivatelimited/jobs/4757678005",
+     "is_direct": true
+    }
+   ],
+   "job_description": "Synthetic duplicate of a Razorpay Greenhouse posting for de-duplication tests.",
+   "job_is_remote": false,
+   "job_posted_at_datetime_utc": "2026-11-20T00:00:00.000Z",
+   "job_city": "Bengaluru",
+   "job_state": "Karnataka",
+   "job_country": "IN",
+   "job_min_salary": null,
+   "job_max_salary": null,
+   "job_salary_currency": null,
+   "job_salary_period": null
+  },
+  {
+   "job_id": "js-2",
+   "employer_name": "Synthetic Fintech Pvt Ltd",
+   "employer_logo": null,
+   "employer_website": "https://synthetic-fintech.example",
+   "job_publisher": "Synthetic Fintech",
+   "job_employment_type": "FULLTIME",
+   "job_title": "Backend Engineer (Java)",
+   "job_apply_link": "https://careers.synthetic-fintech.example/jobs/42",
+   "job_apply_is_direct": true,
+   "apply_options": [],
+   "job_description": "Build services in Java and Spring Boot on AWS. 1-3 years of experience.",
+   "job_is_remote": false,
+   "job_posted_at_datetime_utc": "2026-11-25T00:00:00.000Z",
+   "job_city": "Pune",
+   "job_state": "Maharashtra",
+   "job_country": "IN",
+   "job_min_salary": 900000,
+   "job_max_salary": 1400000,
+   "job_salary_currency": "INR",
+   "job_salary_period": "YEAR"
+  },
+  {
+   "job_id": "js-3",
+   "employer_name": "Remote First Co",
+   "employer_logo": null,
+   "employer_website": null,
+   "job_publisher": "Indeed",
+   "job_employment_type": "FULLTIME",
+   "job_title": "Full Stack Developer",
+   "job_apply_link": "https://jobs.lever.co/remotefirstco/abc-123",
+   "job_apply_is_direct": false,
+   "apply_options": [],
+   "job_description": "React and Node.js, fully remote.",
+   "job_is_remote": true,
+   "job_posted_at_datetime_utc": "2026-11-26T00:00:00.000Z",
+   "job_city": null,
+   "job_state": null,
+   "job_country": null,
+   "job_min_salary": null,
+   "job_max_salary": null,
+   "job_salary_currency": null,
+   "job_salary_period": null
+  }
+ ]
+}

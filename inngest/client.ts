@@ -9,4 +9,8 @@ export const EVENTS = {
   vaultSaved: "app/vault.saved",
   pulseRequested: "app/pulse.requested",
   careerFitRequested: "app/career-fit.requested",
+  jobsCrawlRequested: "jobs/crawl.requested",
+  jobsIngested: "jobs/ingested",
+  jobsMatchUser: "jobs/match.user",
+  jobsExtractRequested: "jobs/extract.requested",
 } as const;

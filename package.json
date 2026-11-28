@@ -21,7 +21,9 @@
     "fixtures": "tsx scripts/make-fixtures.ts",
     "eval:parse": "vitest run --config vitest.evals.config.mts tests/evals/parse-resume.eval.ts",
     "eval:fit": "vitest run --config vitest.evals.config.mts tests/evals/career-fit.eval.ts",
-    "eval": "vitest run --config vitest.evals.config.mts"
+    "eval": "vitest run --config vitest.evals.config.mts",
+    "crawl": "tsx --conditions=react-server scripts/crawl.ts",
+    "match-user": "tsx --conditions=react-server scripts/match-user.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

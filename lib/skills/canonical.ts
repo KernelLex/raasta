@@ -47,6 +47,8 @@ export function canonicalizeSkills(raw: string[], extra: Map<string, string> = n
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const scanPatterns: { name: string; re: RegExp }[] = [];
 for (const [name, entry] of Object.entries(SKILLS)) {
+  // Soft skills appear in almost every job description; detecting them adds noise, not signal.
+  if (entry.category === "soft") continue;
   // Very short terms ("ml", "cv", "os") cause false hits in prose, so only longer ones are scanned.
   const terms = (entry.noScan ? entry.aliases : [name, ...entry.aliases]).filter((t) => t.length > 2 || /[+#]/.test(t));
   for (const term of terms) {

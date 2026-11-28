@@ -31,7 +31,10 @@ export async function savePreferencesAction(input: { prefs: unknown; mode: "onbo
   }
   // Market research per target role (shared 7-day cache; repeats are dropped by the function).
   const country = parsed.data.countries[0];
-  await inngest.send(parsed.data.target_titles.slice(0, 3).map((role) => ({ name: EVENTS.pulseRequested, data: { role, country } })));
+  await inngest.send([
+    ...parsed.data.target_titles.slice(0, 3).map((role) => ({ name: EVENTS.pulseRequested, data: { role, country } })),
+    { name: EVENTS.jobsMatchUser, data: { userId: user.id } }, // refresh the job feed
+  ]);
   revalidatePath("/dashboard");
   revalidatePath("/settings");
   return { ok: true };

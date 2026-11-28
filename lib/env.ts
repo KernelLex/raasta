@@ -29,6 +29,16 @@ export const serverEnvSchema = z
     INNGEST_SIGNING_KEY: optionalString,
 
     EMBEDDINGS_PROVIDER: z.enum(["supabase", "voyage"]).default("supabase"),
+    EMBED_FUNCTION_SECRET: optionalString,
+
+    // Job data (Phase 3). Aggregators stay off until their keys exist.
+    JSEARCH_PROVIDER: z.enum(["openwebninja", "rapidapi"]).default("openwebninja"),
+    JSEARCH_API_KEY: optionalString,
+    ADZUNA_APP_ID: optionalString,
+    ADZUNA_APP_KEY: optionalString,
+    JSEARCH_DAILY_REQUEST_CAP: usd(500),
+    ADZUNA_DAILY_REQUEST_CAP: usd(200),
+    HARVESTER_USER_AGENT: z.string().default("RaastaBot/1.0 (+https://raasta.app/bot)"),
     VOYAGE_API_KEY: optionalString,
 
     // Budgets (USD). See DECISIONS.md D-002.
