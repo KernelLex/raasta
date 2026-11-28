@@ -50,6 +50,8 @@ export const matchJobOutput = z.object({
   versions: z.array(versionSummarySchema),
   application: z.object({ status: z.string(), versionId: z.uuid().nullable() }).nullable(),
   profile: profileSchema,
+  /** The cover letter for this job (Phase 8); ready = nothing left to check. */
+  coverLetter: z.object({ id: z.uuid(), ready: z.boolean(), text: z.string() }).nullable(),
 });
 export type MatchJobOutput = z.infer<typeof matchJobOutput>;
 

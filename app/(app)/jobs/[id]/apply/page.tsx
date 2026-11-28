@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { AiAnswers } from "@/components/apply/ai-answers";
 import { ApplyLauncher } from "@/components/apply/apply-launcher";
+import { CoverLetter } from "@/components/apply/cover-letter";
+import { Outreach } from "@/components/apply/outreach";
 import { StandardAnswers } from "@/components/apply/standard-answers";
 import { PageHeader } from "@/components/app/page-header";
 import { buttonVariants } from "@/components/ui/button";
@@ -14,6 +16,7 @@ import type { DraftedAnswer } from "@/lib/ai/tasks/application-answers";
 import { loadDefaults, standardAnswers } from "@/lib/applications/store";
 import { STATUS_LABEL, type Status } from "@/lib/applications/statuses";
 import { requireUser } from "@/lib/auth/roles";
+import { coldEmailDocSchema, coverLetterDocSchema, linkedinNoteDocSchema } from "@/lib/letters/core";
 import { provenanceSchema, unverifiedKeys } from "@/lib/resume/schema";
 import { createClient } from "@/lib/supabase/server";
 import { loadVaultDraft } from "@/lib/vault/store";
@@ -37,14 +40,23 @@ export default async function ApplyPage({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   const user = await requireUser();
   const supabase = await createClient();
-  const [{ data: job }, { data: versions }, { data: app }, { data: answersDoc }, defaults, vault] = await Promise.all([
+  const [{ data: job }, { data: versions }, { data: app }, { data: answersDoc }, defaults, vault, { data: letters }] = await Promise.all([
     supabase.from("jobs").select("id, title, company, apply_url").eq("id", id).maybeSingle(),
     supabase.from("resume_versions").select("id, ats_score, score_before, provenance, status").eq("user_id", user.id).eq("job_id", id).eq("status", "ready").order("created_at", { ascending: false }).limit(1),
     supabase.from("applications").select("status, applied_at").eq("user_id", user.id).eq("job_id", id).maybeSingle(),
     supabase.from("generated_docs").select("content").eq("user_id", user.id).eq("job_id", id).eq("type", "application_answers").order("created_at", { ascending: false }).limit(1).maybeSingle(),
     loadDefaults(supabase, user.id),
     loadVaultDraft(supabase, user.id),
+    supabase.from("generated_docs").select("id, type, content, created_at").eq("user_id", user.id).eq("job_id", id).in("type", ["cover_letter", "cold_email", "linkedin_note"]).order("created_at", { ascending: false }),
   ]);
+  const latest = <T,>(type: string, schema: { safeParse: (x: unknown) => { success: boolean; data?: T } }) => {
+    const row = letters?.find((l) => l.type === type);
+    const parsed = row ? schema.safeParse(row.content) : null;
+    return row && parsed?.success ? { id: row.id, content: parsed.data as T } : null;
+  };
+  const coverLetter = latest("cover_letter", coverLetterDocSchema);
+  const coldEmail = latest("cold_email", coldEmailDocSchema);
+  const linkedinNote = latest("linkedin_note", linkedinNoteDocSchema);
   if (!job) notFound();
   const version = versions?.[0] ?? null;
   const prov = provenanceSchema.safeParse(version?.provenance);
@@ -88,7 +100,11 @@ export default async function ApplyPage({ params }: { params: Promise<{ id: stri
         )}
       </Step>
 
-      <Step n={2} title="Answers for the form">
+      <Step n={2} title="Cover letter">
+        <CoverLetter key={coverLetter ? `${coverLetter.id}:${JSON.stringify(coverLetter.content)}` : "none"} jobId={id} doc={coverLetter} />
+      </Step>
+
+      <Step n={3} title="Answers for the form">
         <StandardAnswers rows={standardAnswers(defaults, vault)} defaults={defaults} />
         <AiAnswers jobId={id} company={job.company} title={job.title} initial={drafted} />
         <p className="flex items-start gap-2 text-meta text-muted-foreground">
@@ -97,8 +113,12 @@ export default async function ApplyPage({ params }: { params: Promise<{ id: stri
         </p>
       </Step>
 
-      <Step n={3} title="Apply">
+      <Step n={4} title="Apply">
         <ApplyLauncher jobId={id} versionId={version?.id ?? null} applyUrl={job.apply_url} alreadyApplied={app?.status === "applied"} />
+      </Step>
+
+      <Step n={5} title="Reach out (optional)">
+        <Outreach key={`${coldEmail ? JSON.stringify(coldEmail.content) : "-"}:${linkedinNote ? JSON.stringify(linkedinNote.content) : "-"}`} jobId={id} email={coldEmail} note={linkedinNote} />
       </Step>
     </div>
   );

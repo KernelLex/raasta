@@ -31,8 +31,8 @@ export default defineContentScript({
         const result: ScanResult = { ats, url: location.href, job: readJob(document, ats), fields: scanFields(document) };
         sendResponse(result);
       } else if (msg?.type === "raasta:fill") {
-        const resume = msg.resume ? new File([fromBase64(msg.resume.base64)], msg.resume.name, { type: "application/pdf" }) : null;
-        sendResponse(fillFields(document, msg.values, { overwrite: msg.overwrite, resume }));
+        const file = (f?: { name: string; base64: string } | null) => (f ? new File([fromBase64(f.base64)], f.name, { type: "application/pdf" }) : null);
+        sendResponse(fillFields(document, msg.values, { overwrite: msg.overwrite, resume: file(msg.resume), coverLetter: file(msg.coverLetter) }));
       }
       return false;
     });

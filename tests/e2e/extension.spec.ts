@@ -86,6 +86,9 @@ test.beforeAll(async () => {
       .select("id")
       .single();
     jobs[j.ats] = { id: job!.id, versionId: v!.id };
+    // Phase 8: a ready cover letter for the Greenhouse job (the form has a cover letter upload).
+    if (j.ats === "greenhouse")
+      await admin.from("generated_docs").insert({ user_id: userId, job_id: job!.id, type: "cover_letter", content: { version: 1, tone: "warm", resumeVersionId: v!.id, name: "Asha Verma", greeting: "Dear Hiring Team,", paragraphs: ["I'd like to apply for the internship.", "I built web apps in React.", "Thanks for reading."], sign_off: "Best regards,", issues: [], approved: false, edited: false } });
   }
 
   context = await chromium.launchPersistentContext("", {
@@ -166,7 +169,9 @@ test("Greenhouse: fills standard fields + resume, leaves EEO and consent alone, 
   await expect(panel.getByRole("note")).toContainText("Gender, Race, Veteran Status, Disability Status: answer these yourself on the page.");
   await panel.getByLabel("Why do you want to work at Synthetic Fintech?").fill("I want to build payment tools for small shops.");
   await panel.getByRole("button", { name: "Fill the form" }).click();
-  await expect(panel.getByText(/Filled \d+ fields and attached your resume/)).toBeVisible({ timeout: 30_000 });
+  await expect(panel.getByText("Your cover letter for this job will be attached too.")).toBeVisible();
+  await panel.getByRole("button", { name: "Fill the form" }).waitFor();
+  await expect(panel.getByText(/Filled \d+ fields and attached your resume and cover letter/)).toBeVisible({ timeout: 30_000 });
   if (shots) await panel.screenshot({ path: `${shots}/sidepanel.png`, fullPage: true });
 
   const v = (sel: string) => page.locator(sel).inputValue();
@@ -189,8 +194,12 @@ test("Greenhouse: fills standard fields + resume, leaves EEO and consent alone, 
   expect(file).toMatchObject({ type: "application/pdf" });
   expect(file.name).toMatch(/\.pdf$/);
   expect(file.size).toBeGreaterThan(1000);
-  // Untouched: cover letter, dropdown widgets, EEO, consent.
-  expect(await page.locator("#cover_letter").evaluate((el: HTMLInputElement) => el.files?.length ?? 0)).toBe(0);
+  // Cover letter (Phase 8) attached as its own PDF.
+  const letter = await page.locator("#cover_letter").evaluate((el: HTMLInputElement) => ({ name: el.files?.[0]?.name ?? "", type: el.files?.[0]?.type, size: el.files?.[0]?.size ?? 0 }));
+  expect(letter).toMatchObject({ type: "application/pdf" });
+  expect(letter.name).toMatch(/Cover letter.*\.pdf$/);
+  expect(letter.size).toBeGreaterThan(500);
+  // Untouched: dropdown widgets, EEO, consent.
   for (const sel of ["#country", "#gender", "#race", "#veteran_status", "#disability_status"]) expect(await v(sel)).toBe("");
   expect(await page.locator('input[name="question_109[]"]').isChecked()).toBe(false);
   // Never submitted: no submit event, no submit click, still on the form.

@@ -79,6 +79,8 @@ function SidePanel() {
           .filter((f) => f.kind !== "cover_letter")
           .map((field) => {
             const plan = planField(field, m.profile);
+            // A "Cover letter" text box gets the cover letter written in Raasta (Phase 8).
+            if (field.control === "textarea" && /cover letter/i.test(field.label) && m.coverLetter?.ready) return { field, plan: { value: m.coverLetter.text, source: "standard" as const }, value: m.coverLetter.text };
             return { field, plan, value: plan.value };
           }),
       );
@@ -173,6 +175,7 @@ function SidePanel() {
 
   const version = match?.versions.find((v) => v.id === versionId) ?? null;
   const resumeField = rows.find((r) => r.field.kind === "resume");
+  const hasCoverInput = Boolean(scan?.fields.some((f) => f.kind === "cover_letter"));
   const resumeBlocked = Boolean(version && version.unverified > 0);
 
   const fill = async () => {
@@ -185,11 +188,17 @@ function SidePanel() {
         const file = await apiBytes(`resume/${version.id}`);
         resume = { name: file.name, base64: toBase64(file.bytes) };
       }
+      let coverLetter: { name: string; base64: string } | null = null;
+      if (hasCoverInput && match?.coverLetter?.ready) {
+        const file = await apiBytes(`letter/${match.coverLetter.id}`);
+        coverLetter = { name: file.name, base64: toBase64(file.bytes) };
+      }
       const values = rows.filter((r) => r.plan.source !== "sensitive" && r.plan.source !== "file" && r.value.trim()).map((r) => ({ id: r.field.id, value: r.value }));
-      const res = (await browser.tabs.sendMessage(tabId, { type: "raasta:fill", values, resume } satisfies ToContent)) as FillResult;
+      const res = (await browser.tabs.sendMessage(tabId, { type: "raasta:fill", values, resume, coverLetter } satisfies ToContent)) as FillResult;
       const kept = res.skipped.filter((s) => s.reason === "already_filled").length;
       const parts = [`Filled ${res.filled.length} field${res.filled.length === 1 ? "" : "s"}`];
-      if (res.resume === "attached") parts.push("attached your resume");
+      if (res.resume === "attached") parts.push(res.coverLetter === "attached" ? "attached your resume and cover letter" : "attached your resume");
+      else if (res.coverLetter === "attached") parts.push("attached your cover letter");
       setNotice({
         tone: "positive",
         text: `${parts.join(" and ")}.${kept ? ` Kept ${kept} you'd already filled.` : ""} Check the page, then click Submit yourself.`,
@@ -289,6 +298,17 @@ function SidePanel() {
               </div>
             ) : null}
             {!resumeField ? <p className="text-meta text-muted-foreground">This form has no resume upload.</p> : null}
+            {hasCoverInput ? (
+              <p className="text-meta text-muted-foreground">
+                {match.coverLetter?.ready ? (
+                  "Your cover letter for this job will be attached too."
+                ) : match.coverLetter ? (
+                  <>Your cover letter has lines to check first. <a href={`${APP_URL}/jobs/${match.job.id}/apply`} target="_blank" rel="noreferrer" className="underline">Open it in Raasta</a></>
+                ) : (
+                  <>This form takes a cover letter. <a href={`${APP_URL}/jobs/${match.job.id}/apply`} target="_blank" rel="noreferrer" className="underline">Write one in Raasta</a></>
+                )}
+              </p>
+            ) : null}
           </section>
 
           {details.length ? (

@@ -10,7 +10,7 @@
 - [x] **Phase 5: Apply (web) + external jobs + tracker** (2026-11-28)
 - [x] **Phase 6: Chrome extension** (2026-11-28; 6b Workday behind a flag)
 - [x] **Phase 7: Market insights + Career Fit v2** (2026-11-28)
-- [ ] Phase 8: E1 Cover letter + outreach
+- [x] **Phase 8: E1 Cover letter + outreach** (2026-11-28)
 - [ ] Phase 9: E2 Salary check
 - [ ] Phase 10: E3 Company intel + interview prep
 - [ ] Phase 11: E4 GitHub import
@@ -101,6 +101,13 @@
 | Career Fit references real matching jobs | ✅ | unit: J-refs map to real ids and unknown refs are dropped; pay only from posted salaries. Live: every sample job is in the test user's own `job_matches` (1.1¢). e2e: the insights page links sample jobs to `/jobs/{id}` |
 | Insights page | ✅ | `tests/e2e/insights.spec.ts`: demand with share, "You have it" / "To learn", sample size; learning plan with links; roles with match counts and posted-pay label |
 
+## Phase 8: acceptance criteria
+| Criterion | Status | Evidence |
+|---|---|---|
+| Outputs pass the provenance check | ✅ | `tests/integration/letters.test.ts` (live, about 4¢): a real cover letter, cold email and LinkedIn note for a synthetic intern have no flagged facts. Unit: an invented "73%" gets one fix round; contact details never reach the model |
+| Length limits enforced | ✅ | unit: over-long model output trimmed to 250 / 120 words, subject ≤ 80 characters, note ≤ its limit. Integration and e2e: user edits over a limit are refused (save disabled, server rejects) |
+| Attached to the Application Kit | ✅ | `tests/e2e/letters.spec.ts`: cover letter and outreach in the kit; a flagged line blocks PDF/Word (409) until "It's true, approve", then both download. `tests/e2e/extension.spec.ts`: the extension attaches the cover letter PDF to the Greenhouse form's cover-letter upload |
+
 ## Owner tasks: deferred until all phases are built (owner's choice, 2026-11-28)
 Nothing in Phases 1–12 is blocked by these; the app runs locally with email sign-in and placeholders. Do them before launch.
 1. **Google sign-in:** create a Google OAuth client (Web), redirect URI `https://ourxrqurpqpctmkakcsc.supabase.co/auth/v1/callback`; paste ID + secret in Supabase → Authentication → Sign In / Providers → Google; then set `NEXT_PUBLIC_GOOGLE_SIGNIN=true`.
@@ -113,7 +120,8 @@ Nothing in Phases 1–12 is blocked by these; the app runs locally with email si
 8. **Claude Console:** $10 monthly spend limit (backstop for D-002); rotate the API key that was pasted in chat.
 
 ## Notes for next phase
-- Phase 8 (cover letter, cold email, LinkedIn note) needs no new keys.
+- Phase 9 (salary check) works on posted salaries without keys; Adzuna/JSearch salary data joins once those keys are added (owner list).
+- Known flaky e2e on a cold dev server: `vault.spec.ts` can time out on its first run and passes on rerun.
 - Recompute skill demand any time: `pnpm skill-demand`.
 - Try the extension locally: `pnpm ext:build`, then open chrome://extensions → Developer mode → Load unpacked → `extension/.output/chrome-mv3`; generate a token in Settings and paste it into the popup.
 - Phase 3b (harvester) needs: a search API key (Brave by default), an always-on host for the harvester service, and optionally an alert bot. Instagram via search snippets + cross-posts (D-006). Its AI budget must fit inside the $10/month cap (D-002).

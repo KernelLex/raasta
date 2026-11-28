@@ -4,6 +4,7 @@ import type { RunDeps } from "@/lib/ai/run";
 import { loadDefaults } from "@/lib/applications/store";
 import { addExternalJob, ExternalJobError } from "@/lib/jobs/external";
 import { classifyJobUrl } from "@/lib/jobs/external-url";
+import { coverLetterDocSchema, coverLetterText, letterReady } from "@/lib/letters/core";
 import { provenanceSchema, unverifiedKeys } from "@/lib/resume/schema";
 import type { Database } from "@/lib/supabase/database.types";
 import type { VaultDraft } from "@/lib/vault/draft";
@@ -115,15 +116,18 @@ export async function matchJob(db: Db, userId: string, input: { url: string; tex
     job = data!;
   }
 
-  const [versions, app, { profile }] = await Promise.all([
+  const [versions, app, { profile }, letter] = await Promise.all([
     versionSummaries(db, userId, job.id),
     db.from("applications").select("status, resume_version_id").eq("user_id", userId).eq("job_id", job.id).maybeSingle(),
     loadProfile(db, userId),
+    db.from("generated_docs").select("id, content").eq("user_id", userId).eq("job_id", job.id).eq("type", "cover_letter").order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
+  const cl = coverLetterDocSchema.safeParse(letter.data?.content);
   return {
     job,
     versions,
     application: app.data ? { status: app.data.status, versionId: app.data.resume_version_id } : null,
     profile,
+    coverLetter: letter.data && cl.success ? { id: letter.data.id, ready: letterReady(cl.data), text: coverLetterText(cl.data) } : null,
   };
 }

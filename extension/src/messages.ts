@@ -7,7 +7,7 @@ export type ScanResult = { ats: Ats; url: string; job: { title: string; company:
 
 export type ToContent =
   | { type: "raasta:scan" }
-  | { type: "raasta:fill"; values: FillValue[]; overwrite?: boolean; resume?: { name: string; base64: string } | null };
+  | { type: "raasta:fill"; values: FillValue[]; overwrite?: boolean; resume?: { name: string; base64: string } | null; coverLetter?: { name: string; base64: string } | null };
 
 export type ToBackground =
   | { type: "raasta:context"; tabId: number; jobId: string; versionId: string | null }

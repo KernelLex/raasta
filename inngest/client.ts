@@ -11,6 +11,7 @@ export const EVENTS = {
   careerFitRequested: "app/career-fit.requested",
   skillDemandRequested: "app/skill-demand.requested",
   roadmapRequested: "app/roadmap.requested",
+  lettersRequested: "app/letters.requested",
   jobsCrawlRequested: "jobs/crawl.requested",
   jobsIngested: "jobs/ingested",
   jobsMatchUser: "jobs/match.user",

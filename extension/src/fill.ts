@@ -8,7 +8,8 @@ import { esc } from "./fields";
  * - Keeps anything the user already typed unless they asked to replace it.
  */
 export type FillValue = { id: string; value: string };
-export type FillResult = { filled: string[]; skipped: { id: string; reason: string }[]; resume: "attached" | "no_input" | "unsupported" | "none" };
+export type AttachResult = "attached" | "no_input" | "unsupported" | "none";
+export type FillResult = { filled: string[]; skipped: { id: string; reason: string }[]; resume: AttachResult; coverLetter: AttachResult };
 
 function fire(el: Element, type: string) {
   const win = el.ownerDocument.defaultView!;
@@ -35,8 +36,8 @@ export function pickOption(options: string[], answer: string): number {
   return options.findIndex((o) => norm(o) && (a.startsWith(`${norm(o)} `) || a === norm(o)));
 }
 
-export function fillFields(doc: Document, values: FillValue[], opts: { overwrite?: boolean; resume?: File | null } = {}): FillResult {
-  const result: FillResult = { filled: [], skipped: [], resume: "none" };
+export function fillFields(doc: Document, values: FillValue[], opts: { overwrite?: boolean; resume?: File | null; coverLetter?: File | null } = {}): FillResult {
+  const result: FillResult = { filled: [], skipped: [], resume: "none", coverLetter: "none" };
 
   for (const { id, value } of values) {
     const els = Array.from(doc.querySelectorAll<HTMLElement>(`[data-raasta-field="${esc(id)}"]`));
@@ -109,13 +110,14 @@ export function fillFields(doc: Document, values: FillValue[], opts: { overwrite
     result.filled.push(id);
   }
 
-  if (opts.resume) result.resume = attachResume(doc, opts.resume);
+  if (opts.resume) result.resume = attachFile(doc, "resume", opts.resume);
+  if (opts.coverLetter) result.coverLetter = attachFile(doc, "cover_letter", opts.coverLetter);
   return result;
 }
 
-/** Resume upload: File → DataTransfer → input.files → change/input events. */
-export function attachResume(doc: Document, file: File): FillResult["resume"] {
-  const input = doc.querySelector<HTMLInputElement>('input[type="file"][data-raasta-kind="resume"]');
+/** Resume / cover letter upload: File → DataTransfer → input.files → change/input events. */
+export function attachFile(doc: Document, kind: "resume" | "cover_letter", file: File): AttachResult {
+  const input = doc.querySelector<HTMLInputElement>(`input[type="file"][data-raasta-kind="${kind}"]`);
   if (!input) return "no_input";
   const win = doc.defaultView!;
   if (typeof win.DataTransfer === "undefined") return "unsupported";

@@ -2,6 +2,7 @@ import { demoProgress } from "./demo-progress";
 import { addExternalJobFn } from "./external-job";
 import { careerFit, learningRoadmap, marketPulse, scoreRubric, skillDemand } from "./insights";
 import { crawlBoards, extractRequirements, matchUser, pollAggregators, processIngested } from "./jobs";
+import { writeLetters } from "./letters";
 import { parseResume } from "./parse-resume";
 import { tailorResume } from "./tailor";
 
@@ -20,4 +21,5 @@ export const functions = [
   extractRequirements,
   tailorResume,
   addExternalJobFn,
+  writeLetters,
 ];

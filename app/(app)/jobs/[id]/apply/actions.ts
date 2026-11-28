@@ -2,14 +2,20 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { EVENTS, inngest } from "@/inngest/client";
 import { defaultRunDeps } from "@/lib/ai";
+import { dbQuotaDeps } from "@/lib/ai/metering";
 import { QuotaExceededError } from "@/lib/ai/errors";
 import { runApplicationAnswers, SensitiveQuestionError, type DraftedAnswer } from "@/lib/ai/tasks/application-answers";
 import { classifyQuestion, OPEN_QUESTIONS, SENSITIVE_MESSAGE } from "@/lib/applications/questions";
 import { logApplication, saveDefaults } from "@/lib/applications/store";
 import { requireUser } from "@/lib/auth/roles";
+import { LIMITS, TONES } from "@/lib/letters/core";
+import { approveLetter, LetterError, saveLetterEdit } from "@/lib/letters/store";
+import { checkQuota } from "@/lib/quota";
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
+import { createTask } from "@/lib/tasks";
 import { loadVaultDraft } from "@/lib/vault/store";
 
 export async function saveDefaultsAction(input: unknown) {
@@ -70,4 +76,46 @@ export async function logApplicationAction(input: z.input<typeof logSchema>) {
   revalidatePath("/applications");
   revalidatePath(`/jobs/${jobId}`);
   return { ok: true as const, id };
+}
+
+// ── Cover letter + outreach (BUILD.md §14/E1) ─────────────────────────────
+
+const letterStartSchema = z.object({ jobId: z.uuid(), kind: z.enum(["cover_letter", "outreach"]), tone: z.enum(TONES), noteLimit: z.number().int().min(LIMITS.noteCharsMin).max(LIMITS.noteCharsMax).optional() });
+
+export type StartLetterResult = { ok: true; task: { id: string; status: string; progress: number; message: string } } | { ok: false; error: string };
+
+export async function startLetters(input: z.input<typeof letterStartSchema>): Promise<StartLetterResult> {
+  const user = await requireUser();
+  const parsed = letterStartSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Something's off with that request." };
+  try {
+    for (const task of parsed.data.kind === "cover_letter" ? (["cover_letter"] as const) : (["cold_email", "linkedin_note"] as const)) await checkQuota(user.id, task, dbQuotaDeps());
+  } catch (err) {
+    if (err instanceof QuotaExceededError) return { ok: false, error: err.userMessage };
+    throw err;
+  }
+  const taskId = await createTask(user.id, parsed.data.kind, "Starting…");
+  await inngest.send({ name: EVENTS.lettersRequested, data: { ...parsed.data, userId: user.id, taskId } });
+  return { ok: true, task: { id: taskId, status: "queued", progress: 0, message: "Starting…" } };
+}
+
+export async function saveLetterAction(docId: string, edit: { paragraphs?: string[]; greeting?: string; sign_off?: string; subject?: string; body?: string; note?: string }) {
+  const user = await requireUser();
+  try {
+    const content = await saveLetterEdit(await createClient(), user.id, z.uuid().parse(docId), edit);
+    return { ok: true as const, content };
+  } catch (err) {
+    if (err instanceof LetterError) return { ok: false as const, error: err.userMessage };
+    return { ok: false as const, error: "We couldn't save that. Please try again." };
+  }
+}
+
+export async function approveLetterAction(docId: string) {
+  const user = await requireUser();
+  try {
+    await approveLetter(await createClient(), user.id, z.uuid().parse(docId));
+    return { ok: true as const };
+  } catch {
+    return { ok: false as const, error: "We couldn't save that. Please try again." };
+  }
 }
