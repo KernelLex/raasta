@@ -33,7 +33,8 @@
 | `/privacy` and `/terms` public | ✅ | Operator name + contact still placeholders (see below) |
 | Cloudflare preview deploy | ⏳ owner | Build verified in CI; deploy needs `wrangler login` |
 
-## Waiting on owner
+## Owner tasks: deferred until all phases are built (owner's choice, 2026-11-28)
+Nothing in Phases 1–12 is blocked by these; the app runs locally with email sign-in and placeholders. Do them before launch.
 1. **Google sign-in:** create a Google OAuth client (Web), redirect URI `https://ourxrqurpqpctmkakcsc.supabase.co/auth/v1/callback`; paste ID + secret in Supabase → Authentication → Sign In / Providers → Google; then set `NEXT_PUBLIC_GOOGLE_SIGNIN=true`.
 2. **Cloudflare:** `wrangler login` (or a Cloudflare API token for CI deploys).
 3. **Inngest Cloud:** event key + signing key (needed for the deployed site).
