@@ -25,5 +25,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
+      # The Chrome extension (WXT, MV3) builds.
+      - run: pnpm ext:build
       # Proves the app builds for Cloudflare Workers (can't run on Windows without Developer Mode).
       - run: pnpm exec opennextjs-cloudflare build

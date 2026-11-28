@@ -8,7 +8,7 @@
 - [ ] Phase 3b: Harvester
 - [x] **Phase 4: Tailor Engine** (2026-11-28)
 - [x] **Phase 5: Apply (web) + external jobs + tracker** (2026-11-28)
-- [ ] Phase 6: Chrome extension
+- [x] **Phase 6: Chrome extension** (2026-11-28; 6b Workday behind a flag)
 - [ ] Phase 7: Market insights + Career Fit v2
 - [ ] Phase 8: E1 Cover letter + outreach
 - [ ] Phase 9: E2 Salary check
@@ -83,6 +83,16 @@
 | EEO-type questions are never auto-answered | ✅ | `tests/unit/applications.test.ts`: refused before any provider call; e2e shows the refusal in the kit |
 | Tracker: drag between columns, stats, follow-ups | ✅ | e2e drags Applied → Interview and checks the database and the live stats |
 
+## Phase 6: acceptance criteria
+| Criterion | Status | Evidence |
+|---|---|---|
+| On saved fixtures of each ATS, all standard fields + resume upload fill correctly | ✅ | `tests/e2e/extension.spec.ts`: built extension in Chromium on Greenhouse, Lever and Ashby fixtures served at the real ATS URLs. Names, email, phone, location, links, current company/title and standard answers are filled, the page's own listeners see them, and a real PDF from `/api/extension/resume` is attached. `tests/unit/extension.test.ts`: field detection on all fixtures, including Workday (6b) |
+| The extension never triggers submit | ✅ | e2e: the fixtures record no submit event, no submit click and no programmatic submit after filling, and the URL is unchanged. Unit: a source scan finds no click/submit/requestSubmit calls in the extension |
+| Inactive on LinkedIn/Indeed/Naukri/Glassdoor | ✅ | e2e: the same form served at linkedin.com gets no content script, nothing is tagged or filled, and the side panel says "Nothing to fill here". Manifest excludes those hosts (unit) |
+| Application logged after a manual submit | ✅ | e2e: Greenhouse (redirect to a confirmation page) and Ashby (thank-you message replaces the form) → `applications` row with `via='extension'` and the chosen `resume_version_id`; the side panel says it's in the tracker |
+| Token auth, revocable, rate-limited; no cross-user access | ✅ | `tests/integration/extension-api.test.ts`: missing, malformed, unknown and revoked tokens get 401; other users' resumes, tasks, jobs and applications get 404; unverified resumes get 409; rate limiter; sensitive questions get no AI call. e2e: token generated in Settings and pasted into the popup |
+| EEO/legal questions never filled | ✅ | unit + e2e: gender, race, veteran and disability fields stay empty even if a value is sent; consent checkboxes are untouched |
+
 ## Owner tasks: deferred until all phases are built (owner's choice, 2026-11-28)
 Nothing in Phases 1–12 is blocked by these; the app runs locally with email sign-in and placeholders. Do them before launch.
 1. **Google sign-in:** create a Google OAuth client (Web), redirect URI `https://ourxrqurpqpctmkakcsc.supabase.co/auth/v1/callback`; paste ID + secret in Supabase → Authentication → Sign In / Providers → Google; then set `NEXT_PUBLIC_GOOGLE_SIGNIN=true`.
@@ -91,10 +101,12 @@ Nothing in Phases 1–12 is blocked by these; the app runs locally with email si
 4. **Privacy/terms:** operator name and a contact email (`app/(marketing)/legal.ts`).
 5. **Email sender for real users (D-009):** a Resend account + a domain.
 6. **JSearch + Adzuna keys (Phase 3 sources):** adapters are built and tested on saved samples but stay off until `JSEARCH_API_KEY`, `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` are set.
-7. **Claude Console:** $10 monthly spend limit (backstop for D-002); rotate the API key that was pasted in chat.
+7. **Chrome Web Store (to publish the extension):** a developer account (one-time $5), the store listing and privacy answers, and a build with `WXT_APP_URL=https://<your domain>` (`pnpm ext:build`, then `pnpm --filter @raasta/extension zip`). Until then, load it unpacked from `extension/.output/chrome-mv3`.
+8. **Claude Console:** $10 monthly spend limit (backstop for D-002); rotate the API key that was pasted in chat.
 
 ## Notes for next phase
-- Phase 6 (Chrome extension) needs no new keys. It reuses the standard answers, the application log (`logApplication`, `via: "extension"`) and the sensitive-question rules from Phase 5.
+- Phase 7 (market insights + Career Fit v2) needs no new keys; its research calls must fit the $10/month cap (D-002).
+- Try the extension locally: `pnpm ext:build`, then open chrome://extensions → Developer mode → Load unpacked → `extension/.output/chrome-mv3`; generate a token in Settings and paste it into the popup.
 - Phase 3b (harvester) needs: a search API key (Brave by default), an always-on host for the harvester service, and optionally an alert bot. Instagram via search snippets + cross-posts (D-006). Its AI budget must fit inside the $10/month cap (D-002).
 - Run the pipeline by hand any time: `pnpm crawl` (crawl all boards, embed, match).
 - Still to confirm on a real Cloudflare deploy: unpdf/mammoth inside the Worker (D-005).

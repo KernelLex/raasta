@@ -23,6 +23,10 @@ export function classifyJobUrl(raw: string): JobUrlKind {
   const path = url.pathname.split("/").filter(Boolean);
   if (/^(boards|job-boards)(\.eu)?\.greenhouse\.io$/i.test(url.hostname)) {
     const gh = url.searchParams.get("gh_jid");
+    // Embedded application form used inside company careers pages: /embed/job_app?for={board}&token={job id}
+    const forBoard = url.searchParams.get("for");
+    const embedId = url.searchParams.get("token");
+    if (path[0] === "embed" && forBoard && embedId && /^\d+$/.test(embedId)) return { kind: "ats", ats: "greenhouse", token: forBoard, jobId: embedId };
     if (path[0] && path[1] === "jobs" && /^\d+$/.test(path[2] ?? "")) return { kind: "ats", ats: "greenhouse", token: path[0], jobId: path[2] };
     if (path[0] && gh && /^\d+$/.test(gh)) return { kind: "ats", ats: "greenhouse", token: path[0], jobId: gh };
   }

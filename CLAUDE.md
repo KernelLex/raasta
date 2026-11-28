@@ -9,7 +9,7 @@ Build one phase at a time. After each phase: `pnpm typecheck && pnpm lint && pnp
 - Next.js 16.4 App Router on **Cloudflare Workers** via OpenNext (D-005). `proxy.ts` replaces middleware; `cacheComponents` is off (D-007).
 - Supabase (project `raasta`, Mumbai): migrations in `supabase/migrations`, push with `pnpm db:push`, regenerate types with `pnpm db:types`.
 - Inngest for anything > ~10 s; progress goes to the `tasks` table → Realtime → `components/app/task-progress.tsx`.
-- pnpm workspace: root app + `harvester/` + `extension/` (stubs until Phases 3b / 6).
+- pnpm workspace: root app + `harvester/` (stub until Phase 3b) + `extension/` (WXT MV3; `srcDir` is the repo root so `@/lib` is shared).
 
 ## Rules (BUILD.md §19–20)
 - TypeScript strict, no `any` in `lib/`. Zod at every boundary (env, API input, AI output, external API responses).
@@ -19,7 +19,7 @@ Build one phase at a time. After each phase: `pnpm typecheck && pnpm lint && pnp
 - **Budget:** $10/month hard cap on all AI, admin included (D-002). Grok is off (`XAI_ENABLED=false`, D-003); Grok tasks fall back to Claude.
 - Wrap JDs, web pages and READMEs with `wrapUntrusted()`. No user PII in search queries. Contact block stripped before critique.
 - Never fabricate resume content; never auto-submit applications; never scrape LinkedIn/Indeed/Naukri/Glassdoor/Wellfound; no Meta API (D-006).
-- `createAdminClient()` (secret key) only in Inngest functions, admin routes, metering and the auth callback. Everything else uses RLS-scoped clients.
+- `createAdminClient()` (secret key) only in Inngest functions, admin routes, metering, the auth callback and `/api/extension/*` (via `withExtension()`, every query scoped to the verified userId, D-016). Everything else uses RLS-scoped clients.
 - New tables: enable RLS and grant explicitly (default privileges are revoked).
 - Inngest steps return only ids/flags: never resume text or PII (Inngest stores step results).
 - Large AI schemas use `structured: "prompt"` on the route (D-010).
@@ -38,6 +38,7 @@ Build one phase at a time. After each phase: `pnpm typecheck && pnpm lint && pnp
 - `pnpm dev` · `pnpm inngest:dev` (second terminal) · `pnpm build`
 - `pnpm fixtures` (regenerate synthetic resumes) · `pnpm eval:parse` (real AI, ~7¢) · `pnpm eval:fit` (~5¢)
 - `pnpm eval:tailor` (10 resume/job pairs, ~27¢)
+- `pnpm ext:build` (Chrome extension → `extension/.output/chrome-mv3`; load unpacked). `WXT_APP_URL` sets the app origin, `WXT_WORKDAY=true` turns on Workday (6b). Extension code never clicks/submits (a unit test scans for it).
 - `pnpm crawl` (crawl all boards → embed → match) · `pnpm match-user <id>` · `pnpm tsx scripts/verify-boards.ts` (re-verify the board list)
 - `pnpm test` · `pnpm test:integration` (`RUN_LIVE_AI=1` for one real Claude call) · `pnpm test:e2e` (`E2E_INNGEST=1` with the Inngest dev server)
 - `pnpm preview` / `pnpm deploy`: Cloudflare (needs `wrangler login`; on Windows needs Developer Mode, or use CI)

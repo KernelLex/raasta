@@ -1,8 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { EVENTS, inngest } from "@/inngest/client";
 import { requireUser } from "@/lib/auth/roles";
+import { generateExtensionToken } from "@/lib/extension/token";
 import { preferencesSchema } from "@/lib/preferences/schema";
 import { savePreferences } from "@/lib/preferences/store";
 import { createClient } from "@/lib/supabase/server";
@@ -38,4 +40,29 @@ export async function savePreferencesAction(input: { prefs: unknown; mode: "onbo
   revalidatePath("/dashboard");
   revalidatePath("/settings");
   return { ok: true };
+}
+
+const MAX_ACTIVE_TOKENS = 5;
+
+export type CreateTokenResult = { ok: true; token: string; id: string } | { ok: false; error: string };
+
+/** "Generate extension token" (BUILD.md §12.3): the token is returned once; only its SHA-256 hash is stored. */
+export async function createExtensionTokenAction(label: string): Promise<CreateTokenResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const { count } = await supabase.from("extension_tokens").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("revoked_at", null);
+  if ((count ?? 0) >= MAX_ACTIVE_TOKENS) return { ok: false, error: `You can have ${MAX_ACTIVE_TOKENS} active tokens. Revoke one first.` };
+  const { token, hash } = generateExtensionToken();
+  const name = label.trim().slice(0, 60) || "Chrome";
+  const { data, error } = await supabase.from("extension_tokens").insert({ user_id: user.id, token_hash: hash, label: name }).select("id").single();
+  if (error || !data) return { ok: false, error: "We couldn't create a token. Please try again." };
+  revalidatePath("/settings");
+  return { ok: true, token, id: data.id };
+}
+
+export async function revokeExtensionTokenAction(id: string) {
+  const user = await requireUser();
+  const supabase = await createClient();
+  await supabase.from("extension_tokens").update({ revoked_at: new Date().toISOString() }).eq("id", z.uuid().parse(id)).eq("user_id", user.id);
+  revalidatePath("/settings");
 }

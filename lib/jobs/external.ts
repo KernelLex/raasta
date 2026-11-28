@@ -44,7 +44,8 @@ export async function fetchAtsPosting(ats: "greenhouse" | "lever" | "ashby", tok
   return parseAshby({ jobs: [job] }, token, token)[0];
 }
 
-export type AddExternalInput = { userId: string; url?: string; text?: string };
+/** pageUrl: where pasted/page text came from (the extension sends the page it read), used as the apply link. */
+export type AddExternalInput = { userId: string; url?: string; text?: string; pageUrl?: string };
 
 /**
  * URL (ATS API or web_fetch) or pasted text → a private job (added_by = user) with extracted requirements,
@@ -84,7 +85,7 @@ export async function addExternalJob(admin: Admin, input: AddExternalInput, deps
     await progress(20, "Reading the job description…");
     const res = await runExternalJobParse(input.text, input.userId, deps.run);
     if (!res.output.is_job_posting || !res.output.title) throw new ExternalJobError("That text doesn't look like a job description. Paste the whole posting.");
-    posting = { title: res.output.title, company: res.output.company || "Unknown company", location: res.output.location, employmentRaw: res.output.employment_type, description: res.output.description || input.text, applyUrl: res.output.apply_url || null, atsType: null, atsToken: null, priority: 1, postedAt: null };
+    posting = { title: res.output.title, company: res.output.company || "Unknown company", location: res.output.location, employmentRaw: res.output.employment_type, description: res.output.description || input.text, applyUrl: input.pageUrl || res.output.apply_url || null, atsType: null, atsToken: null, priority: 1, postedAt: null };
   } else {
     throw new ExternalJobError("Paste a link or the full job description (at least a few sentences).");
   }
@@ -95,7 +96,7 @@ export async function addExternalJob(admin: Admin, input: AddExternalInput, deps
   const loc = parseLocation(posting.location);
   const skills = canonicalizeSkills([...req.output.must_have_skills, ...req.output.nice_to_have_skills, ...findSkillsInText(`${posting.title}\n${posting.description}`)]);
   const el = req.output.eligibility;
-  const key = createHash("sha1").update(input.url?.split("?")[0] ?? posting.description.slice(0, 2000)).digest("hex");
+  const key = createHash("sha1").update((input.url ?? input.pageUrl)?.split("?")[0] ?? posting.description.slice(0, 2000)).digest("hex");
 
   await progress(80, "Saving the job…");
   const { data, error } = await admin

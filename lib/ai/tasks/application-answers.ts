@@ -28,16 +28,19 @@ export const ANSWERS_SYSTEM = `You draft answers to job application questions fo
 - If the job details don't say much about the company, talk about the role and the person's fit instead of making things up.
 ${UNTRUSTED_NOTE}`;
 
-export async function runApplicationAnswers(
-  input: { vault: VaultDraft; job: { title: string; company: string; description: string | null; req: unknown }; questions: string[] },
-  userId: string,
-  deps: RunDeps,
-): Promise<{ answers: DraftedAnswer[]; costUsd: number }> {
+export type AnswersInput = { vault: VaultDraft; job: { title: string; company: string; description: string | null; req: unknown }; questions: string[] };
+
+export function runApplicationAnswers(input: AnswersInput, userId: string, deps: RunDeps) {
+  return draftAnswers("application_answers", input, userId, deps);
+}
+
+/** Shared by the Application Kit (application_answers) and the extension (form_answer). */
+export async function draftAnswers(task: "application_answers" | "form_answer", input: AnswersInput, userId: string, deps: RunDeps): Promise<{ answers: DraftedAnswer[]; costUsd: number }> {
   if (input.questions.some(isSensitiveQuestion)) throw new SensitiveQuestionError();
   const vaultText = vaultForPrompt(input.vault, buildIdMap(input.vault)).replace(/\b[EP]\d+(\.B\d+)?:?\s?/g, "");
   const res = await runAI(
     {
-      task: "application_answers",
+      task,
       userId,
       schema: answersSchema,
       request: {

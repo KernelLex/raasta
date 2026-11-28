@@ -1,8 +1,30 @@
 {
   "name": "@raasta/extension",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Chrome extension (WXT, MV3). Stub until Phase 6.",
-  "scripts": { "typecheck": "echo \"extension: stub\"", "test": "echo \"extension: no tests yet\"" }
+  "description": "Chrome extension (WXT, MV3): fills Greenhouse, Lever and Ashby forms. Never submits.",
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "prepare": "wxt prepare",
+    "typecheck": "wxt prepare && tsc --noEmit",
+    "test": "echo \"extension: tests run from the root (pnpm test, pnpm test:e2e)\""
+  },
+  "dependencies": {
+    "lucide-react": "^1.81.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@wxt-dev/module-react": "1.2.2",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5.9.3",
+    "wxt": "0.21.5"
+  }
 }

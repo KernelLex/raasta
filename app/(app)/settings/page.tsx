@@ -3,6 +3,7 @@ import { signOutAction } from "@/app/(auth)/actions";
 import { PageHeader } from "@/components/app/page-header";
 import { ThemeToggle } from "@/components/app/theme-toggle";
 import { PreferencesForm } from "@/components/preferences/preferences-form";
+import { ExtensionTokens } from "@/components/settings/extension-tokens";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth/roles";
@@ -13,7 +14,11 @@ export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
   const user = await requireUser();
-  const { prefs } = await loadPreferences(await createClient(), user.id);
+  const supabase = await createClient();
+  const [{ prefs }, { data: tokens }] = await Promise.all([
+    loadPreferences(supabase, user.id),
+    supabase.from("extension_tokens").select("id, label, created_at, last_used_at").eq("user_id", user.id).is("revoked_at", null).order("created_at", { ascending: false }),
+  ]);
   return (
     <div className="max-w-[680px]">
       <PageHeader title="Settings" />
@@ -24,6 +29,15 @@ export default async function SettingsPage() {
             <p className="mt-1 text-body text-muted-foreground">What you&apos;re looking for. Matches and your resume score use this.</p>
           </div>
           <PreferencesForm initial={prefs} mode="settings" />
+        </section>
+        <section id="extension" className="flex scroll-mt-8 flex-col gap-6">
+          <div>
+            <h2 className="font-serif text-title font-medium">Chrome extension</h2>
+            <p className="mt-1 text-body text-muted-foreground">
+              Fills Greenhouse, Lever and Ashby application forms with your details and tailored resume. You always click Submit yourself.
+            </p>
+          </div>
+          <ExtensionTokens tokens={(tokens ?? []).map((t) => ({ id: t.id, label: t.label ?? "Chrome", createdAt: t.created_at ?? "", lastUsedAt: t.last_used_at }))} />
         </section>
         <section className="flex flex-col gap-6">
           <h2 className="font-serif text-title font-medium">Account</h2>

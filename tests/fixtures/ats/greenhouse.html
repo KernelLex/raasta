@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Job Application for Software Engineer Intern at Synthetic Fintech</title>
+<script src="/__fixtures/instrument.js"></script>
+</head>
+<body>
+<!-- Synthetic fixture modelled on Greenhouse's hosted job board form (job-boards.greenhouse.io). -->
+<div class="job__title"><h1 class="section-header section-header--large">Software Engineer Intern</h1></div>
+<div class="job__description">
+  <p>Synthetic Fintech builds payment tools for small shops in India. As an intern you will build internal dashboards in React and TypeScript and work with the data team on Python services.</p>
+  <p>You have built projects with React or Node.js, know Git, and can explain your work clearly. Bengaluru, hybrid.</p>
+</div>
+<form id="application-form" class="application--form">
+  <div class="field-wrapper"><label id="first_name-label" for="first_name" class="label">First Name<span aria-hidden="true">*</span></label>
+    <input id="first_name" class="input input__single-line" aria-label="First Name" aria-required="true" type="text" autocomplete="given-name" value=""></div>
+  <div class="field-wrapper"><label id="last_name-label" for="last_name" class="label">Last Name<span>*</span></label>
+    <input id="last_name" class="input" aria-label="Last Name" aria-required="true" type="text" autocomplete="family-name" value=""></div>
+  <div class="field-wrapper"><label id="email-label" for="email" class="label">Email<span>*</span></label>
+    <input id="email" class="input" aria-label="Email" aria-required="true" type="text" autocomplete="email" value=""></div>
+  <div class="select"><label id="country-label" for="country" class="label select__label">Country<span>*</span></label>
+    <div class="select__control"><input class="select__input" autocomplete="off" id="country" type="text" role="combobox" aria-labelledby="country-label" aria-required="true" value="">
+    <input required="" tabindex="-1" aria-hidden="true" class="requiredInput" value=""></div></div>
+  <div class="field-wrapper"><label id="phone-label" for="phone" class="label">Phone<span>*</span></label>
+    <input id="phone" class="input" aria-label="Phone" aria-required="true" type="tel" value=""></div>
+  <div class="file-upload"><div id="upload-label-resume" class="label upload-label">Resume/CV<span>*</span></div>
+    <button type="button" class="btn btn--pill">Attach</button><label class="visually-hidden" for="resume">Attach</label>
+    <input id="resume" class="visually-hidden" type="file" accept=".pdf,.doc,.docx,.txt,.rtf" style="position:absolute;width:1px;height:1px;overflow:hidden"></div>
+  <div class="file-upload"><div id="upload-label-cover_letter" class="label upload-label">Cover Letter</div>
+    <label class="visually-hidden" for="cover_letter">Attach</label>
+    <input id="cover_letter" class="visually-hidden" type="file" accept=".pdf,.doc,.docx,.txt,.rtf" style="position:absolute;width:1px;height:1px;overflow:hidden"></div>
+  <div class="field-wrapper"><label id="question_101-label" for="question_101" class="label">Website</label>
+    <input id="question_101" class="input" aria-label="Website" type="text" value=""></div>
+  <div class="field-wrapper"><label id="question_102-label" for="question_102" class="label">LinkedIn Profile</label>
+    <input id="question_102" class="input" aria-label="LinkedIn Profile" type="text" value=""></div>
+  <div class="select"><label id="question_103-label" for="question_103" class="label select__label">How did you learn about this job?<span>*</span></label>
+    <input class="select__input" id="question_103" type="text" role="combobox" aria-labelledby="question_103-label" value=""></div>
+  <div class="field-wrapper"><label id="question_104-label" for="question_104" class="label">In what city and state is your primary residence? (e.g. Pune, Maharashtra)<span>*</span></label>
+    <input id="question_104" class="input" aria-label="In what city and state is your primary residence? (e.g. Pune, Maharashtra)" aria-required="true" type="text" value=""></div>
+  <div class="field-wrapper"><label id="question_105-label" for="question_105" class="label">Current Company<span>*</span></label>
+    <input id="question_105" class="input" aria-label="Current Company" type="text" value=""></div>
+  <div class="field-wrapper"><label id="question_106-label" for="question_106" class="label">Current Title<span>*</span></label>
+    <input id="question_106" class="input" aria-label="Current Title" type="text" value=""></div>
+  <div class="field-wrapper"><label id="question_107-label" for="question_107" class="label">What is your notice period?<span>*</span></label>
+    <input id="question_107" class="input" aria-label="What is your notice period?" type="text" value=""></div>
+  <div class="field-wrapper"><label id="question_108-label" for="question_108" class="label">Why do you want to work at Synthetic Fintech?</label>
+    <textarea id="question_108" class="input input__multi-line" aria-label="Why do you want to work at Synthetic Fintech?"></textarea></div>
+  <fieldset class="checkbox"><legend id="question_109-label">Privacy notice: I have read and agree to the candidate privacy notice<span>*</span></legend>
+    <input type="checkbox" id="question_109_1" name="question_109[]" required value="1"><label for="question_109_1">I Agree</label></fieldset>
+  <div class="eeoc__section">
+    <h3>Voluntary Self-Identification</h3>
+    <label id="eeo_gender-label" for="gender">Gender</label>
+    <select id="gender" name="job_application[gender]"><option value="">Please select</option><option value="1">Male</option><option value="2">Female</option><option value="3">Decline To Self Identify</option></select>
+    <label id="eeo_race-label" for="race">Race</label>
+    <select id="race" name="job_application[race]"><option value="">Please select</option><option value="1">Asian</option><option value="2">Decline To Self Identify</option></select>
+    <label id="eeo_veteran-label" for="veteran_status">Veteran Status</label>
+    <select id="veteran_status" name="job_application[veteran_status]"><option value="">Please select</option><option value="1">I am not a protected veteran</option></select>
+    <label id="eeo_disability-label" for="disability_status">Disability Status</label>
+    <select id="disability_status" name="job_application[disability_status]"><option value="">Please select</option><option value="1">No, I do not have a disability</option></select>
+  </div>
+  <button type="submit" class="btn btn--pill">Submit application</button>
+</form>
+<script>
+  // Like react-select: choosing in the dropdown fills its hidden "required" companion input.
+  document.getElementById("country").addEventListener("input", function (e) {
+    e.target.parentElement.querySelector(".requiredInput").value = e.target.value;
+  });
+  document.getElementById("application-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!e.isTrusted) return;
+    location.href = location.pathname.replace(/\/$/, "") + "/confirmation";
+  });
+</script>
+</body>
+</html>

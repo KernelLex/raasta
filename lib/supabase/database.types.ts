@@ -1136,6 +1136,24 @@ export type Database = {
           },
         ]
       }
+      rate_limits: {
+        Row: {
+          count: number
+          key: string
+          window_start: string
+        }
+        Insert: {
+          count?: number
+          key: string
+          window_start: string
+        }
+        Update: {
+          count?: number
+          key?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       raw_posts: {
         Row: {
           content_hash: string
@@ -1766,6 +1784,7 @@ export type Database = {
       }
       company_key: { Args: { name: string }; Returns: string }
       expire_old_jobs: { Args: never; Returns: number }
+      extension_token_user: { Args: { p_hash: string }; Returns: string }
       ingest_jobs: { Args: { p: Json }; Returns: Json }
       is_admin: { Args: never; Returns: boolean }
       mark_board_misses: {
@@ -1797,6 +1816,10 @@ export type Database = {
           years_max: number
           years_min: number
         }[]
+      }
+      rate_limit_hit: {
+        Args: { p_key: string; p_limit: number; p_window_seconds: number }
+        Returns: boolean
       }
       replace_matches: { Args: { p: Json; p_user: string }; Returns: number }
       save_vault: { Args: { p: Json }; Returns: undefined }
