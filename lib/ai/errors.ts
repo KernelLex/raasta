@@ -3,7 +3,8 @@ export type QuotaReason =
   | "daily_global_budget"
   | "user_monthly_budget"
   | "task_daily_limit"
-  | "task_monthly_limit";
+  | "task_monthly_limit"
+  | "system_daily_budget";
 
 const QUOTA_MESSAGES: Record<QuotaReason, string> = {
   monthly_hard_cap: "AI features are paused for the rest of this month. They'll be back on the 1st.",
@@ -11,6 +12,7 @@ const QUOTA_MESSAGES: Record<QuotaReason, string> = {
   user_monthly_budget: "You've used this month's free AI allowance. It resets on the 1st.",
   task_daily_limit: "You've reached today's limit for this. Try again tomorrow.",
   task_monthly_limit: "You've reached this month's limit for this. It resets on the 1st.",
+  system_daily_budget: "Background research is paused for today. It picks up again tomorrow.",
 };
 
 /** Thrown by checkQuota before any provider call. The UI shows `userMessage`. */

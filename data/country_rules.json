@@ -1,0 +1,18 @@
+{
+  "_comment": "Per-country resume + currency conventions (BUILD.md §10.2). salaryStyle: lpa = show annual pay in lakhs per annum.",
+  "countries": {
+    "IN": { "name": "India", "currency": "INR", "salaryStyle": "lpa", "dateFormat": "MMM YYYY", "photo": false, "dateOfBirth": false, "maritalStatus": false,
+            "cities": ["Bengaluru", "Hyderabad", "Pune", "Chennai", "Mumbai", "Delhi", "Gurugram", "Noida", "Kolkata", "Ahmedabad", "Kochi", "Jaipur", "Chandigarh", "Indore", "Coimbatore", "Thiruvananthapuram", "Mysuru", "Bhubaneswar", "Nagpur", "Visakhapatnam"] },
+    "US": { "name": "United States", "currency": "USD", "salaryStyle": "annual", "dateFormat": "MMM YYYY", "photo": false, "dateOfBirth": false, "maritalStatus": false,
+            "cities": ["San Francisco", "New York", "Seattle", "Austin", "Boston", "Los Angeles", "Chicago"] },
+    "GB": { "name": "United Kingdom", "currency": "GBP", "salaryStyle": "annual", "dateFormat": "MMM YYYY", "photo": false, "dateOfBirth": false, "maritalStatus": false,
+            "cities": ["London", "Manchester", "Edinburgh", "Cambridge"] },
+    "SG": { "name": "Singapore", "currency": "SGD", "salaryStyle": "annual", "dateFormat": "MMM YYYY", "photo": false, "dateOfBirth": false, "maritalStatus": false, "cities": ["Singapore"] },
+    "AE": { "name": "United Arab Emirates", "currency": "AED", "salaryStyle": "annual", "dateFormat": "MMM YYYY", "photo": false, "dateOfBirth": false, "maritalStatus": false, "cities": ["Dubai", "Abu Dhabi"] },
+    "CA": { "name": "Canada", "currency": "CAD", "salaryStyle": "annual", "dateFormat": "MMM YYYY", "photo": false, "dateOfBirth": false, "maritalStatus": false, "cities": ["Toronto", "Vancouver", "Montreal"] },
+    "AU": { "name": "Australia", "currency": "AUD", "salaryStyle": "annual", "dateFormat": "MMM YYYY", "photo": false, "dateOfBirth": false, "maritalStatus": false, "cities": ["Sydney", "Melbourne"] },
+    "DE": { "name": "Germany", "currency": "EUR", "salaryStyle": "annual", "dateFormat": "MM/YYYY", "photo": false, "dateOfBirth": false, "maritalStatus": false, "cities": ["Berlin", "Munich", "Hamburg"] },
+    "NL": { "name": "Netherlands", "currency": "EUR", "salaryStyle": "annual", "dateFormat": "MMM YYYY", "photo": false, "dateOfBirth": false, "maritalStatus": false, "cities": ["Amsterdam", "Rotterdam"] },
+    "IE": { "name": "Ireland", "currency": "EUR", "salaryStyle": "annual", "dateFormat": "MMM YYYY", "photo": false, "dateOfBirth": false, "maritalStatus": false, "cities": ["Dublin"] }
+  }
+}

@@ -54,6 +54,8 @@ export type ProviderResult = {
   usage: UsageCounts;
   stopReason: string | null;
   refusalCategory?: string | null;
+  /** URLs returned by server-side web search. Research tasks may only cite these (BUILD.md §8.3, §13). */
+  sources?: { url: string; title: string }[];
 };
 
 export type ProviderCall = (route: ModelRoute, request: AIRequest, schema?: z.ZodType) => Promise<ProviderResult>;

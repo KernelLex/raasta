@@ -51,7 +51,8 @@ export const ROUTES = {
   job_match_explain: haiku(1_500),
   market_pulse: {
     ...grok(4_000, { tools: ["web_search", "x_search"], maxToolUses: 3 }),
-    fallback: sonnet(4_000, { tools: ["web_search"], maxToolUses: 3 }),
+    // Haiku + web search: ~10x cheaper than Sonnet for this research, within the $10/month cap (D-012).
+    fallback: haiku(4_000, { tools: ["web_search"], maxToolUses: 3, effort: "medium" }),
   },
   learning_roadmap: sonnet(6_000, { tools: ["web_search"], maxToolUses: 5 }),
   external_job_fetch: haiku(6_000, { tools: ["web_fetch"], maxToolUses: 2 }),

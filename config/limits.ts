@@ -11,6 +11,7 @@ export const FREE_TASK_LIMITS: Partial<Record<TaskName, TaskLimit>> = {
   ping_grok: { day: 20, month: 100 },
   parse_resume: { day: 3, month: 5 },
   resume_score_rubric: { day: 5, month: 30 },
+  career_fit: { day: 2, month: 5 },
   tailor_resume: { day: 10, month: 40 },
   recruiter_critique: { day: 10, month: 60 },
   external_job_fetch: { day: 15, month: 100 },

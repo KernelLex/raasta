@@ -1,15 +1,14 @@
-import { Briefcase, FileUp } from "lucide-react";
+import { ArrowRight, Briefcase, FileUp } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState } from "@/components/app/empty-state";
+import { Score } from "@/components/app/score";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
-import { MissingChecklist } from "@/components/vault/missing-checklist";
 import { requireUser } from "@/lib/auth/roles";
+import { loadResumeScore } from "@/lib/scoring/load";
 import { createClient } from "@/lib/supabase/server";
-import { isDraftEmpty } from "@/lib/vault/draft";
 import { checkMissingInfo } from "@/lib/vault/missing-info";
-import { loadVaultDraft } from "@/lib/vault/store";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -23,9 +22,12 @@ function greeting(now = new Date()) {
 export default async function DashboardPage() {
   const user = await requireUser();
   const supabase = await createClient();
-  const draft = await loadVaultDraft(supabase, user.id);
-  const empty = isDraftEmpty(draft);
+  const { score, draft, empty, prefsSaved } = await loadResumeScore(supabase, user.id);
   const firstName = (draft.basics.full_name || user.fullName || "").split(" ")[0];
+
+  const steps: { href: string; label: string }[] = [];
+  if (!prefsSaved) steps.push({ href: "/settings#preferences", label: "Tell us what jobs you're looking for" });
+  for (const m of checkMissingInfo(draft).items.slice(0, prefsSaved ? 3 : 2)) steps.push({ href: `/vault#${m.anchor}`, label: m.message });
 
   return (
     <div className="flex flex-col gap-10">
@@ -34,7 +36,7 @@ export default async function DashboardPage() {
         {firstName ? `, ${firstName}` : ""}
       </h1>
 
-      {/* At most three blocks (§3A.4) */}
+      {/* At most three blocks (§3A.4): score, matches, next steps */}
       {empty ? (
         <Card>
           <CardTitle>Start with your resume</CardTitle>
@@ -44,16 +46,37 @@ export default async function DashboardPage() {
           </Link>
         </Card>
       ) : (
-        <section className="flex flex-col gap-4">
-          <h2 className="text-section font-medium">Your Career Vault</h2>
-          <MissingChecklist report={checkMissingInfo(draft)} limit={3} />
-        </section>
+        <Card className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <Score value={score.total} label="Resume score" />
+          <div className="flex max-w-sm flex-col gap-2">
+            {score.fixes[0] ? <p className="text-body">{score.fixes[0].message}</p> : <p className="text-body text-muted-foreground">Nothing to fix right now.</p>}
+            <Link href="/score" className="inline-flex items-center gap-1 text-meta text-primary hover:underline">
+              See all fixes <ArrowRight className="size-3.5" aria-hidden />
+            </Link>
+          </div>
+        </Card>
       )}
 
       <section className="flex flex-col gap-4">
         <h2 className="text-section font-medium">Top matches</h2>
         <EmptyState icon={<Briefcase />} title="We're gathering jobs for you. New ones show up here all day." />
       </section>
+
+      {steps.length ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-section font-medium">Next steps</h2>
+          <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-card">
+            {steps.map((s) => (
+              <li key={s.href + s.label}>
+                <Link href={s.href} className="flex items-center justify-between gap-4 px-5 py-3.5 text-body transition-colors hover:bg-muted">
+                  {s.label}
+                  <ArrowRight className="size-4 shrink-0 stroke-[1.5] text-muted-foreground" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }

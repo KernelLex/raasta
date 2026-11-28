@@ -19,19 +19,23 @@ function getClient() {
   return client;
 }
 
-function buildTools(tools: ServerTool[] | undefined, maxUses: number, country?: string): Anthropic.Beta.Messages.BetaToolUnion[] {
+/** Dynamic-filtering web tools exist on Sonnet/Opus 5.x; other models (Haiku) use the basic versions. */
+const DYNAMIC_WEB_TOOLS = /^claude-(sonnet|opus|fable)-/;
+
+function buildTools(model: string, tools: ServerTool[] | undefined, maxUses: number, country?: string): Anthropic.Beta.Messages.BetaToolUnion[] {
   const out: Anthropic.Beta.Messages.BetaToolUnion[] = [];
+  const dynamic = DYNAMIC_WEB_TOOLS.test(model);
   for (const t of tools ?? []) {
     if (t === "web_search") {
       out.push({
-        type: "web_search_20260209",
+        type: dynamic ? "web_search_20260209" : "web_search_20250305",
         name: "web_search",
         max_uses: maxUses,
         blocked_domains: BLOCKED_DOMAINS,
         ...(country ? { user_location: { type: "approximate" as const, country } } : {}),
       });
     } else if (t === "web_fetch") {
-      out.push({ type: "web_fetch_20260209", name: "web_fetch", max_uses: maxUses, blocked_domains: BLOCKED_DOMAINS, max_content_tokens: 20_000 });
+      out.push({ type: dynamic ? "web_fetch_20260209" : "web_fetch_20250910", name: "web_fetch", max_uses: maxUses, blocked_domains: BLOCKED_DOMAINS, max_content_tokens: 20_000 });
     }
     // x_search is Grok-only; Claude fallbacks simply don't get it.
   }
@@ -50,7 +54,7 @@ function addUsage(total: UsageCounts, u: Anthropic.Beta.Messages.BetaUsage) {
 export const callAnthropic: ProviderCall = async (route, request, schema) => {
   const anthropic = getClient();
   const usage = emptyUsage();
-  const tools = buildTools(route.tools, route.maxToolUses ?? 3, request.country);
+  const tools = buildTools(route.model, route.tools, route.maxToolUses ?? 3, request.country);
   const useServerFallback = SERVER_FALLBACK_MODELS.has(route.model);
   const promptMode = Boolean(schema) && route.structured === "prompt";
   const systemText = promptMode && schema ? request.system + jsonInstruction(schema) : request.system;
@@ -66,6 +70,7 @@ export const callAnthropic: ProviderCall = async (route, request, schema) => {
     return { role: "user", content: [...docs, { type: "text", text: m.content }] };
   });
   let response: Anthropic.Beta.Messages.BetaMessage | undefined;
+  const sources = new Map<string, string>();
 
   for (let turn = 0; turn < MAX_PAUSE_TURNS; turn++) {
     response = await anthropic.beta.messages.create({
@@ -87,6 +92,11 @@ export const callAnthropic: ProviderCall = async (route, request, schema) => {
       ...(useServerFallback ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
     });
     addUsage(usage, response.usage);
+    for (const block of response.content) {
+      if (block.type === "web_search_tool_result" && Array.isArray(block.content)) {
+        for (const r of block.content) if (r.type === "web_search_result") sources.set(r.url, r.title);
+      }
+    }
     // Long server-tool turns pause; resend the assistant content unchanged to continue (BUILD.md §8.2).
     if (response.stop_reason !== "pause_turn") break;
     messages.push({ role: "assistant", content: response.content });
@@ -104,5 +114,6 @@ export const callAnthropic: ProviderCall = async (route, request, schema) => {
     usage,
     stopReason: response.stop_reason,
     refusalCategory: response.stop_details?.category ?? null,
+    sources: [...sources].map(([url, title]) => ({ url, title })),
   };
 };

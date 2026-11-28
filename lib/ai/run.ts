@@ -24,7 +24,15 @@ export type RunDeps = {
   now(): number;
 };
 
-export type RunResult<T> = { output: T; text: string; model: string; provider: Provider; costUsd: number };
+export type RunResult<T> = {
+  output: T;
+  text: string;
+  model: string;
+  provider: Provider;
+  costUsd: number;
+  /** Web search results the answer was built from (empty when no search ran). */
+  sources: { url: string; title: string }[];
+};
 
 /**
  * The single path to a model (BUILD.md §8.4): quota gate → provider call (SDK retries) →
@@ -85,7 +93,7 @@ export async function runAI<S extends z.ZodType | undefined = undefined>(
 
       if (!schema) {
         await d.recordUsage({ ...base, ok: true });
-        return { output: result.text as unknown, text: result.text, model: result.model, provider: route.provider, costUsd };
+        return { output: result.text as unknown, text: result.text, model: result.model, provider: route.provider, costUsd, sources: result.sources ?? [] };
       }
 
       let parsed: unknown;
@@ -103,7 +111,7 @@ export async function runAI<S extends z.ZodType | undefined = undefined>(
         continue;
       }
       await d.recordUsage({ ...base, ok: true });
-      return { output: validated.data as unknown, text: result.text, model: result.model, provider: route.provider, costUsd };
+      return { output: validated.data as unknown, text: result.text, model: result.model, provider: route.provider, costUsd, sources: result.sources ?? [] };
     }
     throw lastOutputError ?? new AIOutputError(task, "no valid output");
   }

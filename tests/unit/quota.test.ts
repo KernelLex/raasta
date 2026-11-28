@@ -4,14 +4,14 @@ import { checkQuota, startOfUtcDay, startOfUtcMonth, type QuotaDeps } from "@/li
 
 const NOW = new Date("2026-11-28T10:00:00Z");
 
-function deps(overrides: Partial<QuotaDeps> & { spend?: { all?: number; user?: number; nonAdminToday?: number }; count?: number; role?: "user" | "admin" } = {}): QuotaDeps {
-  const spend = { all: 0, user: 0, nonAdminToday: 0, ...overrides.spend };
+function deps(overrides: Partial<QuotaDeps> & { spend?: { all?: number; user?: number; nonAdminToday?: number; system?: number }; count?: number; role?: "user" | "admin" } = {}): QuotaDeps {
+  const spend = { all: 0, user: 0, nonAdminToday: 0, system: 0, ...overrides.spend };
   return {
     getRole: async () => overrides.role ?? "user",
-    spendSince: async (_since, opts) => (opts?.userId ? spend.user : opts?.excludeAdmins ? spend.nonAdminToday : spend.all),
+    spendSince: async (_since, opts) => (opts?.userId ? spend.user : opts?.excludeAdmins ? spend.nonAdminToday : opts?.systemOnly ? spend.system : spend.all),
     taskCountSince: async () => overrides.count ?? 0,
     now: () => NOW,
-    budgets: { monthlyHardCapUsd: 10, dailyGlobalUsd: 1, freeUserMonthlyUsd: 0.5 },
+    budgets: { monthlyHardCapUsd: 10, dailyGlobalUsd: 1, freeUserMonthlyUsd: 0.5, systemDailyUsd: 0.5 },
     limits: { ping: { day: 2, month: 5 } },
     ...overrides,
   };
@@ -53,8 +53,9 @@ describe("checkQuota", () => {
     expect(await reason(checkQuota("u1", "parse_resume", deps({ spend: { nonAdminToday: 1 } })))).toBe("daily_global_budget");
   });
 
-  it("lets system tasks through below the hard cap", async () => {
-    expect(await reason(checkQuota(null, "post_extract", deps({ spend: { all: 9.99 } })))).toBeNull();
+  it("lets system tasks through below the hard cap and their daily budget", async () => {
+    expect(await reason(checkQuota(null, "post_extract", deps({ spend: { all: 9.99, system: 0.4 } })))).toBeNull();
+    expect(await reason(checkQuota(null, "market_pulse", deps({ spend: { system: 0.5 } })))).toBe("system_daily_budget");
   });
 
   it("gives the UI a friendly message", async () => {

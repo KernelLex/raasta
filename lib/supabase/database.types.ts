@@ -1201,6 +1201,35 @@ export type Database = {
         }
         Relationships: []
       }
+      resume_scores: {
+        Row: {
+          computed_at: string
+          rubric: Json
+          user_id: string
+          vault_hash: string
+        }
+        Insert: {
+          computed_at?: string
+          rubric: Json
+          user_id: string
+          vault_hash: string
+        }
+        Update: {
+          computed_at?: string
+          rubric?: Json
+          user_id?: string
+          vault_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resume_scores_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       resume_versions: {
         Row: {
           ats_score: number | null
@@ -1635,6 +1664,8 @@ export type Database = {
         Row: {
           application_defaults: Json
           email: string | null
+          embedding: string | null
+          embedding_hash: string | null
           full_name: string | null
           headline: string | null
           links: Json
@@ -1646,6 +1677,8 @@ export type Database = {
         Insert: {
           application_defaults?: Json
           email?: string | null
+          embedding?: string | null
+          embedding_hash?: string | null
           full_name?: string | null
           headline?: string | null
           links?: Json
@@ -1657,6 +1690,8 @@ export type Database = {
         Update: {
           application_defaults?: Json
           email?: string | null
+          embedding?: string | null
+          embedding_hash?: string | null
           full_name?: string | null
           headline?: string | null
           links?: Json
@@ -1681,7 +1716,12 @@ export type Database = {
     }
     Functions: {
       ai_spend_since: {
-        Args: { p_exclude_admins?: boolean; p_since: string; p_user?: string }
+        Args: {
+          p_exclude_admins?: boolean
+          p_since: string
+          p_system_only?: boolean
+          p_user?: string
+        }
         Returns: number
       }
       ai_task_count_since: {

@@ -36,6 +36,8 @@ export const serverEnvSchema = z
     DAILY_GLOBAL_AI_BUDGET_USD: usd(1),
     FREE_USER_MONTHLY_AI_BUDGET_USD: usd(0.5),
     CLAUDE_WEB_SEARCH_DAILY_CAP: usd(10),
+    /** System AI work with no user (market pulse, job extraction): daily budget. */
+    SYSTEM_AI_DAILY_BUDGET_USD: usd(0.5),
     GROK_DAILY_SEARCH_CALL_CAP: usd(0),
   })
   .superRefine((e, ctx) => {

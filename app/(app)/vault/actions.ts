@@ -35,6 +35,7 @@ export async function saveVaultAction(input: { draft: unknown; mode: "vault" | "
     if (input.mode === "review") {
       await supabase.from("profiles").update({ onboarding_step: "preferences" }).eq("id", user.id);
     }
+    await inngest.send({ name: EVENTS.vaultSaved, data: { userId: user.id } }); // writing review (debounced)
     revalidatePath("/vault");
     revalidatePath("/dashboard");
     return { ok: true, percent: report.percent, missing: report.items.length };

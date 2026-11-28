@@ -19,7 +19,9 @@
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "test:e2e": "playwright test",
     "fixtures": "tsx scripts/make-fixtures.ts",
-    "eval:parse": "vitest run --config vitest.evals.config.mts"
+    "eval:parse": "vitest run --config vitest.evals.config.mts tests/evals/parse-resume.eval.ts",
+    "eval:fit": "vitest run --config vitest.evals.config.mts tests/evals/career-fit.eval.ts",
+    "eval": "vitest run --config vitest.evals.config.mts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

@@ -3,7 +3,7 @@
 ## Phase checklist
 - [x] **Phase 0: Foundation** (2026-11-28)
 - [x] **Phase 1: Career Vault** (2026-11-28)
-- [ ] Phase 2: Preferences, Resume Score, Career Fit v1
+- [x] **Phase 2: Preferences, Resume Score, Career Fit v1** (2026-11-28)
 - [ ] Phase 3: Job data layer + Job Feed
 - [ ] Phase 3b: Harvester
 - [ ] Phase 4: Tailor Engine
@@ -43,6 +43,14 @@
 | Edits persist | ✅ | `tests/integration/vault.test.ts` (ids stable, reorder, delete, RLS) + `tests/e2e/vault.spec.ts` (UI, reload) |
 | Upload → parse → review → save works in the browser | ✅ | e2e with `E2E_INNGEST=1 RUN_LIVE_AI=1`, ~12 s |
 
+## Phase 2: acceptance criteria
+| Criterion | Status | Evidence |
+|---|---|---|
+| Score is reproducible (deterministic part identical on re-run) | ✅ | `tests/unit/score.test.ts` (same inputs → identical score and fixes, for every fixture) |
+| Every deduction has a fix message | ✅ | `score.test.ts` checks every part that loses points, across fixtures × file flags |
+| Career Fit shows cited sources | ✅ | `pnpm eval:fit`: real research, 11 sources across sites, every URL from search results; pay only with a source |
+| Onboarding flow completes end to end | ✅ | `tests/e2e/vault.spec.ts`: upload → review → checklist → preferences → dashboard score → /score |
+
 ## Owner tasks: deferred until all phases are built (owner's choice, 2026-11-28)
 Nothing in Phases 1–12 is blocked by these; the app runs locally with email sign-in and placeholders. Do them before launch.
 1. **Google sign-in:** create a Google OAuth client (Web), redirect URI `https://ourxrqurpqpctmkakcsc.supabase.co/auth/v1/callback`; paste ID + secret in Supabase → Authentication → Sign In / Providers → Google; then set `NEXT_PUBLIC_GOOGLE_SIGNIN=true`.
@@ -50,7 +58,8 @@ Nothing in Phases 1–12 is blocked by these; the app runs locally with email si
 3. **Inngest Cloud:** event key + signing key (needed for the deployed site).
 4. **Privacy/terms:** operator name and a contact email (`app/(marketing)/legal.ts`).
 5. **Email sender for real users (D-009):** a Resend account + a domain.
-6. **Claude Console:** $10 monthly spend limit (backstop for D-002); rotate the API key that was pasted in chat.
+6. **JSearch + Adzuna keys (Phase 3 sources):** adapters are built and tested on saved samples but stay off until `JSEARCH_API_KEY`, `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` are set.
+7. **Claude Console:** $10 monthly spend limit (backstop for D-002); rotate the API key that was pasted in chat.
 
 ## Notes for next phase
 - Phase 2 (preferences, resume score, Career Fit v1) needs no new keys. Career Fit v1 uses Claude web search while Grok is off (D-003).

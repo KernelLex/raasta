@@ -22,8 +22,8 @@ export default async function MissingPage() {
         description="A few details would make your resumes stronger. Fill them in now or whenever you like."
       />
       <MissingChecklist report={report} />
-      <Link href="/dashboard" className={buttonVariants({ variant: "primary", className: "self-start" })}>
-        Continue to dashboard
+      <Link href="/onboarding/preferences" className={buttonVariants({ variant: "primary", className: "self-start" })}>
+        Continue
       </Link>
     </div>
   );

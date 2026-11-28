@@ -70,7 +70,7 @@ test("manual vault editing persists across reloads", async ({ page }) => {
 });
 
 // Upload → Inngest → real Claude parse → review → save. Needs `pnpm inngest:dev` and costs ~1-2 cents.
-test("resume upload → review → save → checklist", async ({ page }) => {
+test("onboarding end to end: upload → review → checklist → preferences → dashboard score", async ({ page }) => {
   test.skip(process.env.E2E_INNGEST !== "1" || process.env.RUN_LIVE_AI !== "1", "needs E2E_INNGEST=1 and RUN_LIVE_AI=1");
   test.setTimeout(180_000);
   const userId = await signInAsNewUser(page, "upload");
@@ -91,6 +91,26 @@ test("resume upload → review → save → checklist", async ({ page }) => {
   await expect(page.getByText("Add a phone number recruiters can reach.")).toBeVisible();
   if (shots) await page.screenshot({ path: `${shots}/missing.png`, fullPage: true });
 
+  // Phase 2: preferences, then the dashboard shows a resume score.
+  await page.getByRole("link", { name: "Continue" }).click();
+  await expect(page).toHaveURL(/\/onboarding\/preferences$/);
+  await page.getByRole("button", { name: "+ Software Engineer" }).click();
+  await page.getByRole("button", { name: "Entry level / fresher" }).click();
+  await page.getByLabel("Minimum pay you'd accept (LPA)").fill("6");
+  if (shots) await page.screenshot({ path: `${shots}/preferences.png`, fullPage: true });
+  await page.getByRole("button", { name: "Save and finish" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.getByText("Resume score")).toBeVisible();
+  if (shots) await page.screenshot({ path: `${shots}/dashboard-p2.png`, fullPage: true });
+
+  await page.getByRole("link", { name: "See all fixes" }).click();
+  await expect(page.getByRole("heading", { name: "Resume score" })).toBeVisible();
+  await expect(page.getByText("Fit for your target role")).toBeVisible();
+  await expect(page.getByText("Our estimate. Real hiring systems vary.")).toBeVisible();
+  if (shots) await page.screenshot({ path: `${shots}/score.png`, fullPage: true });
+
+  const prefs = await admin.from("preferences").select("target_titles, salary_min, countries").eq("user_id", userId).single();
+  expect(prefs.data).toMatchObject({ target_titles: ["Software Engineer"], salary_min: 600000, countries: ["IN"] });
   await page.goto("/vault");
   await expect(page.getByLabel("Company")).toHaveValue("Bluefin Analytics");
 });

@@ -6,12 +6,13 @@ export type Budgets = {
   monthlyHardCapUsd: number;
   dailyGlobalUsd: number;
   freeUserMonthlyUsd: number;
+  systemDailyUsd: number;
 };
 
 export type QuotaDeps = {
   getRole(userId: string): Promise<"user" | "admin" | null>;
   /** Total AI spend since `since`. userId → that user only; excludeAdmins → non-admin users only. */
-  spendSince(since: Date, opts?: { userId?: string; excludeAdmins?: boolean }): Promise<number>;
+  spendSince(since: Date, opts?: { userId?: string; excludeAdmins?: boolean; systemOnly?: boolean }): Promise<number>;
   taskCountSince(userId: string, task: string, since: Date): Promise<number>;
   now(): Date;
   budgets: Budgets;
@@ -35,8 +36,13 @@ export async function checkQuota(userId: string | null, task: TaskName | string,
     throw new QuotaExceededError("monthly_hard_cap", task);
   }
 
-  // System tasks (harvester etc.) get their own budget in Phase 3b.
-  if (userId === null) return;
+  // System tasks (market pulse, job extraction; harvester later) have their own daily budget.
+  if (userId === null) {
+    if ((await deps.spendSince(dayStart, { systemOnly: true })) >= deps.budgets.systemDailyUsd) {
+      throw new QuotaExceededError("system_daily_budget", task);
+    }
+    return;
+  }
 
   const role = await deps.getRole(userId);
   if (role === "admin") return;

@@ -76,3 +76,12 @@ The API rejected `parse_resume`'s strict schema ("compiled grammar is too large"
 - **Imports merge into the vault:** re-importing adds new items and fills empty basics, and never overwrites what's already there.
 - **Privacy in Inngest:** Inngest stores step return values on its servers, so pipeline steps return only ids/flags. Resume content stays in our database.
 - **Tests no longer delete `ai_usage` rows** when cleaning up test users. Before this fix, about $0.07 of Phase 0/1 test spend was erased from the cap's accounting.
+
+## D-012 · 2026-11-28 · Phase 2 implementation notes
+- **Resume score** (`lib/scoring/resume-score.ts`) follows §11.1's weights. Parts without data yet are shown as *pending*, not as deductions: Relevance (no target role or no market data) and the 15-point writing review (until the AI rubric has run). Without an uploaded file, Parseability gets full marks, because resumes we generate pass every check.
+- **AI writing rubric** runs in Inngest 60 s after the last vault save (debounced per user) and only when the scored text changed (content hash). The score page itself never triggers AI.
+- **Relevance fixes** are merged into one line listing the missing in-demand skills, with "add the ones you've used; the rest are good to learn". Never "add" without having it.
+- **Market pulse runs on Haiku + basic web search** (Grok off, D-003): about 3.7¢ per research run vs 13¢ on Sonnet, with better results after a prompt fix (specific named skills, 2+ different sources). Shared cache: 7 days per (role, country).
+- **System AI budget:** new `SYSTEM_AI_DAILY_BUDGET_USD` (default $0.50) for AI work with no user (market pulse, Phase 3 job extraction). It also bounds web search spend, so `CLAUDE_WEB_SEARCH_DAILY_CAP` isn't enforced separately yet.
+- **Career Fit v1** is on demand (button on /insights, live progress), limited to 2/day and 5/month for free users. Pay figures are shown only with a source URL that came from the web search results.
+- New route `/score` (full breakdown and all fixes), linked from the dashboard.

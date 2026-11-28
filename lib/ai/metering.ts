@@ -56,6 +56,7 @@ export function dbQuotaDeps(): QuotaDeps {
         p_since: since.toISOString(),
         p_user: opts.userId,
         p_exclude_admins: opts.excludeAdmins ?? false,
+        p_system_only: opts.systemOnly ?? false,
       });
       if (error) throw new Error(`ai_spend_since failed: ${error.message}`);
       return Number(data ?? 0);
@@ -74,6 +75,7 @@ export function dbQuotaDeps(): QuotaDeps {
       monthlyHardCapUsd: e.MONTHLY_AI_HARD_CAP_USD,
       dailyGlobalUsd: e.DAILY_GLOBAL_AI_BUDGET_USD,
       freeUserMonthlyUsd: e.FREE_USER_MONTHLY_AI_BUDGET_USD,
+      systemDailyUsd: e.SYSTEM_AI_DAILY_BUDGET_USD,
     },
     limits: FREE_TASK_LIMITS,
   };
