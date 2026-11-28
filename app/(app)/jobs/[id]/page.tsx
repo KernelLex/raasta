@@ -29,6 +29,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
     supabase.from("job_matches").select("score, breakdown, explanation, state").eq("user_id", user.id).eq("job_id", id).maybeSingle(),
     supabase.from("resume_versions").select("id, ats_score, status, created_at").eq("user_id", user.id).eq("job_id", id).order("created_at", { ascending: false }).limit(3),
   ]);
+  const { data: application } = await supabase.from("applications").select("status, applied_at").eq("user_id", user.id).eq("job_id", id).maybeSingle();
   const latestVersion = versions?.find((v) => v.status === "ready");
   if (!job) notFound();
   if (match?.state === "new") await supabase.from("job_matches").update({ state: "seen" }).eq("user_id", user.id).eq("job_id", id);
@@ -60,14 +61,17 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
           {job.seen_count > 1 ? <Chip>Posted in {job.seen_count} places</Chip> : null}
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          {/* One primary action: tailor (BUILD.md §10.3). The original posting is secondary. */}
+          {/* One primary action: the Application Kit (BUILD.md §12.1). */}
+          <Link href={`/jobs/${id}/apply`} className={buttonVariants({ variant: "primary" })}>
+            <Sparkles /> {application?.status === "applied" ? "Your application" : "Prepare application"}
+          </Link>
           {latestVersion ? (
-            <Link href={`/tailor/${latestVersion.id}`} className={buttonVariants({ variant: "primary" })}>
-              <FileText /> Your tailored resume (ATS {latestVersion.ats_score})
+            <Link href={`/tailor/${latestVersion.id}`} className={buttonVariants({ variant: "ghost" })}>
+              <FileText /> Resume (ATS {latestVersion.ats_score})
             </Link>
           ) : (
-            <Link href={`/tailor/new?job=${id}`} className={buttonVariants({ variant: "primary" })}>
-              <Sparkles /> Tailor my resume
+            <Link href={`/tailor/new?job=${id}`} className={buttonVariants({ variant: "ghost" })}>
+              <FileText /> Tailor my resume
             </Link>
           )}
           {job.apply_url ? (

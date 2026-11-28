@@ -55,6 +55,7 @@ export type MatchJob = {
   posted_at: string | null;
   first_seen_at: string | null;
   similarity: number | null;
+  added_by?: string | null;
 };
 
 export const WEIGHTS = { skills: 0.4, semantic: 0.2, experience: 0.15, location: 0.1, salary: 0.1, recency: 0.05 } as const;
@@ -94,10 +95,11 @@ export function allocatePoints(raw: number[]): { points: number[]; total: number
   return { points: floors, total };
 }
 
-export function scoreMatch(p: MatchProfile, j: MatchJob, now = Date.now()): MatchResult {
-  // ── Hard filters ──
+export function scoreMatch(p: MatchProfile, j: MatchJob, now = Date.now(), opts: { skipFilters?: boolean } = {}): MatchResult {
+  // ── Hard filters (skipped for jobs the user added themselves) ──
   if (j.verification === "likely_scam") return { excluded: "likely_scam" };
   const inCountry = j.country !== null && p.countries.includes(j.country);
+  if (!opts.skipFilters) {
   if (!inCountry && j.remote !== "remote") return { excluded: "location" };
   if (j.remote === "remote" && !p.remotePref.includes("remote") && !inCountry) return { excluded: "remote_pref" };
   if (j.remote === "onsite" && !p.remotePref.includes("onsite") && !p.remotePref.includes("hybrid")) return { excluded: "remote_pref" };
@@ -110,14 +112,15 @@ export function scoreMatch(p: MatchProfile, j: MatchJob, now = Date.now()): Matc
     if (el.min_cgpa && p.cgpa !== null && p.cgpa < el.min_cgpa) return { excluded: "cgpa" };
     if (el.branches?.length && p.branch && !el.branches.some((b) => p.branch!.toLowerCase().includes(b.toLowerCase()) || b.toLowerCase().includes(p.branch!.toLowerCase()))) return { excluded: "branch" };
   }
+  }
 
   const jobSeniority = (j.req?.seniority as Seniority | undefined) ?? (j.seniority as Seniority | null) ?? seniorityFromTitle(j.title);
   const yearsMin = j.req?.years_min ?? j.years_min;
   const yearsMax = j.req?.years_max ?? j.years_max;
   const userYears = p.years ?? (p.seniority === "intern" || p.seniority === "entry" ? 0 : null);
   // Hide roles two or more levels above the person (e.g. mid → lead), and ones needing 3+ more years.
-  if (p.seniority && jobSeniority && SENIORITY_LADDER.indexOf(jobSeniority) - SENIORITY_LADDER.indexOf(p.seniority) >= 2) return { excluded: "too_senior" };
-  if (yearsMin != null && userYears != null && yearsMin > userYears + 3) return { excluded: "too_senior" };
+  if (!opts.skipFilters && p.seniority && jobSeniority && SENIORITY_LADDER.indexOf(jobSeniority) - SENIORITY_LADDER.indexOf(p.seniority) >= 2) return { excluded: "too_senior" };
+  if (!opts.skipFilters && yearsMin != null && userYears != null && yearsMin > userYears + 3) return { excluded: "too_senior" };
 
   // ── Skills (must-haves 2x, nice-to-haves 1x) ──
   const have = new Set(p.skills.map(key));

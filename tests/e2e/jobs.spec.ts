@@ -54,7 +54,7 @@ test("job feed: ≥100 matches, filters, breakdown adds up, explanation, save an
 
   // Open the top match: the breakdown adds up to the score.
   await page.goto("/jobs");
-  await page.locator(`main a[href^="/jobs/"]`).first().click();
+  await page.locator(`main a[href^="/jobs/"]:not([href="/jobs/new"])`).first().click();
   await expect(page.getByText("The parts below add up to the score.")).toBeVisible();
   const score = Number(await page.locator("svg + span").first().textContent());
   const parts = await page.locator("li span.tabular-nums").allTextContents();
@@ -69,7 +69,7 @@ test("job feed: ≥100 matches, filters, breakdown adds up, explanation, save an
   // Save it, find it under Saved, then hide it.
   const title = (await page.getByRole("heading", { level: 1 }).textContent())!;
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Saved" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Saved" })).toBeVisible({ timeout: 15_000 }); // first server action compiles on demand in dev
   await page.goto("/jobs?saved=1");
   await expect(page.getByText(title, { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Hide" }).first().click();

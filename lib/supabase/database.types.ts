@@ -114,13 +114,16 @@ export type Database = {
       applications: {
         Row: {
           applied_at: string | null
+          company: string | null
           cover_letter_id: string | null
           created_at: string | null
           id: string
           job_id: string | null
+          job_url: string | null
           next_action_at: string | null
           notes: string | null
           resume_version_id: string | null
+          role: string | null
           status: Database["public"]["Enums"]["app_status"]
           updated_at: string | null
           user_id: string
@@ -128,13 +131,16 @@ export type Database = {
         }
         Insert: {
           applied_at?: string | null
+          company?: string | null
           cover_letter_id?: string | null
           created_at?: string | null
           id?: string
           job_id?: string | null
+          job_url?: string | null
           next_action_at?: string | null
           notes?: string | null
           resume_version_id?: string | null
+          role?: string | null
           status?: Database["public"]["Enums"]["app_status"]
           updated_at?: string | null
           user_id: string
@@ -142,13 +148,16 @@ export type Database = {
         }
         Update: {
           applied_at?: string | null
+          company?: string | null
           cover_letter_id?: string | null
           created_at?: string | null
           id?: string
           job_id?: string | null
+          job_url?: string | null
           next_action_at?: string | null
           notes?: string | null
           resume_version_id?: string | null
+          role?: string | null
           status?: Database["public"]["Enums"]["app_status"]
           updated_at?: string | null
           user_id?: string
@@ -1766,6 +1775,7 @@ export type Database = {
       match_candidates: {
         Args: { p_countries: string[]; p_limit?: number; p_user: string }
         Returns: {
+          added_by: string
           city: string
           company: string
           country: string

@@ -7,7 +7,7 @@
 - [x] **Phase 3: Job data layer + Job Feed** (2026-11-28)
 - [ ] Phase 3b: Harvester
 - [x] **Phase 4: Tailor Engine** (2026-11-28)
-- [ ] Phase 5: Apply (web) + external jobs + tracker
+- [x] **Phase 5: Apply (web) + external jobs + tracker** (2026-11-28)
 - [ ] Phase 6: Chrome extension
 - [ ] Phase 7: Market insights + Career Fit v2
 - [ ] Phase 8: E1 Cover letter + outreach
@@ -72,6 +72,17 @@
 | Unverified bullets block download until approved | ✅ | `tests/e2e/tailor.spec.ts`: 409 before approve, 200 after; other users get 404 |
 | Live end to end | ✅ | e2e: upload → vault → real job → tailor (Inngest + Claude) → editor → download |
 
+## Phase 5: acceptance criteria
+| Criterion | Status | Evidence |
+|---|---|---|
+| A Greenhouse URL becomes a tailorable job | ✅ | `tests/integration/external-jobs.test.ts` (live): job page link and a company careers page with `gh_jid`, read via the Greenhouse API, `jd_extract` done |
+| A Lever URL becomes a tailorable job | ✅ | same test: Lever single-posting API |
+| A generic careers URL becomes a tailorable job | ✅ | same test: python.org job page read by Haiku `web_fetch` (~0.2¢) |
+| A pasted LinkedIn JD becomes a tailorable job | ✅ | same test (~0.02¢); a LinkedIn *link* is refused with "paste the text" |
+| Application rows link to the exact resume version | ✅ | `tests/e2e/apply.spec.ts`: kit → "Yes, I applied" → `applications.resume_version_id` = that version; tracker card links it. `tests/integration/applications.test.ts`: re-logging updates the same row; other users can't read or change it (RLS) |
+| EEO-type questions are never auto-answered | ✅ | `tests/unit/applications.test.ts`: refused before any provider call; e2e shows the refusal in the kit |
+| Tracker: drag between columns, stats, follow-ups | ✅ | e2e drags Applied → Interview and checks the database and the live stats |
+
 ## Owner tasks: deferred until all phases are built (owner's choice, 2026-11-28)
 Nothing in Phases 1–12 is blocked by these; the app runs locally with email sign-in and placeholders. Do them before launch.
 1. **Google sign-in:** create a Google OAuth client (Web), redirect URI `https://ourxrqurpqpctmkakcsc.supabase.co/auth/v1/callback`; paste ID + secret in Supabase → Authentication → Sign In / Providers → Google; then set `NEXT_PUBLIC_GOOGLE_SIGNIN=true`.
@@ -83,7 +94,7 @@ Nothing in Phases 1–12 is blocked by these; the app runs locally with email si
 7. **Claude Console:** $10 monthly spend limit (backstop for D-002); rotate the API key that was pasted in chat.
 
 ## Notes for next phase
-- Phase 5 (apply flow, external jobs, tracker) needs no new keys. Phase 3b (harvester) still needs a server + search key (see above).
+- Phase 6 (Chrome extension) needs no new keys. It reuses the standard answers, the application log (`logApplication`, `via: "extension"`) and the sensitive-question rules from Phase 5.
 - Phase 3b (harvester) needs: a search API key (Brave by default), an always-on host for the harvester service, and optionally an alert bot. Instagram via search snippets + cross-posts (D-006). Its AI budget must fit inside the $10/month cap (D-002).
 - Run the pipeline by hand any time: `pnpm crawl` (crawl all boards, embed, match).
 - Still to confirm on a real Cloudflare deploy: unpdf/mammoth inside the Worker (D-005).

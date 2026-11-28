@@ -14,4 +14,5 @@ export const EVENTS = {
   jobsMatchUser: "jobs/match.user",
   jobsExtractRequested: "jobs/extract.requested",
   tailorRequested: "app/tailor.requested",
+  externalJobRequested: "app/external-job.requested",
 } as const;

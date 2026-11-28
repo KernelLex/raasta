@@ -6,6 +6,7 @@ import { JobCard } from "@/components/jobs/job-card";
 import { Score } from "@/components/app/score";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { followUpCutoff } from "@/lib/applications/statuses";
 import { requireUser } from "@/lib/auth/roles";
 import { feedFiltersSchema, loadFeed } from "@/lib/jobs/feed";
 import { loadResumeScore } from "@/lib/scoring/load";
@@ -28,7 +29,19 @@ export default async function DashboardPage() {
   const top = prefsSaved ? await loadFeed(supabase, user.id, feedFiltersSchema.parse({}), 5) : null;
   const firstName = (draft.basics.full_name || user.fullName || "").split(" ")[0];
 
+  const { data: followUps } = await supabase
+    .from("applications")
+    .select("id, company, role, next_action_at, jobs(title, company)")
+    .eq("user_id", user.id)
+    .not("next_action_at", "is", null)
+    .lte("next_action_at", followUpCutoff())
+    .order("next_action_at")
+    .limit(2);
   const steps: { href: string; label: string }[] = [];
+  for (const f of followUps ?? []) {
+    const j = f.jobs as { title: string; company: string } | null;
+    steps.push({ href: "/applications", label: `Follow up on ${j?.title ?? f.role} at ${j?.company ?? f.company}` });
+  }
   if (!prefsSaved) steps.push({ href: "/settings#preferences", label: "Tell us what jobs you're looking for" });
   for (const m of checkMissingInfo(draft).items.slice(0, prefsSaved ? 3 : 2)) steps.push({ href: `/vault#${m.anchor}`, label: m.message });
 

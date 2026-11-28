@@ -15,6 +15,8 @@ export const FREE_TASK_LIMITS: Partial<Record<TaskName, TaskLimit>> = {
   tailor_resume: { day: 10, month: 40 },
   recruiter_critique: { day: 10, month: 60 },
   external_job_fetch: { day: 15, month: 100 },
+  external_job_parse: { day: 15, month: 100 },
+  application_answers: { day: 30, month: 200 },
   cover_letter: { day: 10, month: 40 },
   cold_email: { day: 10, month: 40 },
   linkedin_note: { day: 10, month: 40 },

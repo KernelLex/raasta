@@ -59,12 +59,14 @@ function normalizeAll(postings: RawPosting[], countries: string[]) {
 export type Board = { id: number; company: string | null; ats_type: string; token: string };
 
 export async function crawlBoard(admin: Admin, board: Board, countries: string[], fetchJson: FetchJson = politeFetchJson) {
-  const started = new Date();
+  // started_at comes from the database clock, the same clock that sets jobs.last_seen_at.
+  // A local clock even slightly ahead would mark every job just seen as missed.
   const { data: run } = await admin
     .from("ingestion_runs")
-    .insert({ source: board.ats_type, params: { board: board.token, requests: 1 }, started_at: started.toISOString() })
-    .select("id")
+    .insert({ source: board.ats_type, params: { board: board.token, requests: 1 } })
+    .select("id, started_at")
     .single();
+  const started = run?.started_at ?? new Date().toISOString();
   const finish = (patch: Database["public"]["Tables"]["ingestion_runs"]["Update"]) =>
     run ? admin.from("ingestion_runs").update({ finished_at: new Date().toISOString(), ...patch }).eq("id", run.id) : Promise.resolve();
 
@@ -76,7 +78,7 @@ export async function crawlBoard(admin: Admin, board: Board, countries: string[]
     const jobs = normalizeAll(postings, countries);
     const counts = await ingest(admin, jobs);
     // Jobs from this board that this crawl didn't see get a miss (closed after 2).
-    const { data: missed } = await admin.rpc("mark_board_misses", { p_ats: ats, p_token: board.token, p_since: started.toISOString() });
+    const { data: missed } = await admin.rpc("mark_board_misses", { p_ats: ats, p_token: board.token, p_since: started });
     await admin.from("ats_boards").update({ last_crawled_at: new Date().toISOString() }).eq("id", board.id);
     await finish({ fetched: postings.length, inserted: counts.inserted, updated: counts.updated, params: { board: board.token, requests: 1, relevant: jobs.length, missed: missed ?? 0 } });
     return { fetched: postings.length, relevant: jobs.length, ...counts, missed: Number(missed ?? 0) };
@@ -253,7 +255,7 @@ export async function recomputeMatches(admin: Admin, userId: string) {
   const excluded: Record<string, number> = {};
   const scored: { job_id: string; score: number; breakdown: unknown }[] = [];
   for (const c of candidates ?? []) {
-    const r = scoreMatch(profile, c as unknown as MatchJob);
+    const r = scoreMatch(profile, c as unknown as MatchJob, Date.now(), { skipFilters: c.added_by === userId });
     if ("excluded" in r) excluded[r.excluded] = (excluded[r.excluded] ?? 0) + 1;
     else scored.push({ job_id: c.id, score: r.score, breakdown: r.breakdown });
   }

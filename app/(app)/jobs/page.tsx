@@ -49,7 +49,11 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={f.saved ? "Saved jobs" : "Jobs"} description="Matched to your vault and preferences. New jobs arrive every day." />
+      <PageHeader
+        title={f.saved ? "Saved jobs" : "Jobs"}
+        description="Matched to your vault and preferences. New jobs arrive every day."
+        action={<Link href="/jobs/new" className={buttonVariants({ variant: "secondary" })}>Add a job</Link>}
+      />
 
       {newCount > 0 && !f.saved ? (
         <p className="flex items-center gap-2 rounded-card bg-warning/12 px-4 py-2.5 text-body text-warning">

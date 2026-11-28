@@ -82,7 +82,7 @@ export function buildVaultIndex(d: VaultDraft): VaultIndex {
   const allText = [
     d.basics.headline,
     d.basics.summary,
-    ...[...bullets.values()].map((b) => b.text),
+    ...[...d.experiences, ...d.projects].flatMap((x) => x.bullets.map((b) => b.text)),
     ...d.education.map((e) => `${e.degree} ${e.field} ${e.grade} ${e.details}`),
     ...d.certifications.map((c) => c.name),
     ...d.achievements.map((a) => a.text),
