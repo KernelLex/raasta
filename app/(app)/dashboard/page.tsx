@@ -1,10 +1,15 @@
-import { ArrowRight, Briefcase, FileUp } from "lucide-react";
+import { Briefcase, FileUp } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState } from "@/components/app/empty-state";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { MissingChecklist } from "@/components/vault/missing-checklist";
 import { requireUser } from "@/lib/auth/roles";
+import { createClient } from "@/lib/supabase/server";
+import { isDraftEmpty } from "@/lib/vault/draft";
+import { checkMissingInfo } from "@/lib/vault/missing-info";
+import { loadVaultDraft } from "@/lib/vault/store";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -17,7 +22,10 @@ function greeting(now = new Date()) {
 
 export default async function DashboardPage() {
   const user = await requireUser();
-  const firstName = user.fullName?.split(" ")[0];
+  const supabase = await createClient();
+  const draft = await loadVaultDraft(supabase, user.id);
+  const empty = isDraftEmpty(draft);
+  const firstName = (draft.basics.full_name || user.fullName || "").split(" ")[0];
 
   return (
     <div className="flex flex-col gap-10">
@@ -27,34 +35,24 @@ export default async function DashboardPage() {
       </h1>
 
       {/* At most three blocks (§3A.4) */}
-      <Card>
-        <CardTitle>Your resume score</CardTitle>
-        <CardDescription className="mt-1">Upload your resume and we&apos;ll show you a score with one clear fix.</CardDescription>
-        <Link href="/vault" className={buttonVariants({ variant: "primary", className: "mt-5" })}>
-          <FileUp /> Upload resume
-        </Link>
-      </Card>
+      {empty ? (
+        <Card>
+          <CardTitle>Start with your resume</CardTitle>
+          <CardDescription className="mt-1">Upload it once and we&apos;ll build your Career Vault from it.</CardDescription>
+          <Link href="/onboarding" className={buttonVariants({ variant: "primary", className: "mt-5" })}>
+            <FileUp /> Upload resume
+          </Link>
+        </Card>
+      ) : (
+        <section className="flex flex-col gap-4">
+          <h2 className="text-section font-medium">Your Career Vault</h2>
+          <MissingChecklist report={checkMissingInfo(draft)} limit={3} />
+        </section>
+      )}
 
       <section className="flex flex-col gap-4">
         <h2 className="text-section font-medium">Top matches</h2>
         <EmptyState icon={<Briefcase />} title="We're gathering jobs for you. New ones show up here all day." />
-      </section>
-
-      <section className="flex flex-col gap-3">
-        <h2 className="text-section font-medium">Next steps</h2>
-        <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-card">
-          {[
-            { href: "/vault", label: "Add your resume to your Career Vault" },
-            { href: "/settings", label: "Set your job preferences" },
-          ].map((step) => (
-            <li key={step.href}>
-              <Link href={step.href} className="flex items-center justify-between px-5 py-4 text-body transition-colors hover:bg-muted">
-                {step.label}
-                <ArrowRight className="size-4 stroke-[1.5] text-muted-foreground" aria-hidden />
-              </Link>
-            </li>
-          ))}
-        </ul>
       </section>
     </div>
   );

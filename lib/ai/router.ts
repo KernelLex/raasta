@@ -38,7 +38,7 @@ export const ROUTES = {
   ping: haiku(512),
   ping_grok: { ...grok(512), fallback: haiku(512) },
 
-  parse_resume: sonnet(16_000),
+  parse_resume: sonnet(16_000, { structured: "prompt" }),
   missing_info_suggest: haiku(2_000),
   resume_score_rubric: sonnet(4_000),
   career_fit: sonnet(8_000),

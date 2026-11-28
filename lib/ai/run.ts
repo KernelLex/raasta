@@ -1,8 +1,9 @@
 import type { z } from "zod";
 import { computeCostUsd } from "./cost";
 import { AIOutputError, AIRefusalError, ProviderDisabledError, describeError, isRetryableError } from "./errors";
+import { extractJson } from "./json-schema";
 import { resolveRoutes, type TaskName } from "./router";
-import type { AIRequest, ProviderCall, Provider, UsageCounts } from "./types";
+import type { AIRequest, ModelRoute, ProviderCall, Provider, UsageCounts } from "./types";
 import { emptyUsage } from "./types";
 
 export type RunDeps = {
@@ -28,6 +29,7 @@ export type RunResult<T> = { output: T; text: string; model: string; provider: P
 /**
  * The single path to a model (BUILD.md §8.4): quota gate → provider call (SDK retries) →
  * fallback provider on retryable failure → one ai_usage row per call → zod validation.
+ * In "prompt" JSON mode a reply that doesn't validate gets one more attempt (D-010).
  */
 export async function runAI<S extends z.ZodType | undefined = undefined>(
   args: { task: TaskName; userId: string | null; request: AIRequest; schema?: S },
@@ -44,53 +46,65 @@ export async function runAI<S extends z.ZodType | undefined = undefined>(
   let lastError: unknown;
   for (let i = 0; i < routes.length; i++) {
     const route = routes[i];
-    const started = deps.now();
     try {
-      const result = await deps.providers[route.provider](route, request, schema);
-      const costUsd = computeCostUsd(route.provider, result.model, result.usage);
-      const base = { userId, task, provider: route.provider, model: result.model, usage: result.usage, costUsd, latencyMs: deps.now() - started };
-
-      if (result.stopReason === "refusal") {
-        await deps.recordUsage({ ...base, ok: false, error: "refusal" });
-        throw new AIRefusalError(task, result.refusalCategory ?? null);
-      }
-
-      if (!schema) {
-        await deps.recordUsage({ ...base, ok: true });
-        return { output: result.text as Out, text: result.text, model: result.model, provider: route.provider, costUsd };
-      }
-
-      let parsed: unknown;
-      try {
-        parsed = JSON.parse(result.text);
-      } catch {
-        await deps.recordUsage({ ...base, ok: false, error: "invalid_json" });
-        throw new AIOutputError(task, "response was not JSON");
-      }
-      const validated = schema.safeParse(parsed);
-      if (!validated.success) {
-        await deps.recordUsage({ ...base, ok: false, error: "schema_mismatch" });
-        throw new AIOutputError(task, validated.error.issues.map((x) => x.path.join(".")).join(", "));
-      }
-      await deps.recordUsage({ ...base, ok: true });
-      return { output: validated.data as Out, text: result.text, model: result.model, provider: route.provider, costUsd };
+      const res = await callWithValidation(route, args, deps);
+      return { ...res, output: res.output as Out };
     } catch (err) {
       if (err instanceof AIOutputError || err instanceof AIRefusalError) throw err;
       lastError = err;
-      await deps.recordUsage({
-        userId,
-        task,
-        provider: route.provider,
-        model: route.model,
-        usage: emptyUsage(),
-        costUsd: 0,
-        latencyMs: deps.now() - started,
-        ok: false,
-        error: describeError(err),
-      });
       const hasNext = i < routes.length - 1;
       if (!hasNext || !isRetryableError(err)) throw err;
     }
   }
   throw lastError;
+
+  async function callWithValidation(route: ModelRoute, a: typeof args, d: RunDeps) {
+    const attempts = schema && route.structured === "prompt" ? 2 : 1;
+    let lastOutputError: AIOutputError | undefined;
+
+    for (let attempt = 1; attempt <= attempts; attempt++) {
+      const started = d.now();
+      let result;
+      try {
+        result = await d.providers[route.provider](route, request, schema);
+      } catch (err) {
+        await d.recordUsage({
+          userId, task, provider: route.provider, model: route.model, usage: emptyUsage(),
+          costUsd: 0, latencyMs: d.now() - started, ok: false, error: describeError(err),
+        });
+        throw err;
+      }
+
+      const costUsd = computeCostUsd(route.provider, result.model, result.usage);
+      const base = { userId, task: a.task, provider: route.provider, model: result.model, usage: result.usage, costUsd, latencyMs: d.now() - started };
+
+      if (result.stopReason === "refusal") {
+        await d.recordUsage({ ...base, ok: false, error: "refusal" });
+        throw new AIRefusalError(task, result.refusalCategory ?? null);
+      }
+
+      if (!schema) {
+        await d.recordUsage({ ...base, ok: true });
+        return { output: result.text as unknown, text: result.text, model: result.model, provider: route.provider, costUsd };
+      }
+
+      let parsed: unknown;
+      try {
+        parsed = route.structured === "prompt" ? extractJson(result.text) : JSON.parse(result.text);
+      } catch {
+        await d.recordUsage({ ...base, ok: false, error: "invalid_json" });
+        lastOutputError = new AIOutputError(task, "response was not JSON");
+        continue;
+      }
+      const validated = schema.safeParse(parsed);
+      if (!validated.success) {
+        await d.recordUsage({ ...base, ok: false, error: "schema_mismatch" });
+        lastOutputError = new AIOutputError(task, validated.error.issues.map((x) => x.path.join(".")).join(", "));
+        continue;
+      }
+      await d.recordUsage({ ...base, ok: true });
+      return { output: validated.data as unknown, text: result.text, model: result.model, provider: route.provider, costUsd };
+    }
+    throw lastOutputError ?? new AIOutputError(task, "no valid output");
+  }
 }

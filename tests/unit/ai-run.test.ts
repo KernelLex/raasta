@@ -91,3 +91,22 @@ describe("runAI", () => {
     expect(resolveRoutes("recruiter_critique", { xaiEnabled: false }).map((r) => r.model)).toEqual([MODELS.sonnet]);
   });
 });
+
+describe("prompt JSON mode (D-010)", () => {
+  it("retries once when the reply doesn't validate, then succeeds; logs both calls", async () => {
+    const { extractJson } = await import("@/lib/ai/json-schema");
+    expect(extractJson('```json\n{"a":1}\n```')).toEqual({ a: 1 });
+
+    const { z } = await import("zod");
+    const { runAI } = await import("@/lib/ai/run");
+    const replies = ["not json at all", 'Here you go: {"ok": true, "echo": "hi"}'];
+    const provider: ProviderCall = async (route) => ({ text: replies.shift()!, model: route.model, usage: okUsage, stopReason: "end_turn" });
+    const { deps, rows } = makeDeps({ anthropic: provider });
+    const res = await runAI(
+      { task: "parse_resume", userId: "u1", schema: z.object({ ok: z.boolean(), echo: z.string() }), request: { system: "s", messages: [{ role: "user", content: "x" }] } },
+      deps,
+    );
+    expect(res.output).toEqual({ ok: true, echo: "hi" });
+    expect(rows.map((r) => [r.ok, r.error ?? null])).toEqual([[false, "invalid_json"], [true, null]]);
+  });
+});

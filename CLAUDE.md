@@ -21,6 +21,9 @@ Build one phase at a time. After each phase: `pnpm typecheck && pnpm lint && pnp
 - Never fabricate resume content; never auto-submit applications; never scrape LinkedIn/Indeed/Naukri/Glassdoor/Wellfound; no Meta API (D-006).
 - `createAdminClient()` (secret key) only in Inngest functions, admin routes, metering and the auth callback. Everything else uses RLS-scoped clients.
 - New tables: enable RLS and grant explicitly (default privileges are revoked).
+- Inngest steps return only ids/flags: never resume text or PII (Inngest stores step results).
+- Large AI schemas use `structured: "prompt"` on the route (D-010).
+- Vault writes go through `saveVaultDraft()` → `save_vault()` only.
 - Logs never contain resume text or PII. Test fixtures are synthetic people only; real resumes go in `tests/fixtures/private/` (gitignored).
 
 ## UI (BUILD.md §3A): minimal, cozy, very clean
@@ -31,5 +34,6 @@ Build one phase at a time. After each phase: `pnpm typecheck && pnpm lint && pnp
 
 ## Commands
 - `pnpm dev` · `pnpm inngest:dev` (second terminal) · `pnpm build`
+- `pnpm fixtures` (regenerate synthetic resumes) · `pnpm eval:parse` (real AI, ~7¢)
 - `pnpm test` · `pnpm test:integration` (`RUN_LIVE_AI=1` for one real Claude call) · `pnpm test:e2e` (`E2E_INNGEST=1` with the Inngest dev server)
 - `pnpm preview` / `pnpm deploy`: Cloudflare (needs `wrangler login`; on Windows needs Developer Mode, or use CI)

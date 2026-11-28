@@ -17,6 +17,7 @@ export type Database = {
       achievements: {
         Row: {
           date: string | null
+          date_precision: string | null
           id: string
           sort: number | null
           text: string | null
@@ -25,6 +26,7 @@ export type Database = {
         }
         Insert: {
           date?: string | null
+          date_precision?: string | null
           id?: string
           sort?: number | null
           text?: string | null
@@ -33,6 +35,7 @@ export type Database = {
         }
         Update: {
           date?: string | null
+          date_precision?: string | null
           id?: string
           sort?: number | null
           text?: string | null
@@ -262,6 +265,7 @@ export type Database = {
         Row: {
           id: string
           issued_on: string | null
+          issued_precision: string | null
           issuer: string | null
           name: string | null
           sort: number | null
@@ -271,6 +275,7 @@ export type Database = {
         Insert: {
           id?: string
           issued_on?: string | null
+          issued_precision?: string | null
           issuer?: string | null
           name?: string | null
           sort?: number | null
@@ -280,6 +285,7 @@ export type Database = {
         Update: {
           id?: string
           issued_on?: string | null
+          issued_precision?: string | null
           issuer?: string | null
           name?: string | null
           sort?: number | null
@@ -361,36 +367,42 @@ export type Database = {
           degree: string | null
           details: string | null
           end_date: string | null
+          end_precision: string | null
           field: string | null
           grade: string | null
           id: string
           institution: string | null
           sort: number | null
           start_date: string | null
+          start_precision: string | null
           user_id: string
         }
         Insert: {
           degree?: string | null
           details?: string | null
           end_date?: string | null
+          end_precision?: string | null
           field?: string | null
           grade?: string | null
           id?: string
           institution?: string | null
           sort?: number | null
           start_date?: string | null
+          start_precision?: string | null
           user_id: string
         }
         Update: {
           degree?: string | null
           details?: string | null
           end_date?: string | null
+          end_precision?: string | null
           field?: string | null
           grade?: string | null
           id?: string
           institution?: string | null
           sort?: number | null
           start_date?: string | null
+          start_precision?: string | null
           user_id?: string
         }
         Relationships: [
@@ -410,12 +422,14 @@ export type Database = {
           description: string | null
           employment_type: string | null
           end_date: string | null
+          end_precision: string | null
           id: string
           is_current: boolean | null
           location: string | null
           sort: number
           source: Database["public"]["Enums"]["item_source"]
           start_date: string | null
+          start_precision: string | null
           title: string
           user_id: string
           verified: boolean
@@ -426,12 +440,14 @@ export type Database = {
           description?: string | null
           employment_type?: string | null
           end_date?: string | null
+          end_precision?: string | null
           id?: string
           is_current?: boolean | null
           location?: string | null
           sort?: number
           source: Database["public"]["Enums"]["item_source"]
           start_date?: string | null
+          start_precision?: string | null
           title: string
           user_id: string
           verified?: boolean
@@ -442,12 +458,14 @@ export type Database = {
           description?: string | null
           employment_type?: string | null
           end_date?: string | null
+          end_precision?: string | null
           id?: string
           is_current?: boolean | null
           location?: string | null
           sort?: number
           source?: Database["public"]["Enums"]["item_source"]
           start_date?: string | null
+          start_precision?: string | null
           title?: string
           user_id?: string
           verified?: boolean
@@ -880,6 +898,7 @@ export type Database = {
       }
       missing_info: {
         Row: {
+          code: string | null
           created_at: string | null
           id: string
           message: string
@@ -889,6 +908,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          code?: string | null
           created_at?: string | null
           id?: string
           message: string
@@ -898,6 +918,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          code?: string | null
           created_at?: string | null
           id?: string
           message?: string
@@ -1035,12 +1056,14 @@ export type Database = {
           description: string | null
           embedding: string | null
           end_date: string | null
+          end_precision: string | null
           id: string
           name: string
           repo_url: string | null
           sort: number
           source: Database["public"]["Enums"]["item_source"]
           start_date: string | null
+          start_precision: string | null
           tech: string[] | null
           url: string | null
           user_id: string
@@ -1051,12 +1074,14 @@ export type Database = {
           description?: string | null
           embedding?: string | null
           end_date?: string | null
+          end_precision?: string | null
           id?: string
           name: string
           repo_url?: string | null
           sort?: number
           source: Database["public"]["Enums"]["item_source"]
           start_date?: string | null
+          start_precision?: string | null
           tech?: string[] | null
           url?: string | null
           user_id: string
@@ -1067,12 +1092,14 @@ export type Database = {
           description?: string | null
           embedding?: string | null
           end_date?: string | null
+          end_precision?: string | null
           id?: string
           name?: string
           repo_url?: string | null
           sort?: number
           source?: Database["public"]["Enums"]["item_source"]
           start_date?: string | null
+          start_precision?: string | null
           tech?: string[] | null
           url?: string | null
           user_id?: string
@@ -1662,6 +1689,7 @@ export type Database = {
         Returns: number
       }
       is_admin: { Args: never; Returns: boolean }
+      save_vault: { Args: { p: Json }; Returns: undefined }
     }
     Enums: {
       app_status:

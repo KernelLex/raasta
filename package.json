@@ -17,7 +17,9 @@
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "fixtures": "tsx scripts/make-fixtures.ts",
+    "eval:parse": "vitest run --config vitest.evals.config.mts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
@@ -25,16 +27,20 @@
     "@supabase/supabase-js": "^2.119.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "docx": "^9.16.1",
     "inngest": "^4.27.0",
     "lucide-react": "^1.81.0",
+    "mammoth": "^1.13.0",
     "next": "16.4.6",
     "next-themes": "^0.4.6",
     "openai": "^7.65.0",
+    "pdf-lib": "^1.17.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "server-only": "^0.0.1",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.1",
+    "unpdf": "^2.2.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -49,6 +55,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.2",
     "wrangler": "^4.168.0"

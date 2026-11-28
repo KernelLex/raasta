@@ -5,4 +5,5 @@ export const inngest = new Inngest({ id: "raasta" });
 
 export const EVENTS = {
   demoProgress: "app/demo.progress",
+  resumeParse: "app/resume.parse",
 } as const;

@@ -61,12 +61,16 @@ describe("RLS: users can't touch each other's data", () => {
   });
 
   it("storage: own folder only", async () => {
-    const own = await a.client.storage.from("uploads").upload(`${a.id}/hello.txt`, new Blob(["hi"]), { upsert: true });
+    const pdf = { upsert: true, contentType: "application/pdf" };
+    const own = await a.client.storage.from("uploads").upload(`${a.id}/hello.pdf`, new Blob(["%PDF-1.4"], { type: "application/pdf" }), pdf);
     expect(own.error).toBeNull();
-    const other = await b.client.storage.from("uploads").upload(`${a.id}/evil.txt`, new Blob(["x"]));
+    const other = await b.client.storage.from("uploads").upload(`${a.id}/evil.pdf`, new Blob(["%PDF-1.4"], { type: "application/pdf" }), pdf);
     expect(other.error).not.toBeNull();
     const list = await b.client.storage.from("uploads").list(a.id);
     expect(list.data ?? []).toEqual([]);
+    // Only PDF and DOCX are accepted (Phase 1 bucket limits).
+    const txt = await a.client.storage.from("uploads").upload(`${a.id}/notes.txt`, new Blob(["hi"], { type: "text/plain" }));
+    expect(txt.error).not.toBeNull();
   });
 });
 

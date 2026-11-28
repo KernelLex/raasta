@@ -1,7 +1,7 @@
 "use client";
 
 import { RotateCcw } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { createClient } from "@/lib/supabase/client";
@@ -11,14 +11,31 @@ export type TaskSnapshot = {
   status: string;
   progress: number | null;
   message: string | null;
+  result?: unknown;
 };
 
 /**
  * Live progress for a `tasks` row via Supabase Realtime (BUILD.md §6). Thin bar + plain step line;
  * on failure a one-line reason and Retry (§3A.4).
  */
-export function TaskProgress({ initial, onRetry }: { initial: TaskSnapshot; onRetry?: () => void }) {
+export function TaskProgress({
+  initial,
+  onRetry,
+  onDone,
+}: {
+  initial: TaskSnapshot;
+  onRetry?: () => void;
+  onDone?: (task: TaskSnapshot) => void;
+}) {
   const [task, setTask] = useState(initial);
+  const doneFired = useRef(false);
+
+  useEffect(() => {
+    if (task.status === "done" && !doneFired.current) {
+      doneFired.current = true;
+      onDone?.(task);
+    }
+  }, [task, onDone]);
 
   useEffect(() => {
     const supabase = createClient();
@@ -26,7 +43,7 @@ export function TaskProgress({ initial, onRetry }: { initial: TaskSnapshot; onRe
     let cancelled = false;
 
     const refetch = async () => {
-      const { data } = await supabase.from("tasks").select("id, status, progress, message").eq("id", initial.id).maybeSingle();
+      const { data } = await supabase.from("tasks").select("id, status, progress, message, result").eq("id", initial.id).maybeSingle();
       if (data && !cancelled) setTask(data);
     };
 

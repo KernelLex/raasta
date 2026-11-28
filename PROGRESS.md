@@ -2,7 +2,7 @@
 
 ## Phase checklist
 - [x] **Phase 0: Foundation** (2026-11-28)
-- [ ] Phase 1: Career Vault
+- [x] **Phase 1: Career Vault** (2026-11-28)
 - [ ] Phase 2: Preferences, Resume Score, Career Fit v1
 - [ ] Phase 3: Job data layer + Job Feed
 - [ ] Phase 3b: Harvester
@@ -33,6 +33,16 @@
 | `/privacy` and `/terms` public | ✅ | Operator name + contact still placeholders (see below) |
 | Cloudflare preview deploy | ⏳ owner | Build verified in CI; deploy needs `wrangler login` |
 
+## Phase 1: acceptance criteria
+| Criterion | Status | Evidence |
+|---|---|---|
+| 5 synthetic fixtures (fresher, intern, mid-level, two-column, DOCX) parse into correct sections | ✅ | `pnpm eval:parse`: 5/5, twice (~6.6¢ per full run) |
+| Zero invented fields | ✅ | Same eval: every extracted value must appear in the source file |
+| Parseability flags catch the two-column fixture | ✅ | Eval checks `multi_column` true only for it; DOCX table flagged |
+| Missing-info list correct for each fixture | ✅ | `tests/unit/vault.test.ts` (true data) + eval (parsed data) |
+| Edits persist | ✅ | `tests/integration/vault.test.ts` (ids stable, reorder, delete, RLS) + `tests/e2e/vault.spec.ts` (UI, reload) |
+| Upload → parse → review → save works in the browser | ✅ | e2e with `E2E_INNGEST=1 RUN_LIVE_AI=1`, ~12 s |
+
 ## Owner tasks: deferred until all phases are built (owner's choice, 2026-11-28)
 Nothing in Phases 1–12 is blocked by these; the app runs locally with email sign-in and placeholders. Do them before launch.
 1. **Google sign-in:** create a Google OAuth client (Web), redirect URI `https://ourxrqurpqpctmkakcsc.supabase.co/auth/v1/callback`; paste ID + secret in Supabase → Authentication → Sign In / Providers → Google; then set `NEXT_PUBLIC_GOOGLE_SIGNIN=true`.
@@ -43,4 +53,5 @@ Nothing in Phases 1–12 is blocked by these; the app runs locally with email si
 6. **Claude Console:** $10 monthly spend limit (backstop for D-002); rotate the API key that was pasted in chat.
 
 ## Notes for next phase
-- Phase 1 needs no new keys. PDF/DOCX parsing libraries must be checked on Cloudflare Workers (D-005).
+- Phase 2 (preferences, resume score, Career Fit v1) needs no new keys. Career Fit v1 uses Claude web search while Grok is off (D-003).
+- Still to confirm on a real Cloudflare deploy: unpdf/mammoth inside the Worker (D-005).

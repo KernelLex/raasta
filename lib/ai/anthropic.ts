@@ -2,6 +2,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { env } from "@/lib/env";
+import { jsonInstruction } from "./json-schema";
 import { emptyUsage, type ProviderCall, type ServerTool, type UsageCounts } from "./types";
 
 /** Never fetched or searched directly (BUILD.md §8.2, §20). */
@@ -51,8 +52,19 @@ export const callAnthropic: ProviderCall = async (route, request, schema) => {
   const usage = emptyUsage();
   const tools = buildTools(route.tools, route.maxToolUses ?? 3, request.country);
   const useServerFallback = SERVER_FALLBACK_MODELS.has(route.model);
+  const promptMode = Boolean(schema) && route.structured === "prompt";
+  const systemText = promptMode && schema ? request.system + jsonInstruction(schema) : request.system;
 
-  const messages: Anthropic.Beta.Messages.BetaMessageParam[] = request.messages.map((m) => ({ role: m.role, content: m.content }));
+  const messages: Anthropic.Beta.Messages.BetaMessageParam[] = request.messages.map((m, i) => {
+    if (i !== 0 || m.role !== "user" || !request.documents?.length) return { role: m.role, content: m.content };
+    // PDFs go before the text so Claude reads layout + text natively (BUILD.md §8.2).
+    const docs: Anthropic.Beta.Messages.BetaContentBlockParam[] = request.documents.map((d) => ({
+      type: "document",
+      source: { type: "base64", media_type: d.mediaType, data: d.base64 },
+      ...(d.title ? { title: d.title } : {}),
+    }));
+    return { role: "user", content: [...docs, { type: "text", text: m.content }] };
+  });
   let response: Anthropic.Beta.Messages.BetaMessage | undefined;
 
   for (let turn = 0; turn < MAX_PAUSE_TURNS; turn++) {
@@ -62,14 +74,14 @@ export const callAnthropic: ProviderCall = async (route, request, schema) => {
       system: [
         {
           type: "text",
-          text: request.system,
+          text: systemText,
           ...(request.cacheSystem ? { cache_control: { type: "ephemeral" as const } } : {}),
         },
       ],
       messages,
       output_config: {
         ...(route.effort ? { effort: route.effort } : {}),
-        ...(schema ? { format: zodOutputFormat(schema) } : {}),
+        ...(schema && !promptMode ? { format: zodOutputFormat(schema) } : {}),
       },
       ...(tools.length ? { tools } : {}),
       ...(useServerFallback ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),

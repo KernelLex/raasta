@@ -15,7 +15,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
       <main className="flex-1 px-5 pb-24 pt-8 md:px-10 md:pb-12 md:pt-12">
-        <div className="mx-auto max-w-[960px]">{children}</div>
+        {/* Pages that need room (e.g. side-by-side review) mark themselves with data-wide. */}
+        <div className="mx-auto max-w-[960px] has-[[data-wide]]:max-w-[1320px]">{children}</div>
       </main>
       <MobileTabBar />
     </div>

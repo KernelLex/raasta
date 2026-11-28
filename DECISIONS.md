@@ -64,3 +64,15 @@ The Phase 3b target "≥ 100 IG pages/hashtags" becomes "IG covered via search s
 
 ## D-009 · 2026-11-28 · Sign-up emails need our own email sender before launch
 Supabase's built-in email sender only delivers to the project's own team members, a few per hour. Confirmation emails to real users need custom SMTP. Plan: Resend, moved from Phase 12 to "before inviting any users". Until then: sign up with a team-member email, or create test users with the Supabase admin API (what the tests do).
+
+## D-010 · 2026-11-28 · "Prompt" JSON mode for schemas too big for strict structured outputs
+The API rejected `parse_resume`'s strict schema ("compiled grammar is too large"). Routes can now set `structured: "prompt"`: the JSON Schema goes into the system prompt, the reply is pulled out leniently, validated with zod, and retried once if it doesn't fit. Every attempt is logged and costed. Small schemas keep strict mode. Used by `parse_resume`; the Phase 1 eval passes 5/5 with it.
+
+## D-011 · 2026-11-28 · Phase 1 implementation notes
+- **One save path:** the vault editor and the import review both save through `save_vault(jsonb)`, a SECURITY INVOKER Postgres function. It replaces the user's whole vault in one transaction, upserts by id (so ids stay stable for Phase 4 provenance) and deletes items left out. RLS still applies.
+- **Partial dates:** new `*_precision` columns ('year' | 'month'), so "2023" is never shown as "Jan 2023".
+- **Missing-info messages are fixed text,** written in the rules (`lib/vault/missing-info.ts`). The `missing_info_suggest` Haiku pass (§8.1) isn't used: the rule messages are already specific, and it saves budget.
+- **Skills:** alias list (`data/skill_aliases.json`, 138 skills, seeded into `skills_canonical`) first; only leftovers go to `skill_normalize` (Haiku), which can add new canonical skills. Non-skills ("hardworking") are dropped.
+- **Imports merge into the vault:** re-importing adds new items and fills empty basics, and never overwrites what's already there.
+- **Privacy in Inngest:** Inngest stores step return values on its servers, so pipeline steps return only ids/flags. Resume content stays in our database.
+- **Tests no longer delete `ai_usage` rows** when cleaning up test users. Before this fix, about $0.07 of Phase 0/1 test spend was erased from the cap's accounting.

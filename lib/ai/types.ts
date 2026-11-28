@@ -10,6 +10,11 @@ export type ModelRoute = {
   maxTokens: number;
   effort?: Effort;
   tools?: ServerTool[];
+  /**
+   * How a schema is enforced. "strict" = API structured outputs (default). "prompt" = schema in the
+   * system prompt + zod validation + one retry, for schemas too large for strict mode (DECISIONS.md D-010).
+   */
+  structured?: "strict" | "prompt";
   /** Per-call cap on server tool uses (web_search max_uses etc.). */
   maxToolUses?: number;
 };
@@ -26,6 +31,8 @@ export type AIRequest = {
   /** Put cache_control on the system prompt (prompt caching, BUILD.md §8.2). */
   cacheSystem?: boolean;
   messages: ChatMessage[];
+  /** PDFs sent as native document blocks before the first user message's text (Claude only). */
+  documents?: { mediaType: "application/pdf"; base64: string; title?: string }[];
   /** ISO country for web_search user_location. Never put user PII here. */
   country?: string;
 };

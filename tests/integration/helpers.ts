@@ -33,10 +33,11 @@ export async function createTestUser(label: string, opts: { confirmed?: boolean;
   return { id: data.user.id, email, client };
 }
 
+/** Deletes test users. Their ai_usage rows stay (user_id becomes null) so real spend still counts toward the cap. */
 export async function deleteTestUsers() {
   for (const id of created.splice(0)) {
-    await admin.from("ai_usage").delete().eq("user_id", id);
-    await admin.storage.from("uploads").remove([`${id}/hello.txt`]);
+    const files = await admin.storage.from("uploads").list(id);
+    if (files.data?.length) await admin.storage.from("uploads").remove(files.data.map((f) => `${id}/${f.name}`));
     await admin.auth.admin.deleteUser(id);
   }
 }

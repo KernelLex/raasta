@@ -1,7 +1,7 @@
 import "server-only";
 import OpenAI from "openai";
-import { z } from "zod";
 import { env } from "@/lib/env";
+import { toStrictJsonSchema } from "./json-schema";
 import { emptyUsage, type ProviderCall } from "./types";
 
 /**
@@ -16,23 +16,6 @@ function getClient() {
   return client;
 }
 
-/** Structured outputs need every object closed and every property required. */
-export function toStrictJsonSchema(schema: z.ZodType): Record<string, unknown> {
-  const json = z.toJSONSchema(schema, { target: "draft-2020-12" }) as Record<string, unknown>;
-  delete json.$schema;
-  const visit = (node: unknown) => {
-    if (Array.isArray(node)) return node.forEach(visit);
-    if (!node || typeof node !== "object") return;
-    const obj = node as Record<string, unknown>;
-    if (obj.type === "object" && obj.properties && typeof obj.properties === "object") {
-      obj.additionalProperties = false;
-      obj.required = Object.keys(obj.properties as object);
-    }
-    Object.values(obj).forEach(visit);
-  };
-  visit(json);
-  return json;
-}
 
 export const callXai: ProviderCall = async (route, request, schema) => {
   const xai = getClient();
