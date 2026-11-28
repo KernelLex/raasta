@@ -77,3 +77,70 @@ export async function runCareerFit(d: VaultDraft, prefs: Preferences, pulses: { 
   );
   return { fit: groundCareerFit(res.output, pulses), costUsd: res.costUsd };
 }
+
+// ── Career Fit v2 (Phase 7): real job-market stats instead of web research ─────────────
+
+/** v2 roles point at real jobs from the user's own matches (by short ref J1…J12, mapped back after). */
+export const careerFitV2Schema = z.object({
+  roles: z
+    .array(
+      z.object({
+        title: z.string(),
+        seniority: z.enum(["intern", "entry", "mid", "senior", "lead"]),
+        likelihood: z.enum(["high", "medium", "low"]),
+        why: z.string(),
+        gaps: z.array(z.string()).max(5),
+        sample_jobs: z.array(z.string()).max(3),
+      }),
+    )
+    .min(1)
+    .max(6),
+  next_step: z.string(),
+});
+export type CareerFitV2Raw = z.infer<typeof careerFitV2Schema>;
+
+export type FitDemand = { label: string; total: number; skills: { skill: string; share: number; have: boolean }[] };
+export type FitJob = { id: string; title: string; company: string; score: number };
+
+export const CAREER_FIT_V2_SYSTEM = `You tell a job seeker which roles they can realistically get now, based ONLY on their profile and the real job data given.
+- Suggest 3–5 roles: their target roles plus close alternatives their profile fits. Be honest: likelihood high / medium / low, judged from their profile, the skills recent jobs ask for, and how well their current matches score.
+- why: one or two sentences pointing to specific things in their profile and the data (e.g. "you have Python and SQL, which 56% and 48% of recent data jobs ask for").
+- gaps: in-demand skills from the DATA that the profile lacks. List them plainly; never suggest pretending to have them.
+- sample_jobs: up to 3 refs (J1, J2…) from YOUR MATCHES that fit that role. Only refs from the list; [] if none fit.
+- next_step: one concrete, encouraging sentence.
+Never invent numbers, jobs or facts about the person.`;
+
+export function careerFitV2Input(d: VaultDraft, prefs: Preferences, demand: FitDemand[], jobs: FitJob[], matchCount: number): string {
+  const profile = careerFitInput(d, prefs, []).split("\n\n")[0];
+  const data = demand.map(
+    (v) => `DATA: ${v.total} ${v.label} jobs posted in the last 30 days. Skills asked for: ${v.skills.map((s) => `${s.skill} ${Math.round(s.share * 100)}%${s.have ? " (has it)" : ""}`).join(", ")}.`,
+  );
+  const matches = jobs.map((j, i) => `J${i + 1}: ${j.title} at ${j.company} (match ${j.score}/100)`);
+  return `${profile}\n\n${data.join("\n")}\n\nYOUR MATCHES: ${matchCount} jobs in their feed score 50 or more. Best ones:\n${matches.join("\n") || "none yet"}`;
+}
+
+/** Maps J-refs back to real job ids; unknown refs are dropped. */
+export function groundCareerFitV2(fit: CareerFitV2Raw, jobs: FitJob[]) {
+  return {
+    next_step: fit.next_step,
+    roles: fit.roles.map(({ sample_jobs, ...r }) => ({
+      ...r,
+      sample_jobs: [...new Set(sample_jobs)]
+        .map((ref) => jobs[Number(ref.replace(/^J/i, "")) - 1])
+        .filter((j): j is FitJob => Boolean(j)),
+    })),
+  };
+}
+
+export async function runCareerFitV2(d: VaultDraft, prefs: Preferences, demand: FitDemand[], jobs: FitJob[], matchCount: number, userId: string, deps: RunDeps) {
+  const res = await runAI(
+    {
+      task: "career_fit",
+      userId,
+      schema: careerFitV2Schema,
+      request: { system: CAREER_FIT_V2_SYSTEM, cacheSystem: true, messages: [{ role: "user", content: careerFitV2Input(d, prefs, demand, jobs, matchCount) }] },
+    },
+    deps,
+  );
+  return { fit: groundCareerFitV2(res.output, jobs), costUsd: res.costUsd };
+}

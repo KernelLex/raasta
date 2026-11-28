@@ -39,6 +39,6 @@ Build one phase at a time. After each phase: `pnpm typecheck && pnpm lint && pnp
 - `pnpm fixtures` (regenerate synthetic resumes) · `pnpm eval:parse` (real AI, ~7¢) · `pnpm eval:fit` (~5¢)
 - `pnpm eval:tailor` (10 resume/job pairs, ~27¢)
 - `pnpm ext:build` (Chrome extension → `extension/.output/chrome-mv3`; load unpacked). `WXT_APP_URL` sets the app origin, `WXT_WORKDAY=true` turns on Workday (6b). Extension code never clicks/submits (a unit test scans for it).
-- `pnpm crawl` (crawl all boards → embed → match) · `pnpm match-user <id>` · `pnpm tsx scripts/verify-boards.ts` (re-verify the board list)
+- `pnpm skill-demand` (recompute skill demand) · `pnpm crawl` (crawl all boards → embed → match) · `pnpm match-user <id>` · `pnpm tsx scripts/verify-boards.ts` (re-verify the board list)
 - `pnpm test` · `pnpm test:integration` (`RUN_LIVE_AI=1` for one real Claude call) · `pnpm test:e2e` (`E2E_INNGEST=1` with the Inngest dev server)
 - `pnpm preview` / `pnpm deploy`: Cloudflare (needs `wrangler login`; on Windows needs Developer Mode, or use CI)

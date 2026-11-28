@@ -2,7 +2,11 @@ import { NonRetriableError } from "inngest";
 import { z } from "zod";
 import { defaultRunDeps } from "@/lib/ai";
 import { QuotaExceededError } from "@/lib/ai/errors";
-import { runCareerFit } from "@/lib/ai/tasks/career-fit";
+import { runCareerFitV2 } from "@/lib/ai/tasks/career-fit";
+import { runLearningRoadmap } from "@/lib/ai/tasks/learning-roadmap";
+import { jobsForRole, MATCH_THRESHOLD, postedPay } from "@/lib/insights/fit";
+import { FAMILY_LABEL, roadmapGaps } from "@/lib/insights/skill-demand";
+import { loadDemand, loadMatchedJobs, refreshSkillDemand } from "@/lib/insights/store";
 import { marketPulseSchema, pulseKey, runMarketPulse, type MarketPulse } from "@/lib/ai/tasks/market-pulse";
 import { runResumeScoreRubric } from "@/lib/ai/tasks/resume-score-rubric";
 import { loadPreferences } from "@/lib/preferences/store";
@@ -86,7 +90,10 @@ export const scoreRubric = inngest.createFunction(
   },
 );
 
-/** Career Fit v1: pulses for the user's target roles → career_fit → generated_docs. Live progress. */
+/**
+ * Career Fit v2 (BUILD.md §13, Phase 7): real skill demand + the user's own job matches → career_fit.
+ * The model suggests roles; job counts, sample jobs and pay are attached from data, never written by AI.
+ */
 export const careerFit = inngest.createFunction(
   {
     id: "career-fit",
@@ -100,38 +107,51 @@ export const careerFit = inngest.createFunction(
   async ({ event, step }) => {
     const { userId, taskId } = z.object({ userId: z.uuid(), taskId: z.uuid() }).parse(event.data);
 
-    const roles = await step.run("prepare", async () => {
-      await updateTask(taskId, { status: "running", progress: 10, message: "Looking at the job market…" });
+    await step.run("prepare", async () => {
+      await updateTask(taskId, { status: "running", progress: 15, message: "Looking at recent jobs…" });
       const { prefs, saved } = await loadPreferences(createAdminClient(), userId);
       if (!saved || prefs.target_titles.length === 0) throw new NonRetriableError("no target roles");
-      return { titles: prefs.target_titles.slice(0, 2), country: prefs.countries[0] };
+      return { ok: true };
     });
 
-    for (const [i, title] of roles.titles.entries()) {
-      await step.run(`pulse-${i}`, async () => {
-        await updateTask(taskId, { progress: 20 + i * 30, message: `Researching hiring for ${title}…` });
-        await ensurePulse(title, roles.country);
-        return { ok: true };
-      });
-    }
-
     const outcome = await step.run("fit", async () => {
-      await updateTask(taskId, { progress: 80, message: "Matching roles to your profile…" });
+      await updateTask(taskId, { progress: 50, message: "Matching roles to your profile…" });
       const admin = createAdminClient();
-      const [draft, { prefs }] = await Promise.all([loadVaultDraft(admin, userId), loadPreferences(admin, userId)]);
-      const pulses: { role: string; pulse: MarketPulse }[] = [];
-      for (const title of roles.titles) {
-        const { data } = await admin.from("market_pulse").select("summary").eq("key", pulseKey(title, roles.country)).maybeSingle();
-        const parsed = marketPulseSchema.safeParse(data?.summary);
-        if (parsed.success) pulses.push({ role: title, pulse: parsed.data });
-      }
+      const [vault, { prefs }] = await Promise.all([loadVaultDraft(admin, userId), loadPreferences(admin, userId)]);
+      const country = prefs.countries[0];
+      const views = await loadDemand(admin, { titles: prefs.target_titles, country, city: prefs.cities[0], vault });
+      const matches = await loadMatchedJobs(admin, userId);
+      const strong = matches.filter((m) => m.score >= MATCH_THRESHOLD);
+      const seen = new Set<string>();
+      const top = strong
+        .filter((m) => {
+          const k = `${m.title}|${m.company}`;
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        })
+        .slice(0, 12);
+      const demand = views.map((v) => ({ label: FAMILY_LABEL[v.family] ?? v.family, total: v.total, skills: v.skills }));
       try {
-        const { fit } = await runCareerFit(draft, prefs, pulses, userId, defaultRunDeps());
-        const sources = pulses.flatMap((p) => p.pulse.citations);
+        const { fit } = await runCareerFitV2(vault, prefs, demand, top, strong.length, userId, defaultRunDeps());
+        const roles = await Promise.all(
+          fit.roles.map(async (r) => {
+            const fitting = jobsForRole(r.title, matches);
+            let pay = { text: "", source_url: "", source_label: "" };
+            const posted = postedPay(fitting);
+            if (posted) pay = { ...posted, source_url: "" };
+            else {
+              const { data } = await admin.from("market_pulse").select("summary").eq("key", pulseKey(r.title, country)).maybeSingle();
+              const pulse = marketPulseSchema.safeParse(data?.summary);
+              if (pulse.success && pulse.data.typical_pay.text) pay = { ...pulse.data.typical_pay, source_label: "" };
+            }
+            return { ...r, matching_jobs: fitting.length, typical_pay: pay };
+          }),
+        );
         await admin.from("generated_docs").insert({
           user_id: userId,
           type: "career_fit",
-          content: { version: 1, fit, sources, roles: roles.titles, country: roles.country } as unknown as Json,
+          content: { version: 2, fit: { roles, next_step: fit.next_step }, demand, matches: strong.length, country, sources: [] } as unknown as Json,
         });
         return { ok: true as const };
       } catch (err) {
@@ -143,6 +163,58 @@ export const careerFit = inngest.createFunction(
       }
     });
 
+    if (outcome.ok) await step.run("done", () => updateTask(taskId, { status: "done", progress: 100, message: "Done" }));
+    return outcome;
+  },
+);
+
+/** Skill demand, nightly after the crawl and requirement extraction (BUILD.md §13). */
+export const skillDemand = inngest.createFunction(
+  { id: "skill-demand", triggers: [{ cron: "TZ=Asia/Kolkata 0 5 * * *" }, { event: EVENTS.skillDemandRequested }], concurrency: { limit: 1 } },
+  async ({ step }) => step.run("compute", () => refreshSkillDemand(createAdminClient())),
+);
+
+/** Gap → learning roadmap: the top 5 in-demand skills the user lacks, with free resources from web search. */
+export const learningRoadmap = inngest.createFunction(
+  {
+    id: "learning-roadmap",
+    triggers: [{ event: EVENTS.roadmapRequested }],
+    retries: 1,
+    onFailure: async ({ event }) => {
+      const taskId = (event.data.event.data as { taskId?: string }).taskId;
+      if (taskId) await updateTask(taskId, { status: "failed", message: "Something went wrong. Please try again." });
+    },
+  },
+  async ({ event, step }) => {
+    const { userId, taskId } = z.object({ userId: z.uuid(), taskId: z.uuid() }).parse(event.data);
+    const outcome = await step.run("roadmap", async () => {
+      await updateTask(taskId, { status: "running", progress: 20, message: "Finding free resources…" });
+      const admin = createAdminClient();
+      const [vault, { prefs }] = await Promise.all([loadVaultDraft(admin, userId), loadPreferences(admin, userId)]);
+      const country = prefs.countries[0];
+      const [view] = await loadDemand(admin, { titles: prefs.target_titles.slice(0, 1), country, city: prefs.cities[0], vault }, 25);
+      const gaps = roadmapGaps(view);
+      if (!gaps.length) {
+        await updateTask(taskId, { status: "failed", message: "You already have the most asked-for skills. Nice work." });
+        return { ok: false as const };
+      }
+      try {
+        const role = prefs.target_titles[0];
+        const { roadmap, sources } = await runLearningRoadmap({ role, country, gaps }, userId, defaultRunDeps());
+        await admin.from("generated_docs").insert({
+          user_id: userId,
+          type: "learning_roadmap",
+          content: { version: 1, role, country, gaps, roadmap, sources: sources.slice(0, 30) } as unknown as Json,
+        });
+        return { ok: true as const };
+      } catch (err) {
+        if (err instanceof QuotaExceededError) {
+          await updateTask(taskId, { status: "failed", message: err.userMessage });
+          return { ok: false as const };
+        }
+        throw err;
+      }
+    });
     if (outcome.ok) await step.run("done", () => updateTask(taskId, { status: "done", progress: 100, message: "Done" }));
     return outcome;
   },

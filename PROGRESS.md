@@ -9,7 +9,7 @@
 - [x] **Phase 4: Tailor Engine** (2026-11-28)
 - [x] **Phase 5: Apply (web) + external jobs + tracker** (2026-11-28)
 - [x] **Phase 6: Chrome extension** (2026-11-28; 6b Workday behind a flag)
-- [ ] Phase 7: Market insights + Career Fit v2
+- [x] **Phase 7: Market insights + Career Fit v2** (2026-11-28)
 - [ ] Phase 8: E1 Cover letter + outreach
 - [ ] Phase 9: E2 Salary check
 - [ ] Phase 10: E3 Company intel + interview prep
@@ -93,6 +93,14 @@
 | Token auth, revocable, rate-limited; no cross-user access | ✅ | `tests/integration/extension-api.test.ts`: missing, malformed, unknown and revoked tokens get 401; other users' resumes, tasks, jobs and applications get 404; unverified resumes get 409; rate limiter; sensitive questions get no AI call. e2e: token generated in Settings and pasted into the popup |
 | EEO/legal questions never filled | ✅ | unit + e2e: gender, race, veteran and disability fields stay empty even if a value is sent; consent checkboxes are untouched |
 
+## Phase 7: acceptance criteria
+| Criterion | Status | Evidence |
+|---|---|---|
+| Skill demand numbers match a direct SQL count | ✅ | `tests/integration/insights.test.ts`: after `refreshSkillDemand`, the top 5 India skills' `job_count`, `total` and `share` equal direct count queries on `jobs`. Unit tests cover windows, families, trend and thin-data cut-offs |
+| Roadmap links all come from search citations | ✅ | unit: links not in the search results are dropped. Live: every link in a real Haiku + web-search roadmap matches a search result (3.5¢) |
+| Career Fit references real matching jobs | ✅ | unit: J-refs map to real ids and unknown refs are dropped; pay only from posted salaries. Live: every sample job is in the test user's own `job_matches` (1.1¢). e2e: the insights page links sample jobs to `/jobs/{id}` |
+| Insights page | ✅ | `tests/e2e/insights.spec.ts`: demand with share, "You have it" / "To learn", sample size; learning plan with links; roles with match counts and posted-pay label |
+
 ## Owner tasks: deferred until all phases are built (owner's choice, 2026-11-28)
 Nothing in Phases 1–12 is blocked by these; the app runs locally with email sign-in and placeholders. Do them before launch.
 1. **Google sign-in:** create a Google OAuth client (Web), redirect URI `https://ourxrqurpqpctmkakcsc.supabase.co/auth/v1/callback`; paste ID + secret in Supabase → Authentication → Sign In / Providers → Google; then set `NEXT_PUBLIC_GOOGLE_SIGNIN=true`.
@@ -105,7 +113,8 @@ Nothing in Phases 1–12 is blocked by these; the app runs locally with email si
 8. **Claude Console:** $10 monthly spend limit (backstop for D-002); rotate the API key that was pasted in chat.
 
 ## Notes for next phase
-- Phase 7 (market insights + Career Fit v2) needs no new keys; its research calls must fit the $10/month cap (D-002).
+- Phase 8 (cover letter, cold email, LinkedIn note) needs no new keys.
+- Recompute skill demand any time: `pnpm skill-demand`.
 - Try the extension locally: `pnpm ext:build`, then open chrome://extensions → Developer mode → Load unpacked → `extension/.output/chrome-mv3`; generate a token in Settings and paste it into the popup.
 - Phase 3b (harvester) needs: a search API key (Brave by default), an always-on host for the harvester service, and optionally an alert bot. Instagram via search snippets + cross-posts (D-006). Its AI budget must fit inside the $10/month cap (D-002).
 - Run the pipeline by hand any time: `pnpm crawl` (crawl all boards, embed, match).

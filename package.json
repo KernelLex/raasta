@@ -25,7 +25,8 @@
     "crawl": "tsx --conditions=react-server scripts/crawl.ts",
     "match-user": "tsx --conditions=react-server scripts/match-user.ts",
     "eval:tailor": "vitest run --config vitest.evals.config.mts tests/evals/tailor.eval.ts",
-    "ext:build": "pnpm --filter @raasta/extension build"
+    "ext:build": "pnpm --filter @raasta/extension build",
+    "skill-demand": "tsx --conditions=react-server scripts/skill-demand.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

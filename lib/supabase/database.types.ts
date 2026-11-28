@@ -1431,19 +1431,25 @@ export type Database = {
           city: string
           computed_at: string | null
           country: string
+          family: string
           job_count: number | null
+          prev_share: number | null
           share: number | null
           skill: string
+          total: number
           trend: number | null
           window_days: number
         }
         Insert: {
-          city: string
+          city?: string
           computed_at?: string | null
           country: string
+          family?: string
           job_count?: number | null
+          prev_share?: number | null
           share?: number | null
           skill: string
+          total?: number
           trend?: number | null
           window_days: number
         }
@@ -1451,9 +1457,12 @@ export type Database = {
           city?: string
           computed_at?: string | null
           country?: string
+          family?: string
           job_count?: number | null
+          prev_share?: number | null
           share?: number | null
           skill?: string
+          total?: number
           trend?: number | null
           window_days?: number
         }

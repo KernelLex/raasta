@@ -54,7 +54,8 @@ export const ROUTES = {
     // Haiku + web search: ~10x cheaper than Sonnet for this research, within the $10/month cap (D-012).
     fallback: haiku(4_000, { tools: ["web_search"], maxToolUses: 3, effort: "medium" }),
   },
-  learning_roadmap: sonnet(6_000, { tools: ["web_search"], maxToolUses: 5 }),
+  // Haiku + web search keeps a roadmap around 2–4¢ inside the $10/month cap (D-017).
+  learning_roadmap: haiku(8_000, { tools: ["web_search"], maxToolUses: 5, effort: "medium" }),
   external_job_fetch: haiku(8_000, { tools: ["web_fetch"], maxToolUses: 2 }),
   external_job_parse: haiku(8_000),
   application_answers: haiku(3_000, { effort: "medium" }),

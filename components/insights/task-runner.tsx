@@ -1,13 +1,13 @@
 "use client";
 
-import { Compass } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useState, useTransition } from "react";
-import { startCareerFit } from "@/app/(app)/insights/actions";
+import { useCallback, useState, useTransition, type ReactNode } from "react";
+import type { StartFitResult } from "@/app/(app)/insights/actions";
 import { TaskProgress, type TaskSnapshot } from "@/components/app/task-progress";
 import { Button } from "@/components/ui/button";
 
-export function CareerFitRunner({ hasResult }: { hasResult: boolean }) {
+/** Starts a background task, shows live progress, refreshes the page when it's done. */
+export function TaskRunner({ action, label, icon, primary }: { action: () => Promise<StartFitResult>; label: string; icon: ReactNode; primary?: boolean }) {
   const router = useRouter();
   const [task, setTask] = useState<TaskSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -20,7 +20,7 @@ export function CareerFitRunner({ hasResult }: { hasResult: boolean }) {
   const run = () =>
     start(async () => {
       setError(null);
-      const res = await startCareerFit();
+      const res = await action();
       if (res.ok) setTask(res.task);
       else setError(res.error);
     });
@@ -28,8 +28,8 @@ export function CareerFitRunner({ hasResult }: { hasResult: boolean }) {
   if (task) return <TaskProgress initial={task} onDone={onDone} onRetry={run} />;
   return (
     <div className="flex flex-col gap-2">
-      <Button variant={hasResult ? "secondary" : "primary"} onClick={run} disabled={pending} className="self-start">
-        <Compass /> {hasResult ? "Refresh" : "Find roles that fit me"}
+      <Button variant={primary ? "primary" : "secondary"} onClick={run} disabled={pending} className="self-start">
+        {icon} {label}
       </Button>
       {error ? <p className="text-meta text-destructive">{error}</p> : null}
     </div>
