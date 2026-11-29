@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { AIOutputError, AIRefusalError, QuotaExceededError } from "@/lib/ai/errors";
+import { AIOutputError, AIRefusalError, ProviderDisabledError, QuotaExceededError } from "@/lib/ai/errors";
 import { MODELS, resolveRoutes } from "@/lib/ai/router";
 import type { RunDeps } from "@/lib/ai/run";
 import { runPing } from "@/lib/ai/tasks/ping";
@@ -89,6 +89,35 @@ describe("runAI", () => {
     expect(res.provider).toBe("anthropic");
     expect(xai).not.toHaveBeenCalled();
     expect(resolveRoutes("recruiter_critique", { xaiEnabled: false }).map((r) => r.model)).toEqual([MODELS.sonnet]);
+  });
+});
+
+describe("Groq free plan (D-024)", () => {
+  const request = { system: "s", messages: [{ role: "user" as const, content: "x" }] };
+
+  it("has no route without a Groq provider, and never falls back to Claude", async () => {
+    const { runAI } = await import("@/lib/ai/run");
+    const anthropic = vi.fn(claudeOk);
+    const { deps } = makeDeps({ anthropic });
+    await expect(runAI({ task: "post_extract", userId: null, request }, deps)).rejects.toBeInstanceOf(ProviderDisabledError);
+    expect(anthropic).not.toHaveBeenCalled();
+    expect(resolveRoutes("post_extract", { xaiEnabled: true })).toEqual([]);
+  });
+
+  it("falls back to the second free model on a 429 and logs both calls at $0", async () => {
+    const { runAI } = await import("@/lib/ai/run");
+    const groq = vi.fn<ProviderCall>(async (route) => {
+      if (route.model === MODELS.groqFast) throw Object.assign(new Error("rate limited"), { status: 429 });
+      return { text: "done", model: route.model, usage: okUsage, stopReason: "stop" };
+    });
+    const { deps, rows } = makeDeps({});
+    deps.providers.groq = groq;
+    const res = await runAI({ task: "post_extract", userId: null, request }, deps);
+    expect(res.model).toBe(MODELS.groqLarge);
+    expect(rows.map((r) => [r.provider, r.model, r.ok, r.costUsd])).toEqual([
+      ["groq", MODELS.groqFast, false, 0],
+      ["groq", MODELS.groqLarge, true, 0],
+    ]);
   });
 });
 

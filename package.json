@@ -26,7 +26,8 @@
     "match-user": "tsx --conditions=react-server scripts/match-user.ts",
     "eval:tailor": "vitest run --config vitest.evals.config.mts tests/evals/tailor.eval.ts",
     "ext:build": "pnpm --filter @raasta/extension build",
-    "skill-demand": "tsx --conditions=react-server scripts/skill-demand.ts"
+    "skill-demand": "tsx --conditions=react-server scripts/skill-demand.ts",
+    "harvest": "tsx --conditions=react-server scripts/harvest.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
@@ -74,5 +75,8 @@
     "vitest": "^5.1.2",
     "wrangler": "^4.168.0"
   },
-  "packageManager": "pnpm@12.23.0"
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": "24.x"
+  }
 }

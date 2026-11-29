@@ -1,0 +1,73 @@
+{
+ "offset": 0,
+ "limit": 100,
+ "totalFound": 2,
+ "content": [
+  {
+   "id": "744000100000001",
+   "name": "Embedded Software Engineer",
+   "uuid": "u1",
+   "jobAdId": "a1",
+   "defaultJobAd": true,
+   "refNumber": "R1",
+   "company": {
+    "identifier": "QuartzAuto",
+    "name": "Quartz Auto"
+   },
+   "releasedDate": "2026-11-27T12:39:29.470Z",
+   "location": {
+    "city": "Bengaluru",
+    "region": "KA",
+    "country": "in",
+    "remote": false,
+    "hybrid": true,
+    "fullLocation": "Bengaluru, KA, India"
+   },
+   "typeOfEmployment": {
+    "id": "permanent",
+    "label": "Full-time"
+   },
+   "experienceLevel": {
+    "id": "associate",
+    "label": "Associate"
+   },
+   "function": {
+    "id": "engineering",
+    "label": "Engineering"
+   }
+  },
+  {
+   "id": "744000100000002",
+   "name": "Test Engineer",
+   "uuid": "u2",
+   "jobAdId": "a2",
+   "defaultJobAd": true,
+   "refNumber": "R2",
+   "company": {
+    "identifier": "QuartzAuto",
+    "name": "Quartz Auto"
+   },
+   "releasedDate": "2026-11-20T08:00:00.000Z",
+   "location": {
+    "city": "Pune",
+    "region": "MH",
+    "country": "in",
+    "remote": false,
+    "hybrid": false,
+    "fullLocation": "Pune, MH, India"
+   },
+   "typeOfEmployment": {
+    "id": "permanent",
+    "label": "Full-time"
+   },
+   "experienceLevel": {
+    "id": "entry",
+    "label": "Entry Level"
+   },
+   "function": {
+    "id": "qa",
+    "label": "Quality Assurance"
+   }
+  }
+ ]
+}

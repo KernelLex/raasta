@@ -355,6 +355,7 @@ export type Database = {
           domain: string | null
           id: string
           name: string
+          name_key: string | null
         }
         Insert: {
           aliases?: string[] | null
@@ -366,6 +367,7 @@ export type Database = {
           domain?: string | null
           id?: string
           name: string
+          name_key?: string | null
         }
         Update: {
           aliases?: string[] | null
@@ -377,6 +379,7 @@ export type Database = {
           domain?: string | null
           id?: string
           name?: string
+          name_key?: string | null
         }
         Relationships: []
       }
@@ -1226,6 +1229,8 @@ export type Database = {
           stage: string
           text: string | null
           url: string | null
+          attempts: number
+          processed_at: string | null
         }
         Insert: {
           content_hash: string
@@ -1241,6 +1246,8 @@ export type Database = {
           stage?: string
           text?: string | null
           url?: string | null
+          attempts?: number
+          processed_at?: string | null
         }
         Update: {
           content_hash?: string
@@ -1256,6 +1263,8 @@ export type Database = {
           stage?: string
           text?: string | null
           url?: string | null
+          attempts?: number
+          processed_at?: string | null
         }
         Relationships: [
           {
@@ -1835,6 +1844,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      upsert_company: { Args: { p_name: string; p_domain?: string | null; p_ats_type?: string | null; p_ats_token?: string | null }; Returns: string | null }
+      record_sightings: { Args: { p: Json }; Returns: number }
+      purge_raw_post_text: { Args: { p_days?: number }; Returns: number }
+      harvester_source_stats: { Args: { p_since: string }; Returns: { source_id: string; posts: number; job_posts: number; jobs: number; scams: number }[] }
+      find_official_job: { Args: { p_company: string; p_title: string; p_city?: string | null }; Returns: { id: string; apply_url: string | null; title: string; city: string | null; score: number }[] }
+      claim_due_sources: { Args: { p_kinds: string[]; p_limit: number; p_lease_minutes?: number }; Returns: { consecutive_failures: number; country_hint: string | null; cursor: Json; discovered_from: string | null; handle: string; id: string; kind: string; last_error: string | null; last_success_at: string | null; next_poll_at: string | null; poll_interval_min: number; quality: Json; status: string; tier: string }[] }
       ai_spend_since: {
         Args: {
           p_exclude_admins?: boolean

@@ -1,0 +1,38 @@
+{
+  "_note": "Harvester seed sources (BUILD.md §9A.3, DECISIONS.md D-024). Each was checked live on 2026-11-28: public preview or feed reachable, recent posts, mostly job posts. Discovery adds more as candidates. Adding an entry here and deploying adds the source on the next daily run; it never overwrites a source an admin paused.",
+  "telegram_public": [
+    { "handle": "fresheroffcampus", "tier": "A", "note": "107K subscribers, 18/20 recent posts were jobs" },
+    { "handle": "placementlelo", "tier": "A", "note": "152K" },
+    { "handle": "getjobss", "tier": "A", "note": "113K" },
+    { "handle": "offcampusjobs4u", "tier": "A", "note": "65K" },
+    { "handle": "off_campus_jobs_and_internships", "tier": "A", "note": "63K" },
+    { "handle": "internfreak", "tier": "A", "note": "57K, internships" },
+    { "handle": "dot_aware", "tier": "A", "note": "42K" },
+    { "handle": "freshersjobs24", "tier": "A", "note": "26K, walk-ins and off-campus" },
+    { "handle": "freshersdunia", "tier": "A", "note": "8K; many other channels forward its posts" },
+    { "handle": "meganaukri", "tier": "B", "note": "14K" },
+    { "handle": "akashthedeveloper", "tier": "B", "note": "11K" },
+    { "handle": "techcareerzonee", "tier": "B", "note": "9K" },
+    { "handle": "bsc_bca_bcom_mba_bba_jobs", "tier": "B", "note": "9K, non-engineering graduates" },
+    { "handle": "jobsinternshipswale", "tier": "B", "note": "7K" },
+    { "handle": "offcampusjobs_freshers", "tier": "B", "note": "6K" },
+    { "handle": "off_campus_job", "tier": "B", "note": "2K" },
+    { "handle": "computer_engineering_data", "tier": "B", "note": "1K, forwards Freshers Dunia" },
+    { "handle": "internshipupdatesfreshers", "tier": "B", "note": "1K" },
+    { "handle": "goyalarsh", "tier": "C", "note": "186K, mixed content (7/20 jobs)" },
+    { "handle": "codingmaster52", "tier": "C", "note": "9K, mixed content (8/20 jobs)" }
+  ],
+  "blog_feed": [
+    { "handle": "https://freshersdunia.in/feed/", "tier": "B" },
+    { "handle": "https://offcampusjobs4u.com/feed/", "tier": "B" },
+    { "handle": "https://www.fresheroffcampus.com/feed/", "tier": "B" },
+    { "handle": "https://www.freshersnow.com/feed/", "tier": "B" },
+    { "handle": "https://freshersjobs24.com/feed/", "tier": "B" }
+  ],
+  "aggregator_api": [
+    { "handle": "himalayas:IN", "tier": "B", "note": "remote jobs open to India; credit + link back required" },
+    { "handle": "remoteok", "tier": "B", "note": "credit + link back required" },
+    { "handle": "hn:whoishiring", "tier": "B", "note": "monthly thread; only India/worldwide posts are read" }
+  ],
+  "career_page": []
+}

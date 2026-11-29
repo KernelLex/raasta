@@ -1,8 +1,11 @@
+import { allRoutes } from "./router";
 import type { Provider, UsageCounts } from "./types";
 
 /**
  * USD per 1M tokens. The ONLY place prices live (BUILD.md §20).
  * Verified 2026-11-28 against the Claude API model table; Grok prices from BUILD.md §18 (re-check when XAI_ENABLED).
+ * Groq: $0 on the free plan (D-024). If the Groq account moves to the paid Developer tier, put its real prices here
+ * (gpt-oss-20b $0.075/$0.30, gpt-oss-120b $0.15/$0.60 on 2026-11-28) and the spend caps apply again by themselves.
  */
 type TokenPrice = {
   input: number;
@@ -26,6 +29,8 @@ export const TOKEN_PRICES: Record<string, TokenPrice> = {
   "anthropic:claude-sonnet-5": { input: 2, output: 10, cacheRead: 0.2, cacheWrite: 2.5 },
   "xai:grok-4.3": { input: 1.25, output: 2.5, cacheRead: 1.25, cacheWrite: 1.25 },
   "xai:grok-4.7": { input: 2, output: 6, cacheRead: 2, cacheWrite: 2 },
+  "groq:openai/gpt-oss-20b": { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+  "groq:openai/gpt-oss-120b": { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
 };
 
 /** USD per single use. */
@@ -72,8 +77,24 @@ export function computeCostUsd(
   const tools =
     provider === "anthropic"
       ? usage.webSearches * TOOL_PRICES["anthropic:web_search"] + usage.webFetches * TOOL_PRICES["anthropic:web_fetch"]
-      : usage.webSearches * TOOL_PRICES["xai:web_search"] + usage.xPosts * TOOL_PRICES["xai:x_search_post"];
+      : provider === "xai"
+        ? usage.webSearches * TOOL_PRICES["xai:web_search"] + usage.xPosts * TOOL_PRICES["xai:x_search_post"]
+        : 0; // Groq routes use no server tools
 
   // Round to 1/1,000,000 of a dollar so sums stay stable.
   return Math.round((tokens + tools) * 1_000_000) / 1_000_000;
+}
+
+/**
+ * A task is free when every route it can take (primary and fallback) has a $0 token price and no server tools.
+ * Free tasks can't add spend, so checkQuota skips the dollar budgets for them (D-024); Groq's own free-plan
+ * limits are the cap. Unknown tasks and unpriced models are never free.
+ */
+export function isFreeTask(task: string): boolean {
+  const routes = allRoutes(task);
+  if (!routes?.length) return false;
+  return routes.every((r) => {
+    const p = TOKEN_PRICES[`${r.provider}:${r.model}`];
+    return Boolean(p) && p.input === 0 && p.output === 0 && p.cacheRead === 0 && p.cacheWrite === 0 && !r.tools?.length;
+  });
 }

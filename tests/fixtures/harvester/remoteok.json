@@ -1,0 +1,40 @@
+[
+ {
+  "last_updated": 1795880000,
+  "legal": "API Terms of Service: Please link back to the URL on Remote OK and mention Remote OK as a source."
+ },
+ {
+  "slug": "remote-react-developer-lark-1001",
+  "id": "1001",
+  "epoch": 1795870000,
+  "date": "2026-11-27T13:32:52+00:00",
+  "company": "Lark Studio",
+  "company_logo": "",
+  "position": "React Developer",
+  "tags": [
+   "react",
+   "javascript"
+  ],
+  "description": "<p>Build UIs in React.</p>",
+  "location": "Worldwide",
+  "salary_min": 30000,
+  "salary_max": 50000,
+  "apply_url": "https://remoteOK.com/remote-jobs/remote-react-developer-lark-1001",
+  "url": "https://remoteOK.com/remote-jobs/remote-react-developer-lark-1001"
+ },
+ {
+  "slug": "remote-nurse-us-1002",
+  "id": "1002",
+  "epoch": 1795860000,
+  "date": "2026-11-26T10:00:00+00:00",
+  "company": "Maple Care",
+  "position": "Nurse",
+  "tags": [],
+  "description": "<p>US license required.</p>",
+  "location": "United States",
+  "salary_min": 0,
+  "salary_max": 0,
+  "apply_url": "https://remoteOK.com/remote-jobs/remote-nurse-us-1002",
+  "url": "https://remoteOK.com/remote-jobs/remote-nurse-us-1002"
+ }
+]

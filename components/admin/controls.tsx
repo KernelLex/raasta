@@ -81,8 +81,17 @@ export function BoardToggle({ id, active }: { id: number; active: boolean }) {
   );
 }
 
+const ATS_OPTIONS = [
+  { value: "greenhouse", label: "Greenhouse" },
+  { value: "lever", label: "Lever" },
+  { value: "ashby", label: "Ashby" },
+  { value: "workable", label: "Workable" },
+  { value: "smartrecruiters", label: "SmartRecruiters" },
+  { value: "recruitee", label: "Recruitee" },
+] as const;
+
 export function AddBoard() {
-  const [ats, setAts] = useState<"greenhouse" | "lever" | "ashby">("greenhouse");
+  const [ats, setAts] = useState<(typeof ATS_OPTIONS)[number]["value"]>("greenhouse");
   const [token, setToken] = useState("");
   const [company, setCompany] = useState("");
   const [result, setResult] = useState<string | null>(null);
@@ -93,9 +102,11 @@ export function AddBoard() {
         <label className="flex flex-col gap-1 text-meta">
           ATS
           <select value={ats} onChange={(e) => setAts(e.target.value as typeof ats)} className="h-9 rounded-control border border-input bg-card px-2 text-meta">
-            <option value="greenhouse">Greenhouse</option>
-            <option value="lever">Lever</option>
-            <option value="ashby">Ashby</option>
+            {ATS_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
           </select>
         </label>
         <label className="flex flex-col gap-1 text-meta">

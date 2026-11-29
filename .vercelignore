@@ -1,0 +1,16 @@
+# Never upload local secrets or build output with `vercel deploy` (env vars are set in the Vercel project instead).
+.env
+.env*.local
+.env.local.hold
+.next/
+.open-next/
+.wrangler/
+.dev.vars
+extension/.output/
+extension/.wxt/
+tests/fixtures/private/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.eval-results/

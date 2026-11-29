@@ -20,6 +20,15 @@ export const metadata: Metadata = { title: "Job" };
 
 const TYPE_LABEL: Record<string, string> = { full_time: "Full-time", intern: "Internship", contract: "Contract", part_time: "Part-time" };
 
+/** Jobs from job APIs must credit and link back to their source (Himalayas, Remote OK terms); harvested posts link to the post (D-024). */
+const CREDITED = new Set(["Himalayas", "Remote OK"]);
+function sourceCredit(raw: unknown): { name: string; link: string | null; credit: boolean } | null {
+  const r = (raw ?? {}) as { attribution?: unknown; link?: unknown; post?: unknown };
+  if (typeof r.attribution !== "string") return null;
+  const link = typeof r.link === "string" ? r.link : typeof r.post === "string" ? r.post : null;
+  return { name: r.attribution, link: link && /^https:\/\//.test(link) ? link : null, credit: CREDITED.has(r.attribution) };
+}
+
 export default async function JobPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await requireUser();
@@ -38,6 +47,8 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
   const cached = matchExplainSchema.safeParse(match?.explanation);
   const req = (job.req ?? null) as { must_have_skills?: string[]; responsibilities?: string[] } | null;
   const pay = payLabel(job);
+  const scamReasons = Array.isArray(job.scam_reasons) ? job.scam_reasons.filter((r): r is string => typeof r === "string") : [];
+  const via = sourceCredit(job.raw);
 
   return (
     <div className="mx-auto flex max-w-[760px] flex-col gap-8">
@@ -51,7 +62,15 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
         <div className="flex flex-wrap gap-1.5">
           {isVerified(job) ? (
             <Chip tone="positive">
-              <Check /> Verified: from {job.company}&apos;s own job board
+              <Check /> Verified: {job.apply_priority === 3 ? <>from {job.company}&apos;s own job board</> : <>the apply link is on {job.company}&apos;s own site</>}
+            </Chip>
+          ) : job.verification === "likely_scam" ? (
+            <Chip tone="danger">
+              <AlertTriangle /> Likely scam
+            </Chip>
+          ) : job.verification === "suspicious" ? (
+            <Chip tone="warning">
+              <AlertTriangle /> Check before applying
             </Chip>
           ) : (
             <Chip>Unverified</Chip>
@@ -60,6 +79,26 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
           {pay ? <Chip>{pay}{job.salary_source === "estimated" ? " (estimate)" : ""}</Chip> : null}
           {job.seen_count > 1 ? <Chip>Posted in {job.seen_count} places</Chip> : null}
         </div>
+        {!isVerified(job) && scamReasons.length ? (
+          <ul className="flex flex-col gap-0.5 text-meta text-warning">
+            {scamReasons.map((r) => (
+              <li key={r}>• {r}</li>
+            ))}
+          </ul>
+        ) : null}
+        {via ? (
+          <p className="text-meta text-muted-foreground">
+            {via.credit ? "Listed on " : "Found on "}
+            {via.link ? (
+              <a href={via.link} target="_blank" rel="noreferrer" className="text-primary underline-offset-2 hover:underline">
+                {via.name}
+              </a>
+            ) : (
+              via.name
+            )}
+            {via.credit ? null : ". Check the details with the employer before you apply."}
+          </p>
+        ) : null}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           {/* One primary action: the Application Kit (BUILD.md §12.1). */}
           <Link href={`/jobs/${id}/apply`} className={buttonVariants({ variant: "primary" })}>

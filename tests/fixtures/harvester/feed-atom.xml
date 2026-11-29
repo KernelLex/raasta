@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synthetic Atom feed. -->
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Raasta Test Atom Jobs</title>
+  <entry>
+    <title>Bluefin Analytics hiring Data Analyst</title>
+    <link rel="alternate" href="https://atomjobs.example/bluefin-data-analyst"/>
+    <id>tag:atomjobs.example,2026:entry-77</id>
+    <published>2026-11-28T03:00:00Z</published>
+    <content type="html">&lt;p&gt;Bluefin Analytics needs a Data Analyst in Bengaluru. &lt;a href="https://boards.greenhouse.io/bluefinanalytics/jobs/4455667"&gt;Apply&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+</feed>

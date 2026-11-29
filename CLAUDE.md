@@ -6,10 +6,11 @@ Full spec: **BUILD.md**. Owner decisions and spec deviations: **DECISIONS.md** (
 Build one phase at a time. After each phase: `pnpm typecheck && pnpm lint && pnpm test` (+ integration/e2e), update PROGRESS.md, commit, then stop and report.
 
 ## Stack (as built)
-- Next.js 16.4 App Router on **Cloudflare Workers** via OpenNext (D-005). `proxy.ts` replaces middleware; `cacheComponents` is off (D-007).
+- Next.js 16.4 App Router on **Vercel** (project `raasta`, region `bom1`, D-023); the Cloudflare/OpenNext setup (D-005) still builds in CI. `proxy.ts` replaces middleware; `cacheComponents` is off (D-007).
 - Supabase (project `raasta`, Mumbai): migrations in `supabase/migrations`, push with `pnpm db:push`, regenerate types with `pnpm db:types`.
 - Inngest for anything > ~10 s; progress goes to the `tasks` table → Realtime → `components/app/task-progress.tsx`.
-- pnpm workspace: root app + `harvester/` (stub until Phase 3b) + `extension/` (WXT MV3; `srcDir` is the repo root so `@/lib` is shared).
+- **Harvester (Phase 3b, D-024):** `lib/harvester/*` run by `inngest/functions/harvester.ts` (no separate server). AI on Groq's free plan only.
+- pnpm workspace: root app + `harvester/` (placeholder; the harvester lives in `lib/harvester`) + `extension/` (WXT MV3; `srcDir` is the repo root so `@/lib` is shared).
 
 ## Rules (BUILD.md §19–20)
 - TypeScript strict, no `any` in `lib/`. Zod at every boundary (env, API input, AI output, external API responses).
@@ -17,6 +18,8 @@ Build one phase at a time. After each phase: `pnpm typecheck && pnpm lint && pnp
 - **AI:** only through `lib/ai` (`ai()` / `runAI`). One task per file in `lib/ai/tasks` with a prompt, zod schema and a mocked-provider unit test. Never call a provider SDK elsewhere. `runAI` always runs `checkQuota` and writes `ai_usage`.
 - Model IDs only in `lib/ai/router.ts`; prices only in `lib/ai/cost.ts`.
 - **Budget:** $10/month hard cap on all AI, admin included (D-002). Grok is off (`XAI_ENABLED=false`, D-003); Grok tasks fall back to Claude.
+- **Groq (D-024):** only harvester tasks (`post_extract`, `scam_judge`) route there, priced $0; `isFreeTask()` lets them skip the dollar budgets. Never give a harvester task a paid fallback. Groq only ever sees public posts, never user data.
+- **Harvester rules (§9A.9):** every fetch goes through `lib/harvester/http.ts` (public addresses only, ≤ 2 per host, robots.txt for blogs and careers pages); never work around a block or CAPTCHA; never fetch banned sites (`isBannedHost`). A likely scam never merges into another job; a post can only upgrade a job it merged into.
 - Wrap JDs, web pages and READMEs with `wrapUntrusted()`. No user PII in search queries. Contact block stripped before critique.
 - Never fabricate resume content; never auto-submit applications; never scrape LinkedIn/Indeed/Naukri/Glassdoor/Wellfound; no Meta API (D-006).
 - `createAdminClient()` (secret key) only in Inngest functions, admin routes (after `requireAdmin()`), metering/rate limiting/error recording, the auth callback, account deletion, the signed unsubscribe page and `/api/extension/*` (via `withExtension()`, every query scoped to the verified userId, D-016). Everything else uses RLS-scoped clients.
@@ -44,4 +47,5 @@ Build one phase at a time. After each phase: `pnpm typecheck && pnpm lint && pnp
 - `pnpm skill-demand` (recompute skill demand) · `pnpm crawl` (crawl all boards → embed → match) · `pnpm match-user <id>` · `pnpm tsx scripts/verify-boards.ts` (re-verify the board list)
 - `pnpm test` · `pnpm test:integration` (`RUN_LIVE_AI=1` for the live checks) · `pnpm test:e2e` (`E2E_INNGEST=1 RUN_LIVE_AI=1` also runs the full journey, about 15¢)
 - Performance and Lighthouse on a production build: `pnpm build && npx next start -p 3100`, then `pnpm tsx --conditions=react-server scripts/perf.ts` / `scripts/lighthouse.ts`
-- `pnpm preview` / `pnpm deploy`: Cloudflare (needs `wrangler login`; on Windows needs Developer Mode, or use CI)
+- `pnpm harvest` (one harvester cycle by hand: poll due sources, triage, read 20 posts with Groq; `--read 0` no AI, `--all` poll everything)
+- Deploy: `vercel deploy --prod` (project linked in `.vercel/`; env vars live in the Vercel project, `.vercelignore` keeps `.env.local` out). `pnpm preview` / `pnpm deploy` are the Cloudflare path (needs `wrangler login`; on Windows Developer Mode, or CI)

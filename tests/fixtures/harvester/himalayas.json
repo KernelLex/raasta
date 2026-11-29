@@ -1,0 +1,67 @@
+{
+ "comments": "synthetic",
+ "updatedAt": 1795880000,
+ "offset": 0,
+ "limit": 20,
+ "totalCount": 2,
+ "jobs": [
+  {
+   "title": "Senior Platform Engineer",
+   "excerpt": "Run our platform.",
+   "companyName": "Juniper Cloud",
+   "companySlug": "juniper-cloud",
+   "companyLogo": null,
+   "employmentType": "Full Time",
+   "minSalary": 40000,
+   "maxSalary": 60000,
+   "salaryPeriod": "annual",
+   "seniority": [
+    "Senior"
+   ],
+   "currency": "USD",
+   "locationRestrictions": [],
+   "timezoneRestrictions": [
+    5.5
+   ],
+   "categories": [
+    "Engineering"
+   ],
+   "parentCategories": [
+    "Engineering"
+   ],
+   "description": "<p>Kubernetes and Go. Remote, worldwide.</p>",
+   "pubDate": 1795870810,
+   "expiryDate": 1800800460,
+   "applicationLink": "https://himalayas.app/companies/juniper-cloud/jobs/senior-platform-engineer?utm_source=api",
+   "guid": "https://himalayas.app/companies/juniper-cloud/jobs/senior-platform-engineer"
+  },
+  {
+   "title": "Marketing Lead",
+   "excerpt": "US only.",
+   "companyName": "Kestrel Co",
+   "companySlug": "kestrel",
+   "companyLogo": null,
+   "employmentType": "Full Time",
+   "minSalary": null,
+   "maxSalary": null,
+   "salaryPeriod": null,
+   "seniority": [
+    "Lead"
+   ],
+   "currency": "USD",
+   "locationRestrictions": [
+    "United States"
+   ],
+   "timezoneRestrictions": [
+    -5
+   ],
+   "categories": [],
+   "parentCategories": [],
+   "description": "<p>US based.</p>",
+   "pubDate": 1795860000,
+   "expiryDate": 1800000000,
+   "applicationLink": "https://himalayas.app/companies/kestrel/jobs/marketing-lead?utm_source=api",
+   "guid": "https://himalayas.app/companies/kestrel/jobs/marketing-lead"
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "id": 90000001,
+ "title": "Ask HN: Who is hiring? (November 2026)",
+ "children": [
+  {
+   "id": 91000001,
+   "parent_id": 90000001,
+   "created_at_i": 1793640000,
+   "text": "Nimbus Data | Backend Engineer | REMOTE (worldwide, incl. India) | Full-time<p>We use Go and Postgres. Apply: <a href=\"https://jobs.ashbyhq.com/nimbusdata/11111111-2222-4333-8444-555555555555\">https://jobs.ashbyhq.com/nimbusdata/...</a>"
+  },
+  {
+   "id": 91000002,
+   "parent_id": 90000001,
+   "created_at_i": 1793650000,
+   "text": "Orchard AI | ML Engineer | San Francisco, ONSITE | $200k<p>Email jobs at orchard dot example."
+  },
+  {
+   "id": 91000003,
+   "parent_id": 90000001,
+   "created_at_i": 1793660000,
+   "text": null
+  }
+ ]
+}

@@ -1,6 +1,7 @@
 import type { z } from "zod";
 
-export type Provider = "anthropic" | "xai";
+/** groq = Groq's free plan (open models), used only for harvester work on public posts (DECISIONS.md D-024). */
+export type Provider = "anthropic" | "xai" | "groq";
 export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 export type ServerTool = "web_search" | "web_fetch" | "x_search";
 

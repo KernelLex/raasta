@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic WordPress-style RSS feed (the shape job blogs publish at /feed/). -->
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<channel>
+  <title>Raasta Test Job Blog</title>
+  <link>https://jobblog.example</link>
+  <item>
+    <title>Acme Robotics Off Campus Drive 2026 &#8211; Backend Intern</title>
+    <link>https://jobblog.example/acme-robotics-backend-intern/</link>
+    <guid isPermaLink="false">https://jobblog.example/?p=1201</guid>
+    <pubDate>Fri, 27 Nov 2026 04:45:30 +0000</pubDate>
+    <description><![CDATA[Acme Robotics is hiring Backend Interns&#8230;]]></description>
+    <content:encoded><![CDATA[<p>Acme Robotics is hiring <strong>Backend Interns</strong> in Pune. Batch: 2026. Stipend: &#8377;25,000 per month.</p><p><a href="https://careers.acmerobotics.example/jobs/backend-intern">Apply Here</a></p><p><a href="https://t.me/raasta_test_jobs">Join our Telegram</a></p>]]></content:encoded>
+  </item>
+  <item>
+    <title>Top 10 Interview Questions for Freshers</title>
+    <link>https://jobblog.example/interview-questions/</link>
+    <guid isPermaLink="false">https://jobblog.example/?p=1202</guid>
+    <pubDate>Thu, 26 Nov 2026 10:00:00 +0000</pubDate>
+    <content:encoded><![CDATA[<p>Prepare with these interview questions.</p>]]></content:encoded>
+  </item>
+</channel>
+</rss>

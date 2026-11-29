@@ -42,7 +42,7 @@ describe("checkQuota", () => {
 
   it("stops everyone, admins too, at the monthly hard cap (D-002)", async () => {
     expect(await reason(checkQuota("admin", "ping", deps({ role: "admin", spend: { all: 10 } })))).toBe("monthly_hard_cap");
-    expect(await reason(checkQuota(null, "post_extract", deps({ spend: { all: 10.01 } })))).toBe("monthly_hard_cap");
+    expect(await reason(checkQuota(null, "jd_extract", deps({ spend: { all: 10.01 } })))).toBe("monthly_hard_cap");
   });
 
   it("blocks a free user over their monthly budget", async () => {
@@ -54,8 +54,17 @@ describe("checkQuota", () => {
   });
 
   it("lets system tasks through below the hard cap and their daily budget", async () => {
-    expect(await reason(checkQuota(null, "post_extract", deps({ spend: { all: 9.99, system: 0.4 } })))).toBeNull();
+    expect(await reason(checkQuota(null, "jd_extract", deps({ spend: { all: 9.99, system: 0.4 } })))).toBeNull();
     expect(await reason(checkQuota(null, "market_pulse", deps({ spend: { system: 0.5 } })))).toBe("system_daily_budget");
+  });
+
+  it("never blocks free tasks on dollar budgets: they can't add spend (D-024)", async () => {
+    // Harvester tasks run only on Groq's free plan, so the $10 cap and system budget don't stop job collection.
+    expect(await reason(checkQuota(null, "post_extract", deps({ spend: { all: 10.01, system: 5 } })))).toBeNull();
+    expect(await reason(checkQuota(null, "scam_judge", deps({ spend: { all: 99 } })))).toBeNull();
+    // A free task called for a user still gets the burst limit, just not the dollar budgets.
+    expect(await reason(checkQuota("u1", "post_extract", deps({ spend: { user: 9, nonAdminToday: 9 } })))).toBeNull();
+    expect(await reason(checkQuota("u1", "post_extract", deps({ burstOk: async () => false })))).toBe("rate_limited");
   });
 
   it("gives the UI a friendly message", async () => {

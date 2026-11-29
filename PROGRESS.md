@@ -5,7 +5,7 @@
 - [x] **Phase 1: Career Vault** (2026-11-28)
 - [x] **Phase 2: Preferences, Resume Score, Career Fit v1** (2026-11-28)
 - [x] **Phase 3: Job data layer + Job Feed** (2026-11-28)
-- [ ] Phase 3b: Harvester
+- [x] **Phase 3b: Harvester, free edition** (2026-11-28, D-024; the live 72 h run waits for the migration push and deploy)
 - [x] **Phase 4: Tailor Engine** (2026-11-28)
 - [x] **Phase 5: Apply (web) + external jobs + tracker** (2026-11-28)
 - [x] **Phase 6: Chrome extension** (2026-11-28; 6b Workday behind a flag)
@@ -60,6 +60,19 @@
 | Caps stop calls when reached | ✅ | `jobs.test.ts`: at cap → 0 calls + "daily_cap" run recorded; 1 left → exactly 1 call |
 | `ingestion_runs` records every run | ✅ | every board crawl, failed fetch, cap skip and keyless skip writes a row (tested) |
 | ≥50 seeded companies hiring in India or remote | ✅ | 95 verified live boards (56 with India roles) |
+
+## Phase 3b: acceptance criteria (free edition, D-024)
+| Criterion | Status | Evidence |
+|---|---|---|
+| A Telegram post listing 5 jobs → 5 jobs | ✅ | `tests/unit/harvester.test.ts`: fixture post (bold-Unicode text, 5 roles) → one free Groq call → 5 jobs; the 2 employer-ATS links are read from the ATS, a shortener is followed, a job-blog article is unwrapped to the employer link |
+| The same job posted in 10 channels → 1 job with `seen_count = 10` | ✅ unit · ⏳ DB | Unit: 10 channels with different promo lines → one hash, one AI call, 1 job, 10 places (copies arriving before and after the read). `tests/integration/harvester.test.ts` runs the same on the real database once the migration is pushed |
+| A "comment LINK" post gets its official ATS link automatically | ✅ | Unit: the post becomes a sighting of the employer's own listing (no second job). `find_official_job()` covered by the integration test |
+| Scam set: ≥ 90% of scams flagged, ≤ 5% of real jobs flagged | ✅ | `tests/fixtures/scam/posts.json` (60 synthetic posts, 30/30), rules only, in CI. Smaller than BUILD.md's 300 (follow-up) |
+| Changing a parser fixture triggers an alert within one cycle | ✅ | Unit: the Telegram fixture with renamed markup → 0 posts on a 200 page → `parser_broke` alert (→ `app_errors`, optional Telegram bot) |
+| Daily spend within all caps | ✅ | AI is Groq's free plan only ($0, `isFreeTask`), never a paid fallback; own daily token budget per model; harvested jobs skip the paid `jd_extract` (unit + quota tests) |
+| Real-world check | ✅ | Dry run on 2 live channels (80 posts) with real Groq calls, no database: 14 reposts caught, 1 course filtered, ~1,500 tokens a post; HCL, Amex, Infosys, KPMG, Mouser jobs resolved to the employers' own sites/ATS |
+| Runs unattended 72 h with ≥ 150 Telegram channels, ≥ 100 IG, ≥ 1,500 ATS boards, X queries | ⏳ owner / changed | Needs the migration pushed and a deploy. Free edition starts with 20 verified channels + 5 feeds + 3 APIs and grows by discovery; IG and X are out (D-006, D-003); Workday is out (bot wall) |
+| Recall audit ≥ 85% | ↪ later | Its reference set is JSearch (paid). Left for later (D-024) |
 
 ## Phase 4: acceptance criteria
 | Criterion | Status | Evidence |
@@ -142,19 +155,13 @@
 | Chrome Web Store unlisted listing, production deploy | Owner | Code, listing text (`extension/store/listing.md`) and zip are ready; publishing and deploying need the owner's accounts (list below) |
 
 ## Owner tasks: the launch checklist (all phases are built; do these to go live)
-Nothing below changes code; each item is an account, a key or a setting. In order:
-1. **Domain + Cloudflare:** pick the domain, `wrangler login` (or a Cloudflare API token in CI), then set secrets with `wrangler secret put`: `SUPABASE_SECRET_KEY`, `ANTHROPIC_API_KEY`, `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY`, `ADMIN_EMAILS`, `RESEND_API_KEY` (and the optional keys below). Set `APP_URL=https://<domain>`. Deploy with `pnpm deploy` (on Windows: Developer Mode, or deploy from CI).
-2. **Inngest Cloud:** create the app, copy the event and signing keys (above), and point it at `https://<domain>/api/inngest`. The nightly jobs (crawl 02:00, extraction 04:00, skill demand 05:00, digest 08:00 IST) run from there.
-3. **Supabase Auth settings:** Site URL and redirect URLs → `https://<domain>/callback`. Switch the "Confirm signup" and "Magic link" email templates to `{{ .SiteURL }}/callback?token_hash={{ .TokenHash }}&type=email` (works across browsers). Add a custom SMTP sender (Resend works) so emails reach everyone, not only team members.
-4. **Google sign-in:** create a Google OAuth client (Web), redirect URI `https://ourxrqurpqpctmkakcsc.supabase.co/auth/v1/callback`; paste ID + secret in Supabase → Authentication → Providers → Google; then set `NEXT_PUBLIC_GOOGLE_SIGNIN=true`.
-5. **Resend (daily email + auth emails):** create an account, verify the domain, set `RESEND_API_KEY` and `EMAIL_FROM="Raasta <jobs@<domain>>"`.
-6. **Privacy/terms:** operator name and a contact email in `app/(marketing)/legal.ts`.
-7. **Claude Console:** set a $10 monthly spend limit (backstop for D-002) and rotate the API key that was pasted in chat.
-8. **Chrome Web Store:** developer account (one-time $5). Build with `WXT_APP_URL=https://<domain> pnpm --filter @raasta/extension zip`, upload the zip, and fill the listing from `extension/store/listing.md` (unlisted).
-9. **Optional keys:** `JSEARCH_API_KEY`, `ADZUNA_APP_ID` + `ADZUNA_APP_KEY` (more jobs and salary data), `GITHUB_TOKEN` (higher GitHub limits).
-10. **Phase 3b (harvester), when ready:** an always-on host and a search API key (Brave by default); it must fit the $10/month cap.
+The step-by-step version is `WHAT-NEEDS-TO-BE-DONE.md`. Hosting is Vercel (D-023), the harvester is free (D-024). In short:
+1. **Keys in `.env.local`** (Supabase URL/publishable/secret, `EMBED_FUNCTION_SECRET`, a new `ANTHROPIC_API_KEY`, `ADMIN_EMAILS`, `SUPABASE_DB_PASSWORD`), then push migration `...0020_harvester.sql` and deploy to Vercel (project `raasta` is created and linked; `GROQ_API_KEY` is set there).
+2. **Inngest:** an account (or the Vercel Marketplace integration), event + signing keys, app URL `https://<vercel url>/api/inngest`.
+3. **Supabase Auth:** Site URL and redirect URL `https://<vercel url>/callback`; email templates with `token_hash`; custom SMTP (needs a domain for Resend).
+4. **Google sign-in**, **Resend**, **privacy/terms operator and contact**, **Claude Console $10 limit + rotate the key**, **Chrome Web Store**, **optional keys**: as before.
 
 ## Notes for next phase
-- All phases in BUILD.md are built except 3b (harvester), which waits on a server and a search key (owner list, item 10).
-- Production readiness: work through the launch checklist above, then run the e2e journey against the deployed site.
-- Re-run performance and Lighthouse after deploy: `PERF_URL=https://<domain> pnpm tsx --conditions=react-server scripts/perf.ts` (and `scripts/lighthouse.ts`).
+- Every phase in BUILD.md is built. Phase 3b's live acceptance (72 h unattended, integration tests) runs once the migration is pushed and the site is deployed.
+- Harvester follow-ups (D-024): grow the scam set to 300 posts, a free reference set for the recall audit, Common Crawl board discovery, more seed channels (discovery adds candidates on its own).
+- Re-run performance and Lighthouse after deploy: `PERF_URL=https://<vercel url> pnpm tsx --conditions=react-server scripts/perf.ts` (and `scripts/lighthouse.ts`).

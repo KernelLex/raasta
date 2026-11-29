@@ -2,7 +2,7 @@ import type { z } from "zod";
 import { computeCostUsd } from "./cost";
 import { AIOutputError, AIRefusalError, ProviderDisabledError, describeError, isRetryableError } from "./errors";
 import { extractJson, trimArraysToSchema } from "./json-schema";
-import { resolveRoutes, type TaskName } from "./router";
+import { allRoutes, resolveRoutes, type TaskName } from "./router";
 import type { AIRequest, ModelRoute, ProviderCall, Provider, UsageCounts } from "./types";
 import { emptyUsage } from "./types";
 
@@ -19,7 +19,8 @@ export type RunDeps = {
     ok: boolean;
     error?: string;
   }): Promise<void>;
-  providers: Record<Provider, ProviderCall>;
+  /** groq is wired only when GROQ_API_KEY is set (D-024); without it Groq routes are skipped. */
+  providers: Record<"anthropic" | "xai", ProviderCall> & { groq?: ProviderCall };
   xaiEnabled: boolean;
   now(): number;
 };
@@ -30,6 +31,8 @@ export type RunResult<T> = {
   model: string;
   provider: Provider;
   costUsd: number;
+  /** Token and tool counts of the call that produced the output (the harvester paces Groq with these). */
+  usage: UsageCounts;
   /** Web search results the answer was built from (empty when no search ran). */
   sources: { url: string; title: string }[];
 };
@@ -48,8 +51,8 @@ export async function runAI<S extends z.ZodType | undefined = undefined>(
 
   await deps.checkQuota(userId, task);
 
-  const routes = resolveRoutes(task, { xaiEnabled: deps.xaiEnabled });
-  if (routes.length === 0) throw new ProviderDisabledError("xai", task);
+  const routes = resolveRoutes(task, { xaiEnabled: deps.xaiEnabled, groqEnabled: Boolean(deps.providers.groq) });
+  if (routes.length === 0) throw new ProviderDisabledError(allRoutes(task)?.[0]?.provider ?? "unknown", task);
 
   let lastError: unknown;
   for (let i = 0; i < routes.length; i++) {
@@ -72,9 +75,11 @@ export async function runAI<S extends z.ZodType | undefined = undefined>(
 
     for (let attempt = 1; attempt <= attempts; attempt++) {
       const started = d.now();
+      const call = d.providers[route.provider];
+      if (!call) throw new ProviderDisabledError(route.provider, task);
       let result;
       try {
-        result = await d.providers[route.provider](route, request, schema);
+        result = await call(route, request, schema);
       } catch (err) {
         await d.recordUsage({
           userId, task, provider: route.provider, model: route.model, usage: emptyUsage(),
@@ -93,7 +98,7 @@ export async function runAI<S extends z.ZodType | undefined = undefined>(
 
       if (!schema) {
         await d.recordUsage({ ...base, ok: true });
-        return { output: result.text as unknown, text: result.text, model: result.model, provider: route.provider, costUsd, sources: result.sources ?? [] };
+        return { output: result.text as unknown, text: result.text, model: result.model, provider: route.provider, costUsd, usage: result.usage, sources: result.sources ?? [] };
       }
 
       let parsed: unknown;
@@ -111,7 +116,7 @@ export async function runAI<S extends z.ZodType | undefined = undefined>(
         continue;
       }
       await d.recordUsage({ ...base, ok: true });
-      return { output: validated.data as unknown, text: result.text, model: result.model, provider: route.provider, costUsd, sources: result.sources ?? [] };
+      return { output: validated.data as unknown, text: result.text, model: result.model, provider: route.provider, costUsd, usage: result.usage, sources: result.sources ?? [] };
     }
     throw lastOutputError ?? new AIOutputError(task, "no valid output");
   }

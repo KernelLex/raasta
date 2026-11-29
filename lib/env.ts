@@ -46,6 +46,15 @@ export const serverEnvSchema = z
     HARVESTER_USER_AGENT: z.string().default("RaastaBot/1.0 (+https://raasta.app/bot)"),
     VOYAGE_API_KEY: optionalString,
 
+    // Harvester (Phase 3b, D-024): free sources only, AI on Groq's free plan. Without GROQ_API_KEY the harvester
+    // still collects jobs that need no AI (ATS links, job APIs); posts that need reading wait.
+    GROQ_API_KEY: optionalString,
+    /** Tokens per Groq model per UTC day the harvester may use. The free plan allows about 200K; keep headroom. */
+    HARVESTER_GROQ_DAILY_TOKENS: usd(150_000),
+    /** Optional admin alerts when a source or parser breaks (a Telegram bot you own). */
+    ALERT_TELEGRAM_BOT_TOKEN: optionalString,
+    ALERT_TELEGRAM_CHAT_ID: optionalString,
+
     // Budgets (USD). See DECISIONS.md D-002.
     MONTHLY_AI_HARD_CAP_USD: usd(10),
     DAILY_GLOBAL_AI_BUDGET_USD: usd(1),

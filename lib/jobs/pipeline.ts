@@ -9,7 +9,7 @@ import { boardFromUrl } from "./discover-boards";
 import { embedTexts, toVector } from "./embed";
 import { scoreMatch, type MatchJob, type MatchProfile } from "./match";
 import { planQueries, remainingCalls, type PlannerPrefs, type Query } from "./query-planner";
-import { ATS_ENDPOINTS, parseAts, type AtsType } from "./sources/ats";
+import { ATS_TYPES, fetchBoard, type AtsType } from "./sources/ats";
 import { ADZUNA_COUNTRIES, JSEARCH_ENDPOINT, parseAdzuna, parseJSearch } from "./sources/aggregators";
 import { normalizePosting, type NormalizedJob, type RawPosting } from "./types";
 import type { Seniority } from "./text";
@@ -72,9 +72,8 @@ export async function crawlBoard(admin: Admin, board: Board, countries: string[]
 
   try {
     const ats = board.ats_type as AtsType;
-    if (!(ats in ATS_ENDPOINTS)) throw new Error(`unsupported ATS ${board.ats_type}`);
-    const json = await fetchJson(ATS_ENDPOINTS[ats](board.token));
-    const postings = parseAts(ats, json, board.token, board.company ?? board.token);
+    if (!ATS_TYPES.includes(ats)) throw new Error(`unsupported ATS ${board.ats_type}`);
+    const postings = await fetchBoard(ats, board.token, board.company ?? board.token, (url) => fetchJson(url));
     const jobs = normalizeAll(postings, countries);
     const counts = await ingest(admin, jobs);
     // Jobs from this board that this crawl didn't see get a miss (closed after 2).

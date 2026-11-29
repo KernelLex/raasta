@@ -2,8 +2,12 @@ import { findSkillsInText } from "@/lib/skills/canonical";
 import { isRelevantLocation, parseLocation, type RemoteType } from "./location";
 import { cleanCompanyName, dedupeKey, employmentFrom, seniorityFromTitle, type EmploymentType } from "./text";
 
-export type SourceName = "greenhouse" | "lever" | "ashby" | "jsearch" | "adzuna";
-export const ATS_SOURCES = ["greenhouse", "lever", "ashby"] as const;
+export type SourceName =
+  | "greenhouse" | "lever" | "ashby" | "workable" | "smartrecruiters" | "recruitee"
+  | "jsearch" | "adzuna"
+  // Harvester (Phase 3b): public posts and free job APIs
+  | "telegram" | "feed" | "hn" | "himalayas" | "remoteok" | "career_page";
+export const ATS_SOURCES = ["greenhouse", "lever", "ashby", "workable", "smartrecruiters", "recruitee"] as const;
 
 /** One job in our shape, ready for ingest_jobs(). Matches the SQL function's fields. */
 export type NormalizedJob = {
@@ -34,6 +38,23 @@ export type NormalizedJob = {
   /** 3 = employer ATS, 2 = aggregator direct-apply link, 1 = other (BUILD.md §9.3 source priority). */
   apply_priority: number;
   raw: Record<string, unknown>;
+} & Partial<HarvestedFields>;
+
+/**
+ * Fields harvested posts carry (Phase 3b). ingest_jobs keeps existing values and fills these only when empty.
+ * `place` is where the job was seen ("telegram:freshersdunia"), so seen_count counts channels, not adapters.
+ */
+export type HarvestedFields = {
+  place: string;
+  req: Record<string, unknown> | null;
+  eligibility: { batches: number[]; branches: string[]; degrees: string[]; min_cgpa: number | null } | null;
+  deadline: string | null;
+  years_min: number | null;
+  years_max: number | null;
+  /** Set only for likely scams: ingest_jobs then keeps the item out of every other job (its own "scam:" row). */
+  verification: "likely_scam";
+  scam_score: number;
+  scam_reasons: string[];
 };
 
 export type RawPosting = {
@@ -55,6 +76,7 @@ export type RawPosting = {
   companyLogo?: string | null;
   applyPriority: number;
   raw: Record<string, unknown>;
+  extra?: Partial<HarvestedFields>;
 };
 
 const MAX_DESCRIPTION = 20_000;
@@ -106,5 +128,6 @@ export function normalizePosting(p: RawPosting, countries: string[]): Normalized
     skills: findSkillsInText(`${title}\n${description}`),
     apply_priority: p.applyPriority,
     raw: p.raw,
+    ...p.extra,
   };
 }

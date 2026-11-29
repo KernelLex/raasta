@@ -2,7 +2,10 @@
  * What kind of job link is this? (BUILD.md §9.6, §20)
  * Banned sites are never fetched: the user pastes the text instead.
  */
-const BANNED = /(^|\.)(linkedin\.com|indeed\.(com|co\.in|co\.uk)|naukri\.com|glassdoor\.(com|co\.in|co\.uk)|wellfound\.com|angel\.co)$/i;
+const BANNED = /(^|\.)(linkedin\.com|lnkd\.in|indeed\.(com|co\.in|co\.uk)|naukri\.com|glassdoor\.(com|co\.in|co\.uk)|wellfound\.com|angel\.co)$/i;
+
+/** Sites Raasta never fetches (BUILD.md §20, D-006). The one rule for user-added jobs and the harvester. lnkd.in is LinkedIn's shortener. */
+export const isBannedHost = (hostname: string) => BANNED.test(hostname);
 
 export type JobUrlKind =
   | { kind: "invalid" }
@@ -18,7 +21,7 @@ export function classifyJobUrl(raw: string): JobUrlKind {
     return { kind: "invalid" };
   }
   if (!/^https?:$/.test(url.protocol)) return { kind: "invalid" };
-  if (BANNED.test(url.hostname)) return { kind: "banned" };
+  if (isBannedHost(url.hostname)) return { kind: "banned" };
 
   const path = url.pathname.split("/").filter(Boolean);
   if (/^(boards|job-boards)(\.eu)?\.greenhouse\.io$/i.test(url.hostname)) {

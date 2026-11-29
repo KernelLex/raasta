@@ -1,94 +1,76 @@
 # What needs to be done
 
-All 12 phases of Raasta are built and tested. What's left are **accounts, keys and settings** that only the owner can do. No code changes are needed.
+All of Raasta is built, including the job harvester (Phase 3b, free edition). What's left are **accounts, keys and settings** that only the owner can do. The site runs on **Vercel** for now (no domain needed, DECISIONS.md D-023).
 
 Do them roughly in this order. Tick each box when done.
 
 ---
 
-## 1. Domain and Cloudflare deploy (with the secret keys)
-- [ ] Buy or choose a domain (for example `raasta.in`).
-- [ ] Create a Cloudflare account and add the domain to it.
-- [ ] On your computer, run `npx wrangler login`. Or create a Cloudflare API token so CI can deploy for you.
-- [ ] Set the secret keys, one by one, with `npx wrangler secret put <NAME>`:
-  - `SUPABASE_SECRET_KEY`
+## 1. Keys, database and the Vercel deploy
+- [x] Vercel project `raasta` created and linked (account tfthushaar). Region Mumbai, next to the database.
+- [x] `GROQ_API_KEY` set on Vercel (the harvester's free AI).
+- [ ] Put these in `.env.local` (one per line, `NAME=value`). Supabase keys are in Supabase → Project Settings → API Keys:
+  - `NEXT_PUBLIC_SUPABASE_URL` (`https://ourxrqurpqpctmkakcsc.supabase.co`), `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`
+  - `EMBED_FUNCTION_SECRET` (the secret your Supabase `embed` function checks)
   - `ANTHROPIC_API_KEY` (use the **new** key from step 7)
-  - `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY` (from step 2)
   - `ADMIN_EMAILS` (your email, so you get the admin dashboard)
-  - `RESEND_API_KEY` and `EMAIL_FROM` (from step 5)
-- [ ] Set `APP_URL=https://<your domain>`.
-- [ ] Deploy with `pnpm deploy`. On Windows, turn on Developer Mode first, or deploy from GitHub Actions.
+  - `SUPABASE_DB_PASSWORD` (to push the database changes)
+- [ ] Then ask Claude to "push the migration and deploy". That copies the keys to Vercel (never printed), pushes `supabase/migrations/20261128000020_harvester.sql`, deploys, and sets `APP_URL` to the site's `*.vercel.app` address.
 - [ ] Open the site and check that sign-in works.
 
-## 2. Inngest Cloud keys
-Inngest runs the background work: reading resumes, tailoring, the nightly job crawl and the daily email.
-- [ ] Create an account at inngest.com and create an app.
-- [ ] Copy the **Event key** and the **Signing key** into the Cloudflare secrets (step 1).
-- [ ] Point the app at `https://<your domain>/api/inngest` and click "Sync".
-- [ ] Check that the scheduled jobs appear: crawl (2 am), extraction (4 am), skill demand (5 am), daily email (8 am). All times are IST.
+## 2. Inngest (background work)
+Inngest runs resume reading, tailoring, the nightly job crawl, the daily email and the harvester.
+- [ ] Easiest: Vercel → the `raasta` project → Integrations → add **Inngest**. It sets `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY` and syncs on every deploy. (Or create an app at inngest.com, copy both keys into Vercel, and point it at `https://<vercel url>/api/inngest`.)
+- [ ] Check that the scheduled jobs appear: harvester every 30 min, crawl (2 am), harvester daily (3:30 am), extraction (4 am), skill demand (5 am), daily email (8 am). All times IST.
 
 ## 3. Supabase email settings
 - [ ] Supabase → Authentication → URL Configuration:
-  - Site URL: `https://<your domain>`
-  - Redirect URLs: add `https://<your domain>/callback`
+  - Site URL: `https://<vercel url>`
+  - Redirect URLs: add `https://<vercel url>/callback`
 - [ ] Supabase → Authentication → Email Templates. In **Confirm signup** and **Magic link**, change the link to:
   `{{ .SiteURL }}/callback?token_hash={{ .TokenHash }}&type=email`
-  (This makes the link work even if someone opens the email on their phone.)
-- [ ] Supabase → Authentication → SMTP: use Resend (step 5) as a custom sender. Without this, Supabase only emails people on your Supabase team.
+- [ ] Custom SMTP (Resend, step 5) once you have a domain. Until then Supabase only emails people on your Supabase team.
 
 ## 4. Google sign-in
 - [ ] In Google Cloud Console, create an **OAuth client** of type Web application.
 - [ ] Add this redirect URI: `https://ourxrqurpqpctmkakcsc.supabase.co/auth/v1/callback`
 - [ ] Copy the Client ID and Client Secret into Supabase → Authentication → Providers → Google, and turn it on.
-- [ ] Set `NEXT_PUBLIC_GOOGLE_SIGNIN=true` and deploy again.
+- [ ] Set `NEXT_PUBLIC_GOOGLE_SIGNIN=true` on Vercel and deploy again.
 
-## 5. Resend for emails
+## 5. Resend for emails (needs a domain)
 Used for the optional daily "new jobs for you" email and for sign-up emails.
-- [ ] Create an account at resend.com.
-- [ ] Add your domain and add the DNS records it shows you (in Cloudflare).
-- [ ] Create an API key and set it as `RESEND_API_KEY`.
-- [ ] Set `EMAIL_FROM="Raasta <jobs@<your domain>>"`.
-- [ ] Test it: in Raasta, turn on job emails in Settings, then use "Send digests" on the admin dashboard.
+- [ ] Buy a domain when you're ready, add it to Vercel, then create a Resend account and add the DNS records it shows you.
+- [ ] Set `RESEND_API_KEY` and `EMAIL_FROM="Raasta <jobs@<your domain>>"`, and update `APP_URL` and the Supabase URLs to the domain.
 
-## 6. Your name and contact email on the privacy and terms pages
-- [ ] Open `app/(marketing)/legal.ts`.
-- [ ] Replace `operator` with your name (or your company's name).
-- [ ] Replace `contact` with the email address people should write to.
-- [ ] Commit, push and deploy again.
+## 6. Your name and contact email on the privacy, terms and bot pages
+- [ ] Open `app/(marketing)/legal.ts`. Replace `operator` with your name (or company) and `contact` with the email people should write to.
+- [ ] Deploy again.
 
-## 7. A $10 spending limit in Claude Console, and a new API key
-- [ ] Go to console.anthropic.com → Settings → Limits and set a **$10 monthly limit**. The app already stops itself at $10; this is a second safety net.
-- [ ] **Create a new API key**, then **delete the old one**. The old key was pasted in chat, so treat it as exposed.
-- [ ] Put the new key in `.env.local` (for your computer) and in the Cloudflare secrets (step 1).
+## 7. Spending limit and fresh keys
+- [ ] console.anthropic.com → Settings → Limits: set a **$10 monthly limit** (the app already stops itself at $10).
+- [ ] **Create a new Anthropic API key and delete the old one** (it was pasted in chat).
+- [ ] **Groq:** the key was pasted in chat too. Create a new one at console.groq.com, delete the old one, and replace `GROQ_API_KEY` in `.env.local` and on Vercel.
 
 ## 8. Chrome Web Store account ($5)
-The listing text and the zip are ready.
 - [ ] Register as a Chrome Web Store developer (one-time $5 fee).
-- [ ] Build the extension for your real site:
-  `WXT_APP_URL=https://<your domain> pnpm --filter @raasta/extension zip`
-- [ ] Upload `extension/.output/raastaextension-0.1.0-chrome.zip`.
-- [ ] Copy the store text, permission explanations and privacy answers from `extension/store/listing.md`.
-- [ ] Take 1 to 3 screenshots (1280×800) of the side panel next to a Greenhouse application form.
-- [ ] Choose **Unlisted** visibility and submit for review.
+- [ ] Build the extension for your site: `WXT_APP_URL=https://<vercel url> pnpm --filter @raasta/extension zip`
+- [ ] Upload `extension/.output/raastaextension-0.1.0-chrome.zip`, copy the text from `extension/store/listing.md`, add 1 to 3 screenshots (1280×800), choose **Unlisted** and submit.
 
-## 9. Optional job and salary keys
-These add more jobs and better salary data. The app works without them.
-- [ ] **JSearch:** get an API key (OpenWebNinja or RapidAPI) and set `JSEARCH_API_KEY`.
-- [ ] **Adzuna:** create a developer account and set `ADZUNA_APP_ID` and `ADZUNA_APP_KEY`.
-- [ ] **GitHub:** create a token with no special permissions and set `GITHUB_TOKEN`. It raises the GitHub import limit from 60 to 5,000 requests an hour.
+## 9. Optional keys
+- [ ] **JSearch** (`JSEARCH_API_KEY`) and **Adzuna** (`ADZUNA_APP_ID`, `ADZUNA_APP_KEY`): more jobs and salary data.
+- [ ] **GitHub** (`GITHUB_TOKEN`, no permissions): raises the GitHub import limit.
+- [ ] **Harvester alerts** (`ALERT_TELEGRAM_BOT_TOKEN`, `ALERT_TELEGRAM_CHAT_ID`): a message from your own Telegram bot when a source breaks. Without it, alerts appear on `/admin` under Recent errors.
 
-## 10. The harvester, whenever you want it (Phase 3b)
-The harvester finds jobs posted outside company job boards (Telegram channels, career pages, news). It is the only part not built yet.
-- [ ] Pick an always-on host (Railway, Fly.io or a small VPS, about $5–20 a month).
-- [ ] Get a search API key (Brave Search by default).
-- [ ] Then ask for **"Do Phase 3b"**. Its AI costs must fit inside the $10 monthly cap.
+## 10. The harvester
+- [x] Built, free (D-024): 20 job Telegram channels, 5 job-blog feeds, Himalayas, Remote OK and HN "Who is hiring?", plus employer careers pages and the boards it discovers. Groq's free plan reads the posts.
+- [ ] After the deploy, open `/admin` → Harvester: check that sources are polled and posts are read. Promote or pause candidates there; switch any source type off with the `harvester_*` flags.
 
 ---
 
 ## After going live
 - [ ] Sign up on the real site with a fresh email and try the whole flow: upload a resume, see jobs, tailor a resume, apply, check the tracker.
-- [ ] Open `/admin` and check the AI spend.
+- [ ] Open `/admin` and check the AI spend (harvester AI is $0) and the Harvester section.
 - [ ] Re-run the speed check against the live site:
-  `PERF_URL=https://<your domain> pnpm tsx --conditions=react-server scripts/perf.ts`
+  `PERF_URL=https://<vercel url> pnpm tsx --conditions=react-server scripts/perf.ts`
 
-More detail on every step is in `PROGRESS.md` (launch checklist) and `DECISIONS.md`.
+More detail on every step is in `PROGRESS.md` and `DECISIONS.md` (D-023 hosting, D-024 harvester).

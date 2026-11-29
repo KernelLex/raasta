@@ -1,0 +1,22 @@
+{
+ "id": "744000100000001",
+ "name": "Embedded Software Engineer",
+ "postingUrl": "https://jobs.smartrecruiters.com/QuartzAuto/744000100000001-embedded-software-engineer",
+ "applyUrl": "https://jobs.smartrecruiters.com/QuartzAuto/744000100000001-embedded-software-engineer?oga=true",
+ "jobAd": {
+  "sections": {
+   "companyDescription": {
+    "title": "Company Description",
+    "text": "<p>We build cars.</p>"
+   },
+   "jobDescription": {
+    "title": "Job Description",
+    "text": "<ul><li>Write C and C++ for ECUs</li></ul>"
+   },
+   "qualifications": {
+    "title": "Qualifications",
+    "text": "<p>B.E. in ECE</p>"
+   }
+  }
+ }
+}

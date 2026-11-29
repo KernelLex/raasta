@@ -1,4 +1,5 @@
 import { FREE_TASK_LIMITS, type TaskLimit } from "@/config/limits";
+import { isFreeTask } from "@/lib/ai/cost";
 import { QuotaExceededError } from "@/lib/ai/errors";
 import type { TaskName } from "@/lib/ai/router";
 
@@ -28,19 +29,23 @@ export const startOfUtcMonth = (d: Date) => new Date(Date.UTC(d.getUTCFullYear()
  * Runs before every AI call (BUILD.md §8.4). Throws QuotaExceededError when blocked.
  * Order: monthly hard cap (everyone, admins too) → system/admin pass → task limits →
  * user's monthly budget → daily global budget for non-admins.
+ * Free tasks (every route on a $0 price, e.g. the harvester on Groq's free plan, D-024) skip the dollar budgets:
+ * they can't add spend, and stopping them at the cap would stop job collection for the rest of the month.
+ * Burst and per-task limits still apply to users.
  */
 export async function checkQuota(userId: string | null, task: TaskName | string, deps: QuotaDeps): Promise<void> {
   const now = deps.now();
   const monthStart = startOfUtcMonth(now);
   const dayStart = startOfUtcDay(now);
+  const free = isFreeTask(task);
 
-  if ((await deps.spendSince(monthStart)) >= deps.budgets.monthlyHardCapUsd) {
+  if (!free && (await deps.spendSince(monthStart)) >= deps.budgets.monthlyHardCapUsd) {
     throw new QuotaExceededError("monthly_hard_cap", task);
   }
 
-  // System tasks (market pulse, job extraction; harvester later) have their own daily budget.
+  // System tasks (market pulse, job extraction, harvester) have their own daily budget.
   if (userId === null) {
-    if ((await deps.spendSince(dayStart, { systemOnly: true })) >= deps.budgets.systemDailyUsd) {
+    if (!free && (await deps.spendSince(dayStart, { systemOnly: true })) >= deps.budgets.systemDailyUsd) {
       throw new QuotaExceededError("system_daily_budget", task);
     }
     return;
@@ -60,6 +65,8 @@ export async function checkQuota(userId: string | null, task: TaskName | string,
       throw new QuotaExceededError("task_monthly_limit", task);
     }
   }
+
+  if (free) return;
 
   if ((await deps.spendSince(monthStart, { userId })) >= deps.budgets.freeUserMonthlyUsd) {
     throw new QuotaExceededError("user_monthly_budget", task);

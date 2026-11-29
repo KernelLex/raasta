@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeCostUsd, UnknownModelPriceError } from "@/lib/ai/cost";
+import { computeCostUsd, isFreeTask, UnknownModelPriceError } from "@/lib/ai/cost";
 import { MODELS, ROUTES } from "@/lib/ai/router";
 import { emptyUsage } from "@/lib/ai/types";
 
@@ -39,6 +39,27 @@ describe("computeCostUsd", () => {
     for (const route of Object.values(ROUTES)) {
       const routes = "fallback" in route && route.fallback ? [route, route.fallback] : [route];
       for (const r of routes) expect(() => computeCostUsd(r.provider, r.model, emptyUsage())).not.toThrow();
+    }
+  });
+
+  it("prices Groq's free plan at $0 (D-024)", () => {
+    expect(computeCostUsd("groq", MODELS.groqFast, usage({ inputTokens: 5_000_000, outputTokens: 1_000_000 }))).toBe(0);
+    expect(computeCostUsd("groq", MODELS.groqLarge, usage({ inputTokens: 1_000, outputTokens: 1_000 }))).toBe(0);
+  });
+});
+
+describe("isFreeTask", () => {
+  it("is true only when every route, fallback included, costs nothing", () => {
+    expect(isFreeTask("post_extract")).toBe(true);
+    expect(isFreeTask("scam_judge")).toBe(true);
+    // Claude tasks, Grok tasks with Claude fallbacks and unknown names are never free.
+    for (const t of ["jd_extract", "tailor_resume", "market_pulse", "recruiter_critique", "not_a_task"]) expect(isFreeTask(t)).toBe(false);
+  });
+
+  it("keeps the harvester's tasks off paid models", () => {
+    for (const task of ["post_extract", "scam_judge"] as const) {
+      const route = ROUTES[task];
+      for (const r of [route, route.fallback]) expect(r.provider).toBe("groq");
     }
   });
 });

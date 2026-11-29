@@ -21,4 +21,7 @@ export const EVENTS = {
   jobsExtractRequested: "jobs/extract.requested",
   tailorRequested: "app/tailor.requested",
   externalJobRequested: "app/external-job.requested",
+  // Harvester (Phase 3b)
+  harvestTickRequested: "harvest/tick.requested",
+  harvestPostsCaptured: "harvest/raw_posts.batch",
 } as const;

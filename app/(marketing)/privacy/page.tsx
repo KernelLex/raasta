@@ -32,7 +32,7 @@ export default function PrivacyPage() {
       <h2>Who processes it</h2>
       <ul>
         <li>Supabase: database, file storage and sign-in.</li>
-        <li>Cloudflare: hosting the website.</li>
+        <li>{LEGAL.host}: hosting the website.</li>
         <li>Anthropic (Claude): reading resumes, writing and checking tailored resumes and answers.</li>
         <li>xAI (Grok), if enabled: web research and resume critique. Your contact details are removed before anything is sent.</li>
         <li>Inngest: running background tasks.</li>
