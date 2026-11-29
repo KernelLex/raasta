@@ -154,14 +154,20 @@
 | Performance: feed < 1 s from cache | ✅ | `scripts/perf.ts` on a production build: `/jobs` about 220 ms, `/dashboard` about 270 ms |
 | Chrome Web Store unlisted listing, production deploy | Owner | Code, listing text (`extension/store/listing.md`) and zip are ready; publishing and deploying need the owner's accounts (list below) |
 
-## Owner tasks: the launch checklist (all phases are built; do these to go live)
-The step-by-step version is `WHAT-NEEDS-TO-BE-DONE.md`. Hosting is Vercel (D-023), the harvester is free (D-024). In short:
-1. **Keys in `.env.local`** (Supabase URL/publishable/secret, `EMBED_FUNCTION_SECRET`, a new `ANTHROPIC_API_KEY`, `ADMIN_EMAILS`, `SUPABASE_DB_PASSWORD`), then push migration `...0020_harvester.sql` and deploy to Vercel (project `raasta` is created and linked; `GROQ_API_KEY` is set there).
-2. **Inngest:** an account (or the Vercel Marketplace integration), event + signing keys, app URL `https://<vercel url>/api/inngest`.
-3. **Supabase Auth:** Site URL and redirect URL `https://<vercel url>/callback`; email templates with `token_hash`; custom SMTP (needs a domain for Resend).
-4. **Google sign-in**, **Resend**, **privacy/terms operator and contact**, **Claude Console $10 limit + rotate the key**, **Chrome Web Store**, **optional keys**: as before.
+## Launch (2026-11-29)
+**Live at https://raasta-silk.vercel.app** (Vercel `hnd1`, Supabase project `vpozexaliiangcgrrlim` in Tokyo, D-023).
+- Done: all 20 migrations on the new project (0021 fixes service_role grants, D-026), the `embed` function and its secret, every key on Vercel, Inngest through the Vercel integration, `ADMIN_EMAILS`, Supabase Site URL and redirect list, first board crawl, extension zip built for the live URL. Claude is Haiku only (D-025).
+- First crawl: 95 boards, 0 errors, 11,876 postings fetched, 2,288 relevant jobs inserted, 2,363 embedded. First harvester cycle: 28 sources polled without errors, 1,114 posts captured, 62 jobs, 534 posts queued for Groq.
+- Integration tests against the new project: 60 pass, 13 skipped (the live-AI ones, `RUN_LIVE_AI=1`). This includes the harvester suite, so Phase 3b's migration is verified on a real database.
+- Speed on the live site (from India to Tokyo, synthetic user): `/jobs` warm median 544 ms, `/dashboard` 526 ms, landing 209 ms. A cold start adds about a second to the first request.
+
+## Owner tasks still open
+The step-by-step version is `WHAT-NEEDS-TO-BE-DONE.md`:
+- **Email:** Supabase's built-in sender only reaches members of the Supabase organization, and template edits need custom SMTP (Resend, which needs a domain).
+- **Google sign-in**, **Resend**, **privacy/terms operator and contact**, **Claude Console $10 limit**, **Chrome Web Store** (zip ready), **optional keys**.
+- **Change the keys pasted in chat:** Groq, Claude, Supabase secret key, database password, access token.
 
 ## Notes for next phase
-- Every phase in BUILD.md is built. Phase 3b's live acceptance (72 h unattended, integration tests) runs once the migration is pushed and the site is deployed.
+- Every phase in BUILD.md is built and deployed. Phase 3b's 72 h unattended run started at launch (2026-11-29); check `/admin` → Harvester after it.
 - Harvester follow-ups (D-024): grow the scam set to 300 posts, a free reference set for the recall audit, Common Crawl board discovery, more seed channels (discovery adds candidates on its own).
-- Re-run performance and Lighthouse after deploy: `PERF_URL=https://<vercel url> pnpm tsx --conditions=react-server scripts/perf.ts` (and `scripts/lighthouse.ts`).
+- Re-run performance and Lighthouse against the live site: `PERF_URL=https://raasta-silk.vercel.app pnpm tsx --conditions=react-server scripts/perf.ts` (and `scripts/lighthouse.ts`).

@@ -11,12 +11,12 @@ Do them roughly in this order. Tick each box when done.
 - [x] Supabase project `vpozexaliiangcgrrlim` (Tokyo): all migrations pushed, the `embed` function deployed with its secret, Site URL and redirect URLs set to the site.
 - [x] On Vercel: Supabase URL and keys, `ANTHROPIC_API_KEY`, `GROQ_API_KEY`, `EMBED_FUNCTION_SECRET`, `APP_URL`, `HARVESTER_USER_AGENT`.
 - [x] Claude runs on Haiku only (D-025).
-- [ ] `ADMIN_EMAILS`: put `ADMIN_EMAILS=first@example.com,second@example.com` (the real sign-in emails) in `.env.local`, then ask Claude to sync it to Vercel and redeploy.
+- [x] `ADMIN_EMAILS` set on Vercel (from `.env.local`). To change it, edit the line in `.env.local` and ask Claude to sync it and redeploy.
 - [ ] Open the site and check that sign-up and sign-in work.
 
 ## 2. Inngest (background work)
-Inngest runs resume reading, tailoring, the nightly job crawl, the daily email and the harvester. Until it's added, `/api/inngest` returns 500 and uploads won't be processed.
-- [ ] Easiest: Vercel → the `raasta` project → Integrations → add **Inngest**. It sets `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY` and syncs on every deploy. (Or create an app at inngest.com, copy both keys into Vercel, and point it at `https://raasta-silk.vercel.app/api/inngest`.) Then redeploy.
+Inngest runs resume reading, tailoring, the nightly job crawl, the daily email and the harvester.
+- [x] Added through the Vercel integration (2026-11-29). For reference: Vercel → the `raasta` project → Integrations → add **Inngest**. It sets `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY` and syncs on every deploy. (Or create an app at inngest.com, copy both keys into Vercel, and point it at `https://raasta-silk.vercel.app/api/inngest`.) Then redeploy.
 - [ ] Check that the scheduled jobs appear: harvester every 30 min, crawl (2 am), harvester daily (3:30 am), extraction (4 am), skill demand (5 am), daily email (8 am). All times IST.
 
 ## 3. Supabase email settings
