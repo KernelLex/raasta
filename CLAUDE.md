@@ -6,8 +6,8 @@ Full spec: **BUILD.md**. Owner decisions and spec deviations: **DECISIONS.md** (
 Build one phase at a time. After each phase: `pnpm typecheck && pnpm lint && pnpm test` (+ integration/e2e), update PROGRESS.md, commit, then stop and report.
 
 ## Stack (as built)
-- Next.js 16.4 App Router on **Vercel** (project `raasta`, region `bom1`, D-023); the Cloudflare/OpenNext setup (D-005) still builds in CI. `proxy.ts` replaces middleware; `cacheComponents` is off (D-007).
-- Supabase (project `raasta`, Mumbai): migrations in `supabase/migrations`, push with `pnpm db:push`, regenerate types with `pnpm db:types`.
+- Next.js 16.4 App Router on **Vercel** (project `raasta`, region `hnd1` Tokyo, live at https://raasta-silk.vercel.app, D-023); the Cloudflare/OpenNext setup (D-005) still builds in CI. `proxy.ts` replaces middleware; `cacheComponents` is off (D-007).
+- Supabase (project `raasta`, ref `vpozexaliiangcgrrlim`, Tokyo): migrations in `supabase/migrations`, push with `pnpm db:push`, regenerate types with `pnpm db:types`.
 - Inngest for anything > ~10 s; progress goes to the `tasks` table → Realtime → `components/app/task-progress.tsx`.
 - **Harvester (Phase 3b, D-024):** `lib/harvester/*` run by `inngest/functions/harvester.ts` (no separate server). AI on Groq's free plan only.
 - pnpm workspace: root app + `harvester/` (placeholder; the harvester lives in `lib/harvester`) + `extension/` (WXT MV3; `srcDir` is the repo root so `@/lib` is shared).
@@ -16,14 +16,14 @@ Build one phase at a time. After each phase: `pnpm typecheck && pnpm lint && pnp
 - TypeScript strict, no `any` in `lib/`. Zod at every boundary (env, API input, AI output, external API responses).
 - Server Actions for mutations; route handlers only for `/api/inngest`, `/api/render`, `/api/extension`, `/api/export`, `/callback`.
 - **AI:** only through `lib/ai` (`ai()` / `runAI`). One task per file in `lib/ai/tasks` with a prompt, zod schema and a mocked-provider unit test. Never call a provider SDK elsewhere. `runAI` always runs `checkQuota` and writes `ai_usage`.
-- Model IDs only in `lib/ai/router.ts`; prices only in `lib/ai/cost.ts`.
+- Model IDs only in `lib/ai/router.ts`; prices only in `lib/ai/cost.ts`. **Claude is Haiku only (D-025)**: never add another Claude model to a route.
 - **Budget:** $10/month hard cap on all AI, admin included (D-002). Grok is off (`XAI_ENABLED=false`, D-003); Grok tasks fall back to Claude.
 - **Groq (D-024):** only harvester tasks (`post_extract`, `scam_judge`) route there, priced $0; `isFreeTask()` lets them skip the dollar budgets. Never give a harvester task a paid fallback. Groq only ever sees public posts, never user data.
 - **Harvester rules (§9A.9):** every fetch goes through `lib/harvester/http.ts` (public addresses only, ≤ 2 per host, robots.txt for blogs and careers pages); never work around a block or CAPTCHA; never fetch banned sites (`isBannedHost`). A likely scam never merges into another job; a post can only upgrade a job it merged into.
 - Wrap JDs, web pages and READMEs with `wrapUntrusted()`. No user PII in search queries. Contact block stripped before critique.
 - Never fabricate resume content; never auto-submit applications; never scrape LinkedIn/Indeed/Naukri/Glassdoor/Wellfound; no Meta API (D-006).
 - `createAdminClient()` (secret key) only in Inngest functions, admin routes (after `requireAdmin()`), metering/rate limiting/error recording, the auth callback, account deletion, the signed unsubscribe page and `/api/extension/*` (via `withExtension()`, every query scoped to the verified userId, D-016). Everything else uses RLS-scoped clients.
-- New tables: enable RLS and grant explicitly (default privileges are revoked).
+- New tables: enable RLS and grant anon/authenticated explicitly (their default privileges are revoked). service_role gets DML on new tables and sequences through default privileges (migration 0021, D-026); new Supabase projects no longer grant it by themselves.
 - Inngest steps return only ids/flags: never resume text or PII (Inngest stores step results).
 - Large AI schemas use `structured: "prompt"` on the route (D-010).
 - Tailored resumes: the model never writes headers/dates/companies; every version passes `checkProvenance()`; downloads 409 while anything is unverified.

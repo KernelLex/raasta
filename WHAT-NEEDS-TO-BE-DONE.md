@@ -7,33 +7,27 @@ Do them roughly in this order. Tick each box when done.
 ---
 
 ## 1. Keys, database and the Vercel deploy
-- [x] Vercel project `raasta` created and linked (account tfthushaar). Region Mumbai, next to the database.
-- [x] `GROQ_API_KEY` set on Vercel (the harvester's free AI).
-- [ ] Put these in `.env.local` (one per line, `NAME=value`). Supabase keys are in Supabase → Project Settings → API Keys:
-  - `NEXT_PUBLIC_SUPABASE_URL` (`https://ourxrqurpqpctmkakcsc.supabase.co`), `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`
-  - `EMBED_FUNCTION_SECRET` (the secret your Supabase `embed` function checks)
-  - `ANTHROPIC_API_KEY` (use the **new** key from step 7)
-  - `ADMIN_EMAILS` (your email, so you get the admin dashboard)
-  - `SUPABASE_DB_PASSWORD` (to push the database changes)
-- [ ] Then ask Claude to "push the migration and deploy". That copies the keys to Vercel (never printed), pushes `supabase/migrations/20261128000020_harvester.sql`, deploys, and sets `APP_URL` to the site's `*.vercel.app` address.
-- [ ] Open the site and check that sign-in works.
+- [x] Live at **https://raasta-silk.vercel.app** (Vercel project `raasta`, account tfthushaar, region Tokyo next to the database).
+- [x] Supabase project `vpozexaliiangcgrrlim` (Tokyo): all migrations pushed, the `embed` function deployed with its secret, Site URL and redirect URLs set to the site.
+- [x] On Vercel: Supabase URL and keys, `ANTHROPIC_API_KEY`, `GROQ_API_KEY`, `EMBED_FUNCTION_SECRET`, `APP_URL`, `HARVESTER_USER_AGENT`.
+- [x] Claude runs on Haiku only (D-025).
+- [ ] `ADMIN_EMAILS`: put `ADMIN_EMAILS=first@example.com,second@example.com` (the real sign-in emails) in `.env.local`, then ask Claude to sync it to Vercel and redeploy.
+- [ ] Open the site and check that sign-up and sign-in work.
 
 ## 2. Inngest (background work)
-Inngest runs resume reading, tailoring, the nightly job crawl, the daily email and the harvester.
-- [ ] Easiest: Vercel → the `raasta` project → Integrations → add **Inngest**. It sets `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY` and syncs on every deploy. (Or create an app at inngest.com, copy both keys into Vercel, and point it at `https://<vercel url>/api/inngest`.)
+Inngest runs resume reading, tailoring, the nightly job crawl, the daily email and the harvester. Until it's added, `/api/inngest` returns 500 and uploads won't be processed.
+- [ ] Easiest: Vercel → the `raasta` project → Integrations → add **Inngest**. It sets `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY` and syncs on every deploy. (Or create an app at inngest.com, copy both keys into Vercel, and point it at `https://raasta-silk.vercel.app/api/inngest`.) Then redeploy.
 - [ ] Check that the scheduled jobs appear: harvester every 30 min, crawl (2 am), harvester daily (3:30 am), extraction (4 am), skill demand (5 am), daily email (8 am). All times IST.
 
 ## 3. Supabase email settings
-- [ ] Supabase → Authentication → URL Configuration:
-  - Site URL: `https://<vercel url>`
-  - Redirect URLs: add `https://<vercel url>/callback`
-- [ ] Supabase → Authentication → Email Templates. In **Confirm signup** and **Magic link**, change the link to:
+- [x] Site URL and redirect URLs (done by Claude through the Supabase API).
+- [ ] Email templates can't be changed on the free plan with Supabase's own sender. The default link works (DECISIONS.md D-023). Once custom SMTP is set up (Resend, step 5), change the link in **Confirm signup** and **Magic link** to:
   `{{ .SiteURL }}/callback?token_hash={{ .TokenHash }}&type=email`
-- [ ] Custom SMTP (Resend, step 5) once you have a domain. Until then Supabase only emails people on your Supabase team.
+- [ ] Until custom SMTP: Supabase only emails members of your Supabase organization. To let someone else in, invite them to the organization, or create their account in Supabase → Authentication → Users → Add user, with "Auto Confirm User" ticked.
 
 ## 4. Google sign-in
 - [ ] In Google Cloud Console, create an **OAuth client** of type Web application.
-- [ ] Add this redirect URI: `https://ourxrqurpqpctmkakcsc.supabase.co/auth/v1/callback`
+- [ ] Add this redirect URI: `https://vpozexaliiangcgrrlim.supabase.co/auth/v1/callback`
 - [ ] Copy the Client ID and Client Secret into Supabase → Authentication → Providers → Google, and turn it on.
 - [ ] Set `NEXT_PUBLIC_GOOGLE_SIGNIN=true` on Vercel and deploy again.
 
@@ -50,6 +44,11 @@ Used for the optional daily "new jobs for you" email and for sign-up emails.
 - [ ] console.anthropic.com → Settings → Limits: set a **$10 monthly limit** (the app already stops itself at $10).
 - [ ] **Create a new Anthropic API key and delete the old one** (it was pasted in chat).
 - [ ] **Groq:** the key was pasted in chat too. Create a new one at console.groq.com, delete the old one, and replace `GROQ_API_KEY` in `.env.local` and on Vercel.
+- [ ] **Also pasted in chat on 2026-11-29, so replace each one:**
+  - the new Claude key (step 7 again)
+  - the Supabase **secret key** (Project Settings → API Keys: create a new secret key, delete the old one, update `SUPABASE_SECRET_KEY` in `.env.local` and on Vercel)
+  - the **database password** (Project Settings → Database → Reset password; update `SUPABASE_DB_PASSWORD` in `.env.local`)
+  - the Supabase **access token** (supabase.com/dashboard/account/tokens: revoke it once setup is finished; it expires in 7 days anyway).
 
 ## 8. Chrome Web Store account ($5)
 - [ ] Register as a Chrome Web Store developer (one-time $5 fee).

@@ -88,7 +88,7 @@ describe("runAI", () => {
     const res = await runPing("hello", "user-1", deps, "ping_grok");
     expect(res.provider).toBe("anthropic");
     expect(xai).not.toHaveBeenCalled();
-    expect(resolveRoutes("recruiter_critique", { xaiEnabled: false }).map((r) => r.model)).toEqual([MODELS.sonnet]);
+    expect(resolveRoutes("recruiter_critique", { xaiEnabled: false }).map((r) => r.model)).toEqual([MODELS.haiku]);
   });
 });
 

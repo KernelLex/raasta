@@ -1,13 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { computeCostUsd, isFreeTask, UnknownModelPriceError } from "@/lib/ai/cost";
-import { MODELS, ROUTES } from "@/lib/ai/router";
+import { allRoutes, MODELS, ROUTES } from "@/lib/ai/router";
 import { emptyUsage } from "@/lib/ai/types";
 
 const usage = (u: Partial<ReturnType<typeof emptyUsage>>) => ({ ...emptyUsage(), ...u });
 
 describe("computeCostUsd", () => {
-  it("prices Sonnet input and output per 1M tokens", () => {
-    expect(computeCostUsd("anthropic", MODELS.sonnet, usage({ inputTokens: 1_000_000, outputTokens: 100_000 }))).toBeCloseTo(3, 6);
+  it("prices input and output per 1M tokens", () => {
+    // 50k*0.1 + 10k*0.5 per 1M (below the 100K long-context tier)
+    expect(computeCostUsd("anthropic", MODELS.haiku, usage({ inputTokens: 50_000, outputTokens: 10_000 }))).toBeCloseTo(0.01, 9);
+  });
+
+  it("routes every Claude task to Haiku and nothing else (owner rule, D-025)", () => {
+    const claude = Object.keys(ROUTES).flatMap((task) => allRoutes(task) ?? []).filter((r) => r.provider === "anthropic");
+    expect(claude.length).toBeGreaterThan(20);
+    expect([...new Set(claude.map((r) => r.model))]).toEqual([MODELS.haiku]);
   });
 
   it("prices Haiku, including cache reads and writes", () => {
@@ -22,7 +29,7 @@ describe("computeCostUsd", () => {
   });
 
   it("adds $0.01 per Claude web search and $0.005 per Grok post", () => {
-    expect(computeCostUsd("anthropic", MODELS.sonnet, usage({ webSearches: 3 }))).toBeCloseTo(0.03, 9);
+    expect(computeCostUsd("anthropic", MODELS.haiku, usage({ webSearches: 3 }))).toBeCloseTo(0.03, 9);
     expect(computeCostUsd("xai", MODELS.grok, usage({ xPosts: 10, webSearches: 2 }))).toBeCloseTo(0.06, 9);
   });
 

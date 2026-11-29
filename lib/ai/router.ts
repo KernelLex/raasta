@@ -1,8 +1,10 @@
 import type { ModelRoute, RouteConfig } from "./types";
 
-/** Model IDs live here and nowhere else (BUILD.md §20). Verified against the Models API on 2026-11-28. */
+/**
+ * Model IDs live here and nowhere else (BUILD.md §20). Verified against the Models API on 2026-11-28.
+ * Claude is Haiku only (owner decision, DECISIONS.md D-025): there is deliberately no Sonnet or Opus entry.
+ */
 export const MODELS = {
-  sonnet: "claude-sonnet-5-5",
   haiku: "claude-haiku-5-5",
   grok: "grok-4.3",
   grokFallback: "grok-4.7",
@@ -11,13 +13,6 @@ export const MODELS = {
   groqLarge: "openai/gpt-oss-120b",
 } as const;
 
-const sonnet = (maxTokens: number, extra: Partial<ModelRoute> = {}): ModelRoute => ({
-  provider: "anthropic",
-  model: MODELS.sonnet,
-  maxTokens,
-  effort: "medium",
-  ...extra,
-});
 const haiku = (maxTokens: number, extra: Partial<ModelRoute> = {}): ModelRoute => ({
   provider: "anthropic",
   model: MODELS.haiku,
@@ -25,6 +20,9 @@ const haiku = (maxTokens: number, extra: Partial<ModelRoute> = {}): ModelRoute =
   effort: "low",
   ...extra,
 });
+/** The heavier tasks (long structured output, writing) that used to run on Sonnet: Haiku at medium effort (D-025). */
+const careful = (maxTokens: number, extra: Partial<ModelRoute> = {}): ModelRoute =>
+  haiku(maxTokens, { effort: "medium", ...extra });
 const grok = (maxTokens: number, extra: Partial<ModelRoute> = {}): ModelRoute => ({
   provider: "xai",
   model: MODELS.grok,
@@ -43,16 +41,16 @@ export const ROUTES = {
   ping: haiku(512),
   ping_grok: { ...grok(512), fallback: haiku(512) },
 
-  parse_resume: sonnet(16_000, { structured: "prompt" }),
+  parse_resume: careful(16_000, { structured: "prompt" }),
   missing_info_suggest: haiku(2_000),
-  resume_score_rubric: sonnet(4_000),
-  career_fit: sonnet(8_000),
+  resume_score_rubric: careful(4_000),
+  career_fit: careful(8_000),
   jd_extract: haiku(4_000),
   skill_normalize: haiku(2_000),
-  tailor_resume: sonnet(16_000, { structured: "prompt" }),
-  trim_to_one_page: sonnet(12_000, { structured: "prompt" }),
-  recruiter_critique: { ...grok(4_000), fallback: sonnet(4_000) },
-  apply_critique_fixes: sonnet(16_000, { structured: "prompt" }),
+  tailor_resume: careful(16_000, { structured: "prompt" }),
+  trim_to_one_page: careful(12_000, { structured: "prompt" }),
+  recruiter_critique: { ...grok(4_000), fallback: careful(4_000) },
+  apply_critique_fixes: careful(16_000, { structured: "prompt" }),
   job_match_explain: haiku(1_500),
   market_pulse: {
     ...grok(4_000, { tools: ["web_search", "x_search"], maxToolUses: 3 }),
@@ -64,9 +62,9 @@ export const ROUTES = {
   external_job_fetch: haiku(8_000, { tools: ["web_fetch"], maxToolUses: 2 }),
   external_job_parse: haiku(8_000),
   application_answers: haiku(3_000, { effort: "medium" }),
-  cover_letter: sonnet(4_000),
-  cold_email: sonnet(2_000),
-  linkedin_note: sonnet(1_000),
+  cover_letter: careful(4_000),
+  cold_email: careful(2_000),
+  linkedin_note: careful(1_000),
   // Short and fully grounded (numbers are checked): Haiku is enough (D-019).
   salary_explain: haiku(1_000),
   salary_web_data: { ...grok(3_000, { tools: ["web_search"], maxToolUses: 3 }), fallback: haiku(6_000, { tools: ["web_search"], maxToolUses: 4, effort: "medium" }) },
@@ -75,12 +73,12 @@ export const ROUTES = {
     // Haiku + web search: a shared, cached brief for about 4¢ instead of ~15¢ (D-020).
     fallback: haiku(8_000, { tools: ["web_search"], maxToolUses: 4, effort: "medium" }),
   },
-  interview_prep: sonnet(10_000, { structured: "prompt" }),
+  interview_prep: careful(10_000, { structured: "prompt" }),
   // Fast, per-answer feedback; the better version is checked against the vault (D-020).
   interview_feedback: haiku(3_000, { effort: "medium" }),
   github_project_draft: haiku(2_000),
   form_answer: haiku(1_500),
-  form_answer_long: sonnet(3_000),
+  form_answer_long: careful(3_000),
   // Harvester (Phase 3b, D-024): Groq's free plan only, never a paid fallback. When the free allowance runs out
   // the posts wait for the next day. Matching a post to its official listing is deterministic (no AI).
   post_extract: { ...groq(MODELS.groqFast, 3_000), fallback: groq(MODELS.groqLarge, 3_000) },
