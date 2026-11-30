@@ -138,4 +138,37 @@ describe("prompt JSON mode (D-010)", () => {
     expect(res.output).toEqual({ ok: true, echo: "hi" });
     expect(rows.map((r) => [r.ok, r.error ?? null])).toEqual([[false, "invalid_json"], [true, null]]);
   });
+
+  it("repairs a small JSON slip instead of paying for a second attempt", async () => {
+    const { extractJson } = await import("@/lib/ai/json-schema");
+    expect(extractJson('{"bullet": "Led the "Campus Connect" app", "tech": ["Go", "SQL",],}')).toEqual({ bullet: 'Led the "Campus Connect" app', tech: ["Go", "SQL"] });
+
+    const { z } = await import("zod");
+    const { runAI } = await import("@/lib/ai/run");
+    const provider: ProviderCall = async (route) => ({ text: '{"ok": true, "echo": "a "quoted" word",}', model: route.model, usage: okUsage, stopReason: "end_turn" });
+    const { deps, rows } = makeDeps({ anthropic: provider });
+    const res = await runAI(
+      { task: "parse_resume", userId: "u1", schema: z.object({ ok: z.boolean(), echo: z.string() }), request: { system: "s", messages: [{ role: "user", content: "x" }] } },
+      deps,
+    );
+    expect(res.output).toEqual({ ok: true, echo: 'a "quoted" word' });
+    expect(rows.map((r) => [r.ok, r.error ?? null])).toEqual([[true, null]]);
+  });
+
+  it("never repairs a reply that was cut off at the token limit: retries instead", async () => {
+    const { z } = await import("zod");
+    const { runAI } = await import("@/lib/ai/run");
+    const replies = [
+      { text: '{"ok": true, "echo": "hi"}', stopReason: "max_tokens" },
+      { text: '{"ok": true, "echo": "complete"}', stopReason: "end_turn" },
+    ];
+    const provider: ProviderCall = async (route) => ({ ...replies.shift()!, model: route.model, usage: okUsage });
+    const { deps, rows } = makeDeps({ anthropic: provider });
+    const res = await runAI(
+      { task: "parse_resume", userId: "u1", schema: z.object({ ok: z.boolean(), echo: z.string() }), request: { system: "s", messages: [{ role: "user", content: "x" }] } },
+      deps,
+    );
+    expect(res.output).toEqual({ ok: true, echo: "complete" });
+    expect(rows.map((r) => [r.ok, r.error ?? null])).toEqual([[false, "truncated"], [true, null]]);
+  });
 });

@@ -1,3 +1,4 @@
+import { jsonrepair } from "jsonrepair";
 import { z } from "zod";
 
 /** JSON Schema for a zod schema with every object closed and every property required. */
@@ -71,5 +72,13 @@ export function extractJson(text: string): unknown {
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
   if (start === -1 || end <= start) throw new SyntaxError("no JSON object in reply");
-  return JSON.parse(text.slice(start, end + 1));
+  const raw = text.slice(start, end + 1);
+  try {
+    return JSON.parse(raw);
+  } catch {
+    // Long replies sometimes carry one small slip (an unescaped quote, a trailing comma). Repairing it is far
+    // cheaper than a whole new attempt (a long resume takes ~20 s). runAI still validates the result against the
+    // zod schema, and never repairs a reply that was cut off. Throws if it is beyond repair (runAI then retries).
+    return JSON.parse(jsonrepair(raw));
+  }
 }

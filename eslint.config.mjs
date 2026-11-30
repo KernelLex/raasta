@@ -20,6 +20,12 @@ const eslintConfig = defineConfig([
     "extension/.wxt/**",
     "extension/.output/**",
   ]),
+  // Report build scripts (CS3995 report, logbook, slides) are plain Node CommonJS run by hand, not app code.
+  {
+    files: ["report/build/**/*.js"],
+    languageOptions: { sourceType: "commonjs" },
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
 ]);
 
 export default eslintConfig;

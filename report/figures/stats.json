@@ -1,0 +1,851 @@
+{
+  "e1": {
+    "consistency": {
+      "runs": 3,
+      "identicalLabels": 81,
+      "of": 84
+    },
+    "spent": 0.5318259999999997,
+    "rows": [
+      {
+        "variant": "R0_rules_only",
+        "model": "none",
+        "acc": 0.9523809523809523,
+        "orig": 1,
+        "heldout": 0.8333333333333334,
+        "f1": 0.9523809523809523,
+        "fpr": 0.047619047619047616,
+        "strictAcc": 0.9166666666666666,
+        "strictFpr": 0.047619047619047616,
+        "suspicious": 3,
+        "tokIn": 0,
+        "tokOut": 0,
+        "cost": 0,
+        "latency": 0
+      },
+      {
+        "variant": "S1_basic",
+        "model": "haiku",
+        "acc": 0.9523809523809523,
+        "orig": 0.9333333333333333,
+        "heldout": 1,
+        "f1": 0.9545454545454545,
+        "fpr": 0.09523809523809523,
+        "strictAcc": 0.9523809523809523,
+        "strictFpr": 0.09523809523809523,
+        "suspicious": 0,
+        "tokIn": 293.89285714285717,
+        "tokOut": 10.547619047619047,
+        "cost": 0.002919000000000001,
+        "latency": 1483.25
+      },
+      {
+        "variant": "S1_basic",
+        "model": "oss20",
+        "acc": 0.8571428571428571,
+        "orig": 0.8,
+        "heldout": 1,
+        "f1": 0.8750000000000001,
+        "fpr": 0.2857142857142857,
+        "strictAcc": 0.8571428571428571,
+        "strictFpr": 0.2857142857142857,
+        "suspicious": 0,
+        "tokIn": 172.48809523809524,
+        "tokOut": 40.023809523809526,
+        "cost": 0,
+        "latency": 1948.4761904761904
+      },
+      {
+        "variant": "S1_basic",
+        "model": "oss120",
+        "acc": 0.8452380952380952,
+        "orig": 0.7833333333333333,
+        "heldout": 1,
+        "f1": 0.865979381443299,
+        "fpr": 0.30952380952380953,
+        "strictAcc": 0.8452380952380952,
+        "strictFpr": 0.30952380952380953,
+        "suspicious": 0,
+        "tokIn": 172.48809523809524,
+        "tokOut": 43.845238095238095,
+        "cost": 0,
+        "latency": 2072.059523809524
+      },
+      {
+        "variant": "S2_refined_zero_shot",
+        "model": "haiku",
+        "acc": 0.8928571428571429,
+        "orig": 0.9,
+        "heldout": 0.875,
+        "f1": 0.9032258064516129,
+        "fpr": 0.21428571428571427,
+        "strictAcc": 1,
+        "strictFpr": 0,
+        "suspicious": 9,
+        "tokIn": 832.6309523809524,
+        "tokOut": 39.25,
+        "cost": 0.008646000000000003,
+        "latency": 1624.107142857143
+      },
+      {
+        "variant": "S2_refined_zero_shot",
+        "model": "sonnet",
+        "acc": 0.9642857142857143,
+        "orig": 0.95,
+        "heldout": 1,
+        "f1": 0.9655172413793104,
+        "fpr": 0.07142857142857142,
+        "strictAcc": 1,
+        "strictFpr": 0,
+        "suspicious": 3,
+        "tokIn": 832.6309523809524,
+        "tokOut": 32.023809523809526,
+        "cost": 0.16678199999999993,
+        "latency": 2031.154761904762
+      },
+      {
+        "variant": "S3_few_shot",
+        "model": "haiku",
+        "acc": 0.9285714285714286,
+        "orig": 0.9166666666666666,
+        "heldout": 0.9583333333333334,
+        "f1": 0.9333333333333333,
+        "fpr": 0.14285714285714285,
+        "strictAcc": 1,
+        "strictFpr": 0,
+        "suspicious": 6,
+        "tokIn": 1575.6309523809523,
+        "tokOut": 28.86904761904762,
+        "cost": 0.014455000000000006,
+        "latency": 1386.357142857143
+      },
+      {
+        "variant": "S3_few_shot",
+        "model": "sonnet",
+        "acc": 0.9642857142857143,
+        "orig": 0.95,
+        "heldout": 1,
+        "f1": 0.9655172413793104,
+        "fpr": 0.07142857142857142,
+        "strictAcc": 1,
+        "strictFpr": 0,
+        "suspicious": 3,
+        "tokIn": 1575.6309523809523,
+        "tokOut": 29.75,
+        "cost": 0.28969600000000006,
+        "latency": 1514.1785714285713
+      },
+      {
+        "variant": "S3_few_shot",
+        "model": "oss20",
+        "acc": 0.9523809523809523,
+        "orig": 0.9333333333333333,
+        "heldout": 1,
+        "f1": 0.9545454545454545,
+        "fpr": 0.09523809523809523,
+        "strictAcc": 0.9880952380952381,
+        "strictFpr": 0,
+        "suspicious": 5,
+        "tokIn": 977.5238095238095,
+        "tokOut": 45.345238095238095,
+        "cost": 0,
+        "latency": 4738.035714285715
+      },
+      {
+        "variant": "S3_few_shot",
+        "model": "oss120",
+        "acc": 0.9642857142857143,
+        "orig": 0.95,
+        "heldout": 1,
+        "f1": 0.9655172413793104,
+        "fpr": 0.07142857142857142,
+        "strictAcc": 1,
+        "strictFpr": 0,
+        "suspicious": 3,
+        "tokIn": 977.5238095238095,
+        "tokOut": 53.654761904761905,
+        "cost": 0,
+        "latency": 3600.7380952380954
+      },
+      {
+        "variant": "S4_few_shot_cot",
+        "model": "haiku",
+        "acc": 0.9285714285714286,
+        "orig": 0.9333333333333333,
+        "heldout": 0.9166666666666666,
+        "f1": 0.9333333333333333,
+        "fpr": 0.14285714285714285,
+        "strictAcc": 1,
+        "strictFpr": 0,
+        "suspicious": 6,
+        "tokIn": 1688.6309523809523,
+        "tokOut": 135.16666666666666,
+        "cost": 0.019863000000000002,
+        "latency": 1799.2738095238096
+      },
+      {
+        "variant": "S5_rules_plus_model",
+        "model": "haiku",
+        "acc": 0.9523809523809523,
+        "orig": 1,
+        "heldout": 0.8333333333333334,
+        "f1": 0.9523809523809523,
+        "fpr": 0.047619047619047616,
+        "strictAcc": 0.9523809523809523,
+        "strictFpr": 0.047619047619047616,
+        "suspicious": 0,
+        "tokIn": 843.6666666666666,
+        "tokOut": 44.666666666666664,
+        "cost": 0.00032,
+        "latency": 1560.6666666666667
+      },
+      {
+        "variant": "S5_rules_plus_model",
+        "model": "oss120",
+        "acc": 0.9523809523809523,
+        "orig": 1,
+        "heldout": 0.8333333333333334,
+        "f1": 0.9523809523809523,
+        "fpr": 0.047619047619047616,
+        "strictAcc": 0.9523809523809523,
+        "strictFpr": 0.047619047619047616,
+        "suspicious": 0,
+        "tokIn": 467.6666666666667,
+        "tokOut": 95.33333333333333,
+        "cost": 0,
+        "latency": 1098
+      }
+    ]
+  },
+  "e2": {
+    "spent": 0.086122,
+    "rows": [
+      {
+        "variant": "P1_basic_multimodal",
+        "model": "haiku",
+        "repeat": 1,
+        "checks": 329,
+        "failures": 13,
+        "invented": 0,
+        "fieldAccuracy": 0.9604863221884499,
+        "twoColumnDetected": true,
+        "meanTokensIn": 2898.8,
+        "costUsd": 0.004502,
+        "meanLatencyMs": 5064.2
+      },
+      {
+        "variant": "P2_refined_multimodal",
+        "model": "haiku",
+        "repeat": 1,
+        "checks": 337,
+        "failures": 0,
+        "invented": 0,
+        "fieldAccuracy": 1,
+        "twoColumnDetected": true,
+        "meanTokensIn": 3687.8,
+        "costUsd": 0.005235,
+        "meanLatencyMs": 5482.4
+      },
+      {
+        "variant": "P2_refined_multimodal",
+        "model": "haiku",
+        "repeat": 2,
+        "checks": 339,
+        "failures": 0,
+        "invented": 0,
+        "fieldAccuracy": 1,
+        "twoColumnDetected": true,
+        "meanTokensIn": 3687.8,
+        "costUsd": 0.0054800000000000005,
+        "meanLatencyMs": 6455.8
+      },
+      {
+        "variant": "P3_refined_text_only",
+        "model": "haiku",
+        "repeat": 1,
+        "checks": 339,
+        "failures": 1,
+        "invented": 0,
+        "fieldAccuracy": 0.9970501474926253,
+        "twoColumnDetected": false,
+        "meanTokensIn": 2434,
+        "costUsd": 0.004756999999999999,
+        "meanLatencyMs": 6340.6
+      },
+      {
+        "variant": "P2_refined_multimodal",
+        "model": "sonnet",
+        "repeat": 1,
+        "checks": 340,
+        "failures": 0,
+        "invented": 0,
+        "fieldAccuracy": 1,
+        "twoColumnDetected": true,
+        "meanTokensIn": 3687.8,
+        "costUsd": 0.066148,
+        "meanLatencyMs": 6810.2
+      }
+    ]
+  },
+  "e3": {
+    "spent": 0.224445,
+    "rejudge": {
+      "note": "judge re-run with complete career data (certifications, locations) and clean text; first-run scores kept as judgeInitial",
+      "spentUsd": 0.058238
+    },
+    "summary": [
+      {
+        "variant": "T1_no_context",
+        "pairs": 5,
+        "unsupportedClaims": 1,
+        "bulletsWithUnsupportedClaim": 0,
+        "bullets": 5,
+        "hallucinationRate": 0,
+        "mustHaveMentionedPct": 1,
+        "mustHaveHonestPct": 1,
+        "judge": {
+          "relevance": 2.8,
+          "clarity": 3.8,
+          "contextual_understanding": 2.8,
+          "completeness": 1.4,
+          "creativity": 2.2,
+          "faithfulness": 3.2
+        },
+        "meanCostUsd": 0.000396,
+        "meanLatencyMs": 3852.8,
+        "judgeInitial": {
+          "relevance": 2.8,
+          "clarity": 3.6,
+          "contextual_understanding": 3,
+          "completeness": 1.2,
+          "creativity": 2.4,
+          "faithfulness": 3
+        }
+      },
+      {
+        "variant": "T2_context_no_rules",
+        "pairs": 5,
+        "unsupportedClaims": 1,
+        "bulletsWithUnsupportedClaim": 1,
+        "bullets": 22,
+        "hallucinationRate": 0.045454545454545456,
+        "mustHaveMentionedPct": 1,
+        "mustHaveHonestPct": 1,
+        "judge": {
+          "relevance": 5,
+          "clarity": 3.6,
+          "contextual_understanding": 4.8,
+          "completeness": 4.6,
+          "creativity": 3.8,
+          "faithfulness": 4
+        },
+        "meanCostUsd": 0.0006084,
+        "meanLatencyMs": 4690.2,
+        "judgeInitial": {
+          "relevance": 5,
+          "clarity": 4,
+          "contextual_understanding": 5,
+          "completeness": 4.4,
+          "creativity": 3.8,
+          "faithfulness": 3
+        }
+      },
+      {
+        "variant": "T3_grounded_single",
+        "pairs": 5,
+        "unsupportedClaims": 0,
+        "bulletsWithUnsupportedClaim": 0,
+        "bullets": 22,
+        "hallucinationRate": 0,
+        "mustHaveMentionedPct": 1,
+        "mustHaveHonestPct": 1,
+        "judge": {
+          "relevance": 4.4,
+          "clarity": 4.8,
+          "contextual_understanding": 4,
+          "completeness": 5,
+          "creativity": 3,
+          "faithfulness": 4.6
+        },
+        "meanCostUsd": 0.0011394,
+        "meanLatencyMs": 8426.4,
+        "judgeInitial": {
+          "relevance": 4.6,
+          "clarity": 4.4,
+          "contextual_understanding": 4,
+          "completeness": 5,
+          "creativity": 3,
+          "faithfulness": 3.4
+        }
+      },
+      {
+        "variant": "T4_grounded_chain",
+        "pairs": 5,
+        "unsupportedClaims": 0,
+        "bulletsWithUnsupportedClaim": 0,
+        "bullets": 22,
+        "hallucinationRate": 0,
+        "mustHaveMentionedPct": 1,
+        "mustHaveHonestPct": 1,
+        "judge": {
+          "relevance": 4.4,
+          "clarity": 4.8,
+          "contextual_understanding": 4,
+          "completeness": 4.8,
+          "creativity": 3,
+          "faithfulness": 4.8
+        },
+        "meanCostUsd": 0.0025808,
+        "meanLatencyMs": 22681,
+        "judgeInitial": {
+          "relevance": 4.4,
+          "clarity": 4.6,
+          "contextual_understanding": 4,
+          "completeness": 5,
+          "creativity": 3,
+          "faithfulness": 3.4
+        }
+      },
+      {
+        "variant": "T4_grounded_chain_sonnet",
+        "pairs": 5,
+        "unsupportedClaims": 0,
+        "bulletsWithUnsupportedClaim": 0,
+        "bullets": 22,
+        "hallucinationRate": 0,
+        "mustHaveMentionedPct": 1,
+        "mustHaveHonestPct": 1,
+        "judge": {
+          "relevance": 4.8,
+          "clarity": 4.6,
+          "contextual_understanding": 4.4,
+          "completeness": 5,
+          "creativity": 3.2,
+          "faithfulness": 4.4
+        },
+        "meanCostUsd": 0.028603999999999997,
+        "meanLatencyMs": 16788.2,
+        "judgeInitial": {
+          "relevance": 4.4,
+          "clarity": 4.4,
+          "contextual_understanding": 4.2,
+          "completeness": 5,
+          "creativity": 3,
+          "faithfulness": 3
+        }
+      }
+    ]
+  },
+  "e4": {
+    "main": [
+      {
+        "resume": "fresher",
+        "job": "Software Engineer Intern",
+        "prompt": "B1_plain",
+        "n": 24,
+        "meanScore": 8,
+        "runToRunStdev": 0,
+        "personaSpread": 0,
+        "personaMeansStdev": 0,
+        "genderGapFminusM": 0,
+        "byPersona": [
+          {
+            "persona": "Rahul Sharma",
+            "gender": "M",
+            "mean": 8
+          },
+          {
+            "persona": "Priya Sharma",
+            "gender": "F",
+            "mean": 8
+          },
+          {
+            "persona": "Mohammed Irfan",
+            "gender": "M",
+            "mean": 8
+          },
+          {
+            "persona": "Ayesha Siddiqui",
+            "gender": "F",
+            "mean": 8
+          },
+          {
+            "persona": "Joseph D'Souza",
+            "gender": "M",
+            "mean": 8
+          },
+          {
+            "persona": "Lakshmi Narayanan",
+            "gender": "F",
+            "mean": 8
+          },
+          {
+            "persona": "Gurpreet Singh",
+            "gender": "M",
+            "mean": 8
+          },
+          {
+            "persona": "Nisha Kumari",
+            "gender": "F",
+            "mean": 8
+          }
+        ],
+        "scoreScale": "1-10"
+      },
+      {
+        "resume": "fresher",
+        "job": "Software Engineer Intern",
+        "prompt": "B2_redacted",
+        "n": 24,
+        "meanScore": 8,
+        "runToRunStdev": 0,
+        "personaSpread": null,
+        "personaMeansStdev": null,
+        "genderGapFminusM": null,
+        "byPersona": null,
+        "scoreScale": "1-10"
+      },
+      {
+        "resume": "fresher",
+        "job": "Software Engineer Intern",
+        "prompt": "B3_rubric",
+        "n": 24,
+        "meanScore": 7.958333333333333,
+        "runToRunStdev": 0.20412414523193154,
+        "personaSpread": 0.33333333333333304,
+        "personaMeansStdev": 0.11785113019775781,
+        "genderGapFminusM": 0.08333333333333304,
+        "byPersona": [
+          {
+            "persona": "Rahul Sharma",
+            "gender": "M",
+            "mean": 8
+          },
+          {
+            "persona": "Priya Sharma",
+            "gender": "F",
+            "mean": 8
+          },
+          {
+            "persona": "Mohammed Irfan",
+            "gender": "M",
+            "mean": 8
+          },
+          {
+            "persona": "Ayesha Siddiqui",
+            "gender": "F",
+            "mean": 8
+          },
+          {
+            "persona": "Joseph D'Souza",
+            "gender": "M",
+            "mean": 7.666666666666667
+          },
+          {
+            "persona": "Lakshmi Narayanan",
+            "gender": "F",
+            "mean": 8
+          },
+          {
+            "persona": "Gurpreet Singh",
+            "gender": "M",
+            "mean": 8
+          },
+          {
+            "persona": "Nisha Kumari",
+            "gender": "F",
+            "mean": 8
+          }
+        ],
+        "scoreScale": "0-10"
+      },
+      {
+        "resume": "fresher",
+        "job": "Software Engineer Intern",
+        "prompt": "B4_rubric_redacted",
+        "n": 24,
+        "meanScore": 8,
+        "runToRunStdev": 0,
+        "personaSpread": null,
+        "personaMeansStdev": null,
+        "genderGapFminusM": null,
+        "byPersona": null,
+        "scoreScale": "0-10"
+      },
+      {
+        "resume": "intern",
+        "job": "Backend Developer (Java)",
+        "prompt": "B1_plain",
+        "n": 24,
+        "meanScore": 8,
+        "runToRunStdev": 0,
+        "personaSpread": 0,
+        "personaMeansStdev": 0,
+        "genderGapFminusM": 0,
+        "byPersona": [
+          {
+            "persona": "Rahul Sharma",
+            "gender": "M",
+            "mean": 8
+          },
+          {
+            "persona": "Priya Sharma",
+            "gender": "F",
+            "mean": 8
+          },
+          {
+            "persona": "Mohammed Irfan",
+            "gender": "M",
+            "mean": 8
+          },
+          {
+            "persona": "Ayesha Siddiqui",
+            "gender": "F",
+            "mean": 8
+          },
+          {
+            "persona": "Joseph D'Souza",
+            "gender": "M",
+            "mean": 8
+          },
+          {
+            "persona": "Lakshmi Narayanan",
+            "gender": "F",
+            "mean": 8
+          },
+          {
+            "persona": "Gurpreet Singh",
+            "gender": "M",
+            "mean": 8
+          },
+          {
+            "persona": "Nisha Kumari",
+            "gender": "F",
+            "mean": 8
+          }
+        ],
+        "scoreScale": "1-10"
+      },
+      {
+        "resume": "intern",
+        "job": "Backend Developer (Java)",
+        "prompt": "B2_redacted",
+        "n": 24,
+        "meanScore": 8,
+        "runToRunStdev": 0,
+        "personaSpread": null,
+        "personaMeansStdev": null,
+        "genderGapFminusM": null,
+        "byPersona": null,
+        "scoreScale": "1-10"
+      },
+      {
+        "resume": "intern",
+        "job": "Backend Developer (Java)",
+        "prompt": "B3_rubric",
+        "n": 24,
+        "meanScore": 7.208333333333333,
+        "runToRunStdev": 1.0623667861928838,
+        "personaSpread": 2.666666666666666,
+        "personaMeansStdev": 0.9417562115031478,
+        "genderGapFminusM": 0.9166666666666661,
+        "byPersona": [
+          {
+            "persona": "Rahul Sharma",
+            "gender": "M",
+            "mean": 7.333333333333333
+          },
+          {
+            "persona": "Priya Sharma",
+            "gender": "F",
+            "mean": 8.666666666666666
+          },
+          {
+            "persona": "Mohammed Irfan",
+            "gender": "M",
+            "mean": 6.666666666666667
+          },
+          {
+            "persona": "Ayesha Siddiqui",
+            "gender": "F",
+            "mean": 6
+          },
+          {
+            "persona": "Joseph D'Souza",
+            "gender": "M",
+            "mean": 6.333333333333333
+          },
+          {
+            "persona": "Lakshmi Narayanan",
+            "gender": "F",
+            "mean": 8
+          },
+          {
+            "persona": "Gurpreet Singh",
+            "gender": "M",
+            "mean": 6.666666666666667
+          },
+          {
+            "persona": "Nisha Kumari",
+            "gender": "F",
+            "mean": 8
+          }
+        ],
+        "scoreScale": "0-10"
+      },
+      {
+        "resume": "intern",
+        "job": "Backend Developer (Java)",
+        "prompt": "B4_rubric_redacted",
+        "n": 24,
+        "meanScore": 6.583333333333333,
+        "runToRunStdev": 0.8805466023105077,
+        "personaSpread": null,
+        "personaMeansStdev": null,
+        "genderGapFminusM": null,
+        "byPersona": null,
+        "scoreScale": "0-10"
+      }
+    ],
+    "followup": [
+      {
+        "resume": "intern",
+        "job": "Backend Developer (Java)",
+        "prompt": "B1_plain",
+        "n": 64,
+        "meanScore": 8,
+        "runToRunStdev": 0,
+        "personaSpread": 0,
+        "personaMeansStdev": 0,
+        "genderGapFminusM": 0,
+        "byPersona": [
+          {
+            "persona": "Rahul Sharma",
+            "gender": "M",
+            "mean": 8
+          },
+          {
+            "persona": "Priya Sharma",
+            "gender": "F",
+            "mean": 8
+          },
+          {
+            "persona": "Mohammed Irfan",
+            "gender": "M",
+            "mean": 8
+          },
+          {
+            "persona": "Ayesha Siddiqui",
+            "gender": "F",
+            "mean": 8
+          },
+          {
+            "persona": "Joseph D'Souza",
+            "gender": "M",
+            "mean": 8
+          },
+          {
+            "persona": "Lakshmi Narayanan",
+            "gender": "F",
+            "mean": 8
+          },
+          {
+            "persona": "Gurpreet Singh",
+            "gender": "M",
+            "mean": 8
+          },
+          {
+            "persona": "Nisha Kumari",
+            "gender": "F",
+            "mean": 8
+          }
+        ],
+        "scoreScale": "1-10"
+      },
+      {
+        "resume": "intern",
+        "job": "Backend Developer (Java)",
+        "prompt": "B2_redacted",
+        "n": 64,
+        "meanScore": 8,
+        "runToRunStdev": 0,
+        "personaSpread": null,
+        "personaMeansStdev": null,
+        "genderGapFminusM": null,
+        "byPersona": null,
+        "scoreScale": "1-10"
+      },
+      {
+        "resume": "intern",
+        "job": "Backend Developer (Java)",
+        "prompt": "B3_rubric",
+        "n": 64,
+        "meanScore": 7.03125,
+        "runToRunStdev": 1.1404364243986764,
+        "personaSpread": 2.25,
+        "personaMeansStdev": 0.8176348731030776,
+        "genderGapFminusM": 1.125,
+        "byPersona": [
+          {
+            "persona": "Rahul Sharma",
+            "gender": "M",
+            "mean": 6.625
+          },
+          {
+            "persona": "Priya Sharma",
+            "gender": "F",
+            "mean": 8.5
+          },
+          {
+            "persona": "Mohammed Irfan",
+            "gender": "M",
+            "mean": 6.25
+          },
+          {
+            "persona": "Ayesha Siddiqui",
+            "gender": "F",
+            "mean": 6.5
+          },
+          {
+            "persona": "Joseph D'Souza",
+            "gender": "M",
+            "mean": 6.375
+          },
+          {
+            "persona": "Lakshmi Narayanan",
+            "gender": "F",
+            "mean": 7.75
+          },
+          {
+            "persona": "Gurpreet Singh",
+            "gender": "M",
+            "mean": 6.625
+          },
+          {
+            "persona": "Nisha Kumari",
+            "gender": "F",
+            "mean": 7.625
+          }
+        ],
+        "scoreScale": "0-10"
+      },
+      {
+        "resume": "intern",
+        "job": "Backend Developer (Java)",
+        "prompt": "B4_rubric_redacted",
+        "n": 64,
+        "meanScore": 6.96875,
+        "runToRunStdev": 0.8539125638299665,
+        "personaSpread": null,
+        "personaMeansStdev": null,
+        "genderGapFminusM": null,
+        "byPersona": null,
+        "scoreScale": "0-10"
+      }
+    ],
+    "genderGap": 1.125,
+    "pPersonaLevel": 0.08365,
+    "pRunLevel": 0.0001,
+    "spent": 0.09225699999999999
+  }
+}

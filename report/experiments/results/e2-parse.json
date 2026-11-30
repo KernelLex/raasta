@@ -1,0 +1,2573 @@
+{
+  "budgetSpentUsd": 0.086122,
+  "summary": [
+    {
+      "variant": "P1_basic_multimodal",
+      "model": "haiku",
+      "repeat": 1,
+      "resumes": 5,
+      "errors": 0,
+      "checks": 329,
+      "failures": 13,
+      "invented": 0,
+      "fieldAccuracy": 0.9604863221884499,
+      "twoColumnDetected": true,
+      "meanTokensIn": 2898.8,
+      "meanTokensOut": 1221.2,
+      "costUsd": 0.004502,
+      "meanLatencyMs": 5064.2
+    },
+    {
+      "variant": "P2_refined_multimodal",
+      "model": "haiku",
+      "repeat": 1,
+      "resumes": 5,
+      "errors": 0,
+      "checks": 337,
+      "failures": 0,
+      "invented": 0,
+      "fieldAccuracy": 1,
+      "twoColumnDetected": true,
+      "meanTokensIn": 3687.8,
+      "meanTokensOut": 1356.4,
+      "costUsd": 0.005235,
+      "meanLatencyMs": 5482.4
+    },
+    {
+      "variant": "P2_refined_multimodal",
+      "model": "haiku",
+      "repeat": 2,
+      "resumes": 5,
+      "errors": 0,
+      "checks": 339,
+      "failures": 0,
+      "invented": 0,
+      "fieldAccuracy": 1,
+      "twoColumnDetected": true,
+      "meanTokensIn": 3687.8,
+      "meanTokensOut": 1454.6,
+      "costUsd": 0.0054800000000000005,
+      "meanLatencyMs": 6455.8
+    },
+    {
+      "variant": "P3_refined_text_only",
+      "model": "haiku",
+      "repeat": 1,
+      "resumes": 5,
+      "errors": 0,
+      "checks": 339,
+      "failures": 1,
+      "invented": 0,
+      "fieldAccuracy": 0.9970501474926253,
+      "twoColumnDetected": false,
+      "meanTokensIn": 2434,
+      "meanTokensOut": 1416.4,
+      "costUsd": 0.004756999999999999,
+      "meanLatencyMs": 6340.6
+    },
+    {
+      "variant": "P2_refined_multimodal",
+      "model": "sonnet",
+      "repeat": 1,
+      "resumes": 5,
+      "errors": 0,
+      "checks": 340,
+      "failures": 0,
+      "invented": 0,
+      "fieldAccuracy": 1,
+      "twoColumnDetected": true,
+      "meanTokensIn": 3687.8,
+      "meanTokensOut": 585.4,
+      "costUsd": 0.066148,
+      "meanLatencyMs": 6810.2
+    }
+  ],
+  "runs": [
+    {
+      "variant": "P1_basic_multimodal",
+      "model": "haiku",
+      "repeat": 1,
+      "items": [
+        {
+          "fixture": "fresher",
+          "layout": "single",
+          "kind": "pdf",
+          "variant": "P1_basic_multimodal",
+          "checks": 68,
+          "failures": [
+            "proj[0].start: got \"\", want \"2025-01\"",
+            "proj[0].end: got \"\", want \"2025-03\""
+          ],
+          "invented": [],
+          "accuracy": 0.9705882352941176,
+          "multiColumnDetected": false,
+          "tokensIn": 3219,
+          "tokensOut": 1297,
+          "cost": 0.00097,
+          "latencyMs": 5314,
+          "parsed": {
+            "basics": {
+              "full_name": "Ananya Iyer",
+              "email": "ananya.iyer.dev@example.com",
+              "phone": "+91 98765 43210",
+              "location": "Chennai, Tamil Nadu",
+              "headline": "",
+              "summary": "",
+              "links": [
+                {
+                  "label": "GitHub",
+                  "url": "github.com/ananya-iyer-dev"
+                }
+              ]
+            },
+            "experiences": [],
+            "projects": [
+              {
+                "name": "Campus Lost & Found",
+                "url": "",
+                "repo_url": "",
+                "tech": [
+                  "React",
+                  "Node.js",
+                  "MongoDB"
+                ],
+                "start": "Jan 2025",
+                "end": "Mar 2025",
+                "description": "",
+                "bullets": [
+                  "Built a web app where students post and claim lost items, used by 300+ students in the first month.",
+                  "Added image upload and email alerts with Node.js and MongoDB."
+                ]
+              },
+              {
+                "name": "Bus Route Planner",
+                "url": "",
+                "repo_url": "",
+                "tech": [
+                  "Python",
+                  "Flask"
+                ],
+                "start": "2024",
+                "end": "2024",
+                "description": "",
+                "bullets": [
+                  "Designed a route planner for 12 college bus routes using Dijkstra's algorithm."
+                ]
+              }
+            ],
+            "education": [
+              {
+                "institution": "Sri Venkateswara College of Engineering",
+                "degree": "B.E.",
+                "field": "Computer Science and Engineering",
+                "start": "2022",
+                "end": "2026",
+                "grade": "CGPA 8.4/10",
+                "details": ""
+              }
+            ],
+            "certifications": [],
+            "achievements": [
+              {
+                "text": "Finalist, Smart India Hackathon 2024",
+                "date": "2024",
+                "url": ""
+              }
+            ],
+            "skills": [
+              "Java",
+              "Python",
+              "JavaScript",
+              "React",
+              "Node.js",
+              "MongoDB",
+              "SQL",
+              "Git"
+            ],
+            "parseability": {
+              "multi_column": false,
+              "uses_tables": false,
+              "uses_images_or_icons": false,
+              "contact_in_header_footer": false,
+              "nonstandard_section_names": [],
+              "missing_dates": [],
+              "other_issues": []
+            }
+          }
+        },
+        {
+          "fixture": "intern",
+          "layout": "single",
+          "kind": "pdf",
+          "variant": "P1_basic_multimodal",
+          "checks": 70,
+          "failures": [
+            "exp[0].start: got \"\", want \"2025-06\"",
+            "exp[0].end: got \"\", want \"2025-08\"",
+            "cert[0].date: got \"\", want \"2025-03\"",
+            "missing_info: got \"missing_phone@basics role_missing_dates@experiences[0]\", want \"missing_phone@basics\""
+          ],
+          "invented": [],
+          "accuracy": 0.9428571428571428,
+          "multiColumnDetected": false,
+          "tokensIn": 3248,
+          "tokensOut": 1370,
+          "cost": 0.00101,
+          "latencyMs": 5605,
+          "parsed": {
+            "basics": {
+              "full_name": "Rohan Mehta",
+              "email": "rohan.mehta.work@example.com",
+              "phone": "",
+              "location": "Pune, Maharashtra",
+              "headline": "",
+              "summary": "",
+              "links": [
+                {
+                  "label": "LinkedIn",
+                  "url": "linkedin.com/in/rohan-mehta-example"
+                }
+              ]
+            },
+            "experiences": [
+              {
+                "company": "Bluefin Analytics",
+                "title": "Software Engineering Intern",
+                "location": "Pune",
+                "employment_type": "Internship",
+                "start": "Jun 2025",
+                "end": "Aug 2025",
+                "is_current": false,
+                "bullets": [
+                  "Built REST APIs in Spring Boot for a reporting dashboard used by 40 analysts.",
+                  "Cut report generation time from 9 minutes to 2 minutes by adding Redis caching."
+                ]
+              }
+            ],
+            "projects": [
+              {
+                "name": "Expense Splitter",
+                "url": "",
+                "repo_url": "",
+                "tech": [
+                  "Kotlin",
+                  "Firebase"
+                ],
+                "start": "",
+                "end": "",
+                "description": "",
+                "bullets": [
+                  "Android app that splits shared expenses between friends and settles balances.",
+                  "Stores groups and payments in Firebase with offline support."
+                ]
+              }
+            ],
+            "education": [
+              {
+                "institution": "MIT World Peace University",
+                "degree": "B.Tech",
+                "field": "Information Technology",
+                "start": "2022",
+                "end": "2026",
+                "grade": "CGPA 8.9/10",
+                "details": ""
+              }
+            ],
+            "certifications": [
+              {
+                "name": "AWS Certified Cloud Practitioner",
+                "issuer": "Amazon Web Services",
+                "date": "Mar 2025",
+                "url": ""
+              }
+            ],
+            "achievements": [],
+            "skills": [
+              "Java",
+              "Spring Boot",
+              "Kotlin",
+              "Firebase",
+              "Redis",
+              "PostgreSQL",
+              "Docker"
+            ],
+            "parseability": {
+              "multi_column": false,
+              "uses_tables": false,
+              "uses_images_or_icons": false,
+              "contact_in_header_footer": false,
+              "nonstandard_section_names": [],
+              "missing_dates": [
+                "Expense Splitter"
+              ],
+              "other_issues": [
+                "No phone number listed",
+                "No professional summary",
+                "Project entry has no dates or link"
+              ]
+            }
+          }
+        },
+        {
+          "fixture": "midlevel",
+          "layout": "single",
+          "kind": "pdf",
+          "variant": "P1_basic_multimodal",
+          "checks": 79,
+          "failures": [
+            "exp[0].start: got \"\", want \"2023-04\"",
+            "exp[1].start: got \"\", want \"2020-07\"",
+            "exp[1].end: got \"\", want \"2023-03\"",
+            "cert[0].date: got \"\", want \"2022-11\"",
+            "missing_info: got \"role_missing_dates@experiences[0] role_missing_dates@experiences[1]\", want \"\""
+          ],
+          "invented": [],
+          "accuracy": 0.9367088607594937,
+          "multiColumnDetected": false,
+          "tokensIn": 3373,
+          "tokensOut": 1310,
+          "cost": 0.000992,
+          "latencyMs": 5250,
+          "parsed": {
+            "basics": {
+              "full_name": "Priya Nair",
+              "email": "priya.nair.eng@example.com",
+              "phone": "+91 99887 76655",
+              "location": "Bengaluru, Karnataka",
+              "headline": "Backend Engineer",
+              "summary": "Backend engineer with 5 years of experience building payment and logistics systems.",
+              "links": [
+                {
+                  "label": "GitHub",
+                  "url": "github.com/priyanair-example"
+                },
+                {
+                  "label": "LinkedIn",
+                  "url": "linkedin.com/in/priya-nair-example"
+                }
+              ]
+            },
+            "experiences": [
+              {
+                "company": "Kestrel Payments",
+                "title": "Senior Software Engineer",
+                "location": "Bengaluru",
+                "employment_type": "",
+                "start": "Apr 2023",
+                "end": "Present",
+                "is_current": true,
+                "bullets": [
+                  "Led a team of 4 engineers to rebuild the refunds service in Go, cutting failed refunds by 35%.",
+                  "Moved 12 services to Kubernetes on AWS, reducing hosting cost by 18%.",
+                  "Mentored 3 new hires through their first quarter."
+                ]
+              },
+              {
+                "company": "Tealbox Logistics",
+                "title": "Software Engineer",
+                "location": "Chennai",
+                "employment_type": "",
+                "start": "Jul 2020",
+                "end": "Mar 2023",
+                "is_current": false,
+                "bullets": [
+                  "Built a shipment tracking API in Node.js handling 2 million requests a day.",
+                  "Added PostgreSQL read replicas, bringing p95 latency down from 800 ms to 220 ms."
+                ]
+              }
+            ],
+            "projects": [],
+            "education": [
+              {
+                "institution": "National Institute of Technology Calicut",
+                "degree": "B.Tech",
+                "field": "Electronics and Communication Engineering",
+                "start": "2016",
+                "end": "2020",
+                "grade": "",
+                "details": ""
+              }
+            ],
+            "certifications": [
+              {
+                "name": "Certified Kubernetes Administrator (CKA)",
+                "issuer": "The Linux Foundation",
+                "date": "Nov 2022",
+                "url": ""
+              }
+            ],
+            "achievements": [],
+            "skills": [
+              "Go",
+              "Node.js",
+              "TypeScript",
+              "PostgreSQL",
+              "Kubernetes",
+              "AWS",
+              "Docker",
+              "Apache Kafka"
+            ],
+            "parseability": {
+              "multi_column": false,
+              "uses_tables": false,
+              "uses_images_or_icons": false,
+              "contact_in_header_footer": false,
+              "nonstandard_section_names": [],
+              "missing_dates": [],
+              "other_issues": []
+            }
+          }
+        },
+        {
+          "fixture": "twocolumn",
+          "layout": "two-column",
+          "kind": "pdf",
+          "variant": "P1_basic_multimodal",
+          "checks": 59,
+          "failures": [
+            "exp[0].start: got \"\", want \"2023-08\"",
+            "missing_info: got \"missing_profile_link@basics project_few_bullets@projects[0] role_missing_dates@experiences[0]\", want \"missing_profile_link@basics project_few_bullets@projects[0]\""
+          ],
+          "invented": [],
+          "accuracy": 0.9661016949152542,
+          "multiColumnDetected": true,
+          "tokensIn": 3126,
+          "tokensOut": 1151,
+          "cost": 0.000888,
+          "latencyMs": 4730,
+          "parsed": {
+            "basics": {
+              "full_name": "Arjun Rao",
+              "email": "arjun.rao.design@example.com",
+              "phone": "+91 90000 11122",
+              "location": "Hyderabad, Telangana",
+              "headline": "UI Developer",
+              "summary": "",
+              "links": []
+            },
+            "experiences": [
+              {
+                "company": "Pixelwise Studio",
+                "title": "UI Developer",
+                "location": "Hyderabad",
+                "employment_type": "",
+                "start": "Aug 2023",
+                "end": "Present",
+                "is_current": true,
+                "bullets": [
+                  "Turned Figma designs into React components for 6 client websites.",
+                  "Set up a shared Tailwind CSS design system used across all client projects."
+                ]
+              }
+            ],
+            "projects": [
+              {
+                "name": "Portfolio Site",
+                "url": "",
+                "repo_url": "",
+                "tech": [
+                  "Next.js"
+                ],
+                "start": "",
+                "end": "",
+                "description": "",
+                "bullets": [
+                  "Personal portfolio with three detailed case studies."
+                ]
+              }
+            ],
+            "education": [
+              {
+                "institution": "University of Hyderabad",
+                "degree": "B.Des",
+                "field": "Communication Design",
+                "start": "2019",
+                "end": "2023",
+                "grade": "",
+                "details": ""
+              }
+            ],
+            "certifications": [],
+            "achievements": [],
+            "skills": [
+              "Figma",
+              "HTML",
+              "CSS",
+              "JavaScript",
+              "React",
+              "Tailwind CSS"
+            ],
+            "parseability": {
+              "multi_column": true,
+              "uses_tables": false,
+              "uses_images_or_icons": false,
+              "contact_in_header_footer": false,
+              "nonstandard_section_names": [],
+              "missing_dates": [
+                "Portfolio Site"
+              ],
+              "other_issues": [
+                "No summary section",
+                "Contact, skills and education are placed in a sidebar column, which can scramble reading order in some parsers"
+              ]
+            }
+          }
+        },
+        {
+          "fixture": "docx",
+          "layout": "single",
+          "kind": "docx",
+          "variant": "P1_basic_text",
+          "checks": 53,
+          "failures": [],
+          "invented": [],
+          "accuracy": 1,
+          "multiColumnDetected": false,
+          "tokensIn": 1528,
+          "tokensOut": 978,
+          "cost": 0.000642,
+          "latencyMs": 4422,
+          "parsed": {
+            "basics": {
+              "full_name": "Meera Joshi",
+              "email": "meera.joshi.data@example.com",
+              "phone": "+91 91234 56789",
+              "location": "Ahmedabad, Gujarat",
+              "headline": "",
+              "summary": "",
+              "links": [
+                {
+                  "label": "LinkedIn",
+                  "url": "linkedin.com/in/meera-joshi-example"
+                }
+              ]
+            },
+            "experiences": [
+              {
+                "company": "Northwind Retail",
+                "title": "Data Analyst Intern",
+                "location": "Ahmedabad",
+                "employment_type": "Internship",
+                "start": "",
+                "end": "",
+                "is_current": false,
+                "bullets": [
+                  "Built weekly sales dashboards in Power BI for 5 store managers.",
+                  "Cleaned and merged 3 years of sales data with Python and Pandas."
+                ]
+              }
+            ],
+            "projects": [],
+            "education": [
+              {
+                "institution": "Gujarat University",
+                "degree": "B.Sc.",
+                "field": "Statistics",
+                "start": "2021",
+                "end": "2024",
+                "grade": "78%",
+                "details": ""
+              }
+            ],
+            "certifications": [],
+            "achievements": [],
+            "skills": [
+              "Python",
+              "Pandas",
+              "SQL",
+              "Power BI",
+              "Excel",
+              "Statistics"
+            ],
+            "parseability": {
+              "multi_column": false,
+              "uses_tables": false,
+              "uses_images_or_icons": false,
+              "contact_in_header_footer": false,
+              "nonstandard_section_names": [],
+              "missing_dates": [
+                "Experience: Data Analyst Intern, Northwind Retail"
+              ],
+              "other_issues": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "variant": "P2_refined_multimodal",
+      "model": "haiku",
+      "repeat": 1,
+      "items": [
+        {
+          "fixture": "fresher",
+          "layout": "single",
+          "kind": "pdf",
+          "variant": "P2_refined_multimodal",
+          "checks": 68,
+          "failures": [],
+          "invented": [],
+          "accuracy": 1,
+          "multiColumnDetected": false,
+          "tokensIn": 4008,
+          "tokensOut": 1575,
+          "cost": 0.001188,
+          "latencyMs": 6333,
+          "parsed": {
+            "basics": {
+              "full_name": "Ananya Iyer",
+              "email": "ananya.iyer.dev@example.com",
+              "phone": "+91 98765 43210",
+              "location": "Chennai, Tamil Nadu",
+              "headline": "",
+              "summary": "",
+              "links": [
+                {
+                  "label": "GitHub",
+                  "url": "github.com/ananya-iyer-dev"
+                }
+              ]
+            },
+            "experiences": [],
+            "projects": [
+              {
+                "name": "Campus Lost & Found",
+                "url": "",
+                "repo_url": "",
+                "tech": [
+                  "React",
+                  "Node.js",
+                  "MongoDB"
+                ],
+                "start": "2025-01",
+                "end": "2025-03",
+                "description": "",
+                "bullets": [
+                  "Built a web app where students post and claim lost items, used by 300+ students in the first month.",
+                  "Added image upload and email alerts with Node.js and MongoDB."
+                ]
+              },
+              {
+                "name": "Bus Route Planner",
+                "url": "",
+                "repo_url": "",
+                "tech": [
+                  "Python",
+                  "Flask"
+                ],
+                "start": "2024",
+                "end": "2024",
+                "description": "",
+                "bullets": [
+                  "Designed a route planner for 12 college bus routes using Dijkstra's algorithm."
+                ]
+              }
+            ],
+            "education": [
+              {
+                "institution": "Sri Venkateswara College of Engineering",
+                "degree": "B.E.",
+                "field": "Computer Science and Engineering",
+                "start": "2022",
+                "end": "2026",
+                "grade": "CGPA 8.4/10",
+                "details": ""
+              }
+            ],
+            "certifications": [],
+            "achievements": [
+              {
+                "text": "Finalist, Smart India Hackathon 2024",
+                "date": "",
+                "url": ""
+              }
+            ],
+            "skills": [
+              "Java",
+              "Python",
+              "JavaScript",
+              "React",
+              "Node.js",
+              "MongoDB",
+              "SQL",
+              "Git",
+              "Flask"
+            ],
+            "parseability": {
+              "multi_column": false,
+              "uses_tables": false,
+              "uses_images_or_icons": false,
+              "contact_in_header_footer": false,
+              "nonstandard_section_names": [],
+              "missing_dates": [],
+              "other_issues": []
+            }
+          }
+        },
+        {
+          "fixture": "intern",
+          "layout": "single",
+          "kind": "pdf",
+          "variant": "P2_refined_multimodal",
+          "checks": 73,
+          "failures": [],
+          "invented": [],
+          "accuracy": 1,
+          "multiColumnDetected": false,
+          "tokensIn": 4037,
+          "tokensOut": 1531,
+          "cost": 0.001169,
+          "latencyMs": 6162,
+          "parsed": {
+            "basics": {
+              "full_name": "Rohan Mehta",
+              "email": "rohan.mehta.work@example.com",
+              "phone": "",
+              "location": "Pune, Maharashtra",
+              "headline": "",
+              "summary": "",
+              "links": [
+                {
+                  "label": "LinkedIn",
+                  "url": "linkedin.com/in/rohan-mehta-example"
+                }
+              ]
+            },
+            "experiences": [
+              {
+                "company": "Bluefin Analytics",
+                "title": "Software Engineering Intern",
+                "location": "Pune",
+                "employment_type": "Internship",
+                "start": "2025-06",
+                "end": "2025-08",
+                "is_current": false,
+                "bullets": [
+                  "Built REST APIs in Spring Boot for a reporting dashboard used by 40 analysts.",
+                  "Cut report generation time from 9 minutes to 2 minutes by adding Redis caching."
+                ]
+              }
+            ],
+            "projects": [
+              {
+                "name": "Expense Splitter",
+                "url": "",
+                "repo_url": "",
+                "tech": [
+                  "Kotlin",
+                  "Firebase"
+                ],
+                "start": "",
+                "end": "",
+                "description": "",
+                "bullets": [
+                  "Android app that splits shared expenses between friends and settles balances.",
+                  "Stores groups and payments in Firebase with offline support."
+                ]
+              }
+            ],
+            "education": [
+              {
+                "institution": "MIT World Peace University",
+                "degree": "B.Tech",
+                "field": "Information Technology",
+                "start": "2022",
+                "end": "2026",
+                "grade": "CGPA 8.9/10",
+                "details": ""
+              }
+            ],
+            "certifications": [
+              {
+                "name": "AWS Certified Cloud Practitioner",
+                "issuer": "Amazon Web Services",
+                "date": "2025-03",
+                "url": ""
+              }
+            ],
+            "achievements": [],
+            "skills": [
+              "Java",
+              "Spring Boot",
+              "Kotlin",
+              "Firebase",
+              "Redis",
+              "PostgreSQL",
+              "Docker",
+              "REST APIs"
+            ],
+            "parseability": {
+              "multi_column": false,
+              "uses_tables": false,
+              "uses_images_or_icons": false,
+              "contact_in_header_footer": false,
+              "nonstandard_section_names": [],
+              "missing_dates": [
+                "Expense Splitter"
+              ],
+              "other_issues": []
+            }
+          }
+        },
+        {
+          "fixture": "midlevel",
+          "layout": "single",
+          "kind": "pdf",
+          "variant": "P2_refined_multimodal",
+          "checks": 82,
+          "failures": [],
+          "invented": [],
+          "accuracy": 1,
+          "multiColumnDetected": false,
+          "tokensIn": 4162,
+          "tokensOut": 1474,
+          "cost": 0.001153,
+          "latencyMs": 5735,
+          "parsed": {
+            "basics": {
+              "full_name": "Priya Nair",
+              "email": "priya.nair.eng@example.com",
+              "phone": "+91 99887 76655",
+              "location": "Bengaluru, Karnataka",
+              "headline": "Backend Engineer",
+              "summary": "Backend engineer with 5 years of experience building payment and logistics systems.",
+              "links": [
+                {
+                  "label": "GitHub",
+                  "url": "github.com/priyanair-example"
+                },
+                {
+                  "label": "LinkedIn",
+                  "url": "linkedin.com/in/priya-nair-example"
+                }
+              ]
+            },
+            "experiences": [
+              {
+                "company": "Kestrel Payments",
+                "title": "Senior Software Engineer",
+                "location": "Bengaluru",
+                "employment_type": "",
+                "start": "2023-04",
+                "end": "",
+                "is_current": true,
+                "bullets": [
+                  "Led a team of 4 engineers to rebuild the refunds service in Go, cutting failed refunds by 35%.",
+                  "Moved 12 services to Kubernetes on AWS, reducing hosting cost by 18%.",
+                  "Mentored 3 new hires through their first quarter."
+                ]
+              },
+              {
+                "company": "Tealbox Logistics",
+                "title": "Software Engineer",
+                "location": "Chennai",
+                "employment_type": "",
+                "start": "2020-07",
+                "end": "2023-03",
+                "is_current": false,
+                "bullets": [
+                  "Built a shipment tracking API in Node.js handling 2 million requests a day.",
+                  "Added PostgreSQL read replicas, bringing p95 latency down from 800 ms to 220 ms."
+                ]
+              }
+            ],
+            "projects": [],
+            "education": [
+              {
+                "institution": "National Institute of Technology Calicut",
+                "degree": "B.Tech",
+                "field": "Electronics and Communication Engineering",
+                "start": "2016",
+                "end": "2020",
+                "grade": "",
+                "details": ""
+              }
+            ],
+            "certifications": [
+              {
+                "name": "Certified Kubernetes Administrator (CKA)",
+                "issuer": "The Linux Foundation",
+                "date": "2022-11",
+                "url": ""
+              }
+            ],
+            "achievements": [],
+            "skills": [
+              "Go",
+              "Node.js",
+              "TypeScript",
+              "PostgreSQL",
+              "Kubernetes",
+              "AWS",
+              "Docker",
+              "Apache Kafka"
+            ],
+            "parseability": {
+              "multi_column": false,
+              "uses_tables": false,
+              "uses_images_or_icons": false,
+              "contact_in_header_footer": false,
+              "nonstandard_section_names": [],
+              "missing_dates": [],
+              "other_issues": []
+            }
+          }
+        },
+        {
+          "fixture": "twocolumn",
+          "layout": "two-column",
+          "kind": "pdf",
+          "variant": "P2_refined_multimodal",
+          "checks": 61,
+          "failures": [],
+          "invented": [],
+          "accuracy": 1,
+          "multiColumnDetected": true,
+          "tokensIn": 3915,
+          "tokensOut": 1208,
+          "cost": 0.000996,
+          "latencyMs": 4939,
+          "parsed": {
+            "basics": {
+              "full_name": "Arjun Rao",
+              "email": "arjun.rao.design@example.com",
+              "phone": "+91 90000 11122",
+              "location": "Hyderabad, Telangana",
+              "headline": "UI Developer",
+              "summary": "",
+              "links": []
+            },
+            "experiences": [
+              {
+                "company": "Pixelwise Studio",
+                "title": "UI Developer",
+                "location": "Hyderabad",
+                "employment_type": "",
+                "start": "2023-08",
+                "end": "",
+                "is_current": true,
+                "bullets": [
+                  "Turned Figma designs into React components for 6 client websites.",
+                  "Set up a shared Tailwind CSS design system used across all client projects."
+                ]
+              }
+            ],
+            "projects": [
+              {
+                "name": "Portfolio Site",
+                "url": "",
+                "repo_url": "",
+                "tech": [
+                  "Next.js"
+                ],
+                "start": "",
+                "end": "",
+                "description": "",
+                "bullets": [
+                  "Personal portfolio with three detailed case studies."
+                ]
+              }
+            ],
+            "education": [
+              {
+                "institution": "University of Hyderabad",
+                "degree": "B.Des",
+                "field": "Communication Design",
+                "start": "2019",
+                "end": "2023",
+                "grade": "",
+                "details": ""
+              }
+            ],
+            "certifications": [],
+            "achievements": [],
+            "skills": [
+              "Figma",
+              "HTML",
+              "CSS",
+              "JavaScript",
+              "React",
+              "Tailwind CSS",
+              "Next.js"
+            ],
+            "parseability": {
+              "multi_column": true,
+              "uses_tables": false,
+              "uses_images_or_icons": false,
+              "contact_in_header_footer": false,
+              "nonstandard_section_names": [],
+              "missing_dates": [
+                "Portfolio Site"
+              ],
+              "other_issues": [
+                "Contact, skills and education placed in a sidebar column",
+                "Project entry has no description beyond one bullet and no dates"
+              ]
+            }
+          }
+        },
+        {
+          "fixture": "docx",
+          "layout": "single",
+          "kind": "docx",
+          "variant": "P2_refined_text",
+          "checks": 53,
+          "failures": [],
+          "invented": [],
+          "accuracy": 1,
+          "multiColumnDetected": false,
+          "tokensIn": 2317,
+          "tokensOut": 994,
+          "cost": 0.000729,
+          "latencyMs": 4243,
+          "parsed": {
+            "basics": {
+              "full_name": "Meera Joshi",
+              "email": "meera.joshi.data@example.com",
+              "phone": "+91 91234 56789",
+              "location": "Ahmedabad, Gujarat",
+              "headline": "",
+              "summary": "",
+              "links": [
+                {
+                  "label": "LinkedIn",
+                  "url": "linkedin.com/in/meera-joshi-example"
+                }
+              ]
+            },
+            "experiences": [
+              {
+                "company": "Northwind Retail",
+                "title": "Data Analyst Intern",
+                "location": "Ahmedabad",
+                "employment_type": "Internship",
+                "start": "",
+                "end": "",
+                "is_current": false,
+                "bullets": [
+                  "Built weekly sales dashboards in Power BI for 5 store managers.",
+                  "Cleaned and merged 3 years of sales data with Python and Pandas."
+                ]
+              }
+            ],
+            "projects": [],
+            "education": [
+              {
+                "institution": "Gujarat University",
+                "degree": "B.Sc.",
+                "field": "Statistics",
+                "start": "2021",
+                "end": "2024",
+                "grade": "78%",
+                "details": ""
+              }
+            ],
+            "certifications": [],
+            "achievements": [],
+            "skills": [
+              "Python",
+              "Pandas",
+              "SQL",
+              "Power BI",
+              "Excel",
+              "Statistics"
+            ],
+            "parseability": {
+              "multi_column": false,
+              "uses_tables": false,
+              "uses_images_or_icons": false,
+              "contact_in_header_footer": false,
+              "nonstandard_section_names": [],
+              "missing_dates": [
+                "Data Analyst Intern, Northwind Retail"
+              ],
+              "other_issues": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "variant": "P2_refined_multimodal",
+      "model": "haiku",
+      "repeat": 2,
+      "items": [
+        {
+          "fixture": "fresher",
+          "layout": "single",
+          "kind": "pdf",
+          "variant": "P2_refined_multimodal",
+          "checks": 69,
+          "failures": [],
+          "invented": [],
+          "accuracy": 1,
+          "multiColumnDetected": false,
+          "tokensIn": 4008,
+          "tokensOut": 1753,
+          "cost": 0.001277,
+          "latencyMs": 10174,
+          "parsed": {
+            "basics": {
+              "full_name": "Ananya Iyer",
+              "email": "ananya.iyer.dev@example.com",
+              "phone": "+91 98765 43210",
+              "location": "Chennai, Tamil Nadu",
+              "headline": "",
+              "summary": "",
+              "links": [
+                {
+                  "label": "GitHub",
+                  "url": "github.com/ananya-iyer-dev"
+                }
+              ]
+            },
+            "experiences": [],
+            "projects": [
+              {
+                "name": "Campus Lost & Found",
+                "url": "",
+                "repo_url": "",
+                "tech": [
+                  "React",
+                  "Node.js",
+                  "MongoDB"
+                ],
+                "start": "2025-01",
+                "end": "2025-03",
+                "description": "",
+                "bullets": [
+                  "Built a web app where students post and claim lost items, used by 300+ students in the first month.",
+                  "Added image upload and email alerts with Node.js and MongoDB."
+                ]
+              },
+              {
+                "name": "Bus Route Planner",
+                "url": "",
+                "repo_url": "",
+                "tech": [
+                  "Python",
+                  "Flask"
+                ],
+                "start": "2024",
+                "end": "2024",
+                "description": "",
+                "bullets": [
+                  "Designed a route planner for 12 college bus routes using Dijkstra's algorithm."
+                ]
+              }
+            ],
+            "education": [
+              {
+                "institution": "Sri Venkateswara College of Engineering",
+                "degree": "B.E.",
+                "field": "Computer Science and Engineering",
+                "start": "2022",
+                "end": "2026",
+                "grade": "CGPA 8.4/10",
+                "details": ""
+              }
+            ],
+            "certifications": [],
+            "achievements": [
+              {
+                "text": "Finalist, Smart India Hackathon 2024",
+                "date": "",
+                "url": ""
+              }
+            ],
+            "skills": [
+              "Java",
+              "Python",
+              "JavaScript",
+              "React",
+              "Node.js",
+              "MongoDB",
+              "SQL",
+              "Git",
+              "Flask",
+              "Dijkstra's algorithm"
+            ],
+            "parseability": {
+              "multi_column": false,
+              "uses_tables": false,
+              "uses_images_or_icons": false,
+              "contact_in_header_footer": false,
+              "nonstandard_section_names": [],
+              "missing_dates": [],
+              "other_issues": []
+            }
+          }
+        },
+        {
+          "fixture": "intern",
+          "layout": "single",
+          "kind": "pdf",
+          "variant": "P2_refined_multimodal",
+          "checks": 74,
+          "failures": [],
+          "invented": [],
+          "accuracy": 1,
+          "multiColumnDetected": false,
+          "tokensIn": 4037,
+          "tokensOut": 1584,
+          "cost": 0.001196,
+          "latencyMs": 6566,
+          "parsed": {
+            "basics": {
+              "full_name": "Rohan Mehta",
+              "email": "rohan.mehta.work@example.com",
+              "phone": "",
+              "location": "Pune, Maharashtra",
+              "headline": "",
+              "summary": "",
+              "links": [
+                {
+                  "label": "LinkedIn",
+                  "url": "linkedin.com/in/rohan-mehta-example"
+                }
+              ]
+            },
+            "experiences": [
+              {
+                "company": "Bluefin Analytics",
+                "title": "Software Engineering Intern",
+                "location": "Pune",
+                "employment_type": "Internship",
+                "start": "2025-06",
+                "end": "2025-08",
+                "is_current": false,
+                "bullets": [
+                  "Built REST APIs in Spring Boot for a reporting dashboard used by 40 analysts.",
+                  "Cut report generation time from 9 minutes to 2 minutes by adding Redis caching."
+                ]
+              }
+            ],
+            "projects": [
+              {
+                "name": "Expense Splitter",
+                "url": "",
+                "repo_url": "",
+                "tech": [
+                  "Kotlin",
+                  "Firebase"
+                ],
+                "start": "",
+                "end": "",
+                "description": "",
+                "bullets": [
+                  "Android app that splits shared expenses between friends and settles balances.",
+                  "Stores groups and payments in Firebase with offline support."
+                ]
+              }
+            ],
+            "education": [
+              {
+                "institution": "MIT World Peace University",
+                "degree": "B.Tech",
+                "field": "Information Technology",
+                "start": "2022",
+                "end": "2026",
+                "grade": "CGPA 8.9/10",
+                "details": ""
+              }
+            ],
+            "certifications": [
+              {
+                "name": "AWS Certified Cloud Practitioner",
+                "issuer": "Amazon Web Services",
+                "date": "2025-03",
+                "url": ""
+              }
+            ],
+            "achievements": [],
+            "skills": [
+              "Java",
+              "Spring Boot",
+              "Kotlin",
+              "Firebase",
+              "Redis",
+              "PostgreSQL",
+              "Docker",
+              "Android",
+              "REST APIs"
+            ],
+            "parseability": {
+              "multi_column": false,
+              "uses_tables": false,
+              "uses_images_or_icons": false,
+              "contact_in_header_footer": false,
+              "nonstandard_section_names": [],
+              "missing_dates": [
+                "Expense Splitter"
+              ],
+              "other_issues": []
+            }
+          }
+        },
+        {
+          "fixture": "midlevel",
+          "layout": "single",
+          "kind": "pdf",
+          "variant": "P2_refined_multimodal",
+          "checks": 82,
+          "failures": [],
+          "invented": [],
+          "accuracy": 1,
+          "multiColumnDetected": false,
+          "tokensIn": 4162,
+          "tokensOut": 1608,
+          "cost": 0.00122,
+          "latencyMs": 6057,
+          "parsed": {
+            "basics": {
+              "full_name": "Priya Nair",
+              "email": "priya.nair.eng@example.com",
+              "phone": "+91 99887 76655",
+              "location": "Bengaluru, Karnataka",
+              "headline": "Backend Engineer",
+              "summary": "Backend engineer with 5 years of experience building payment and logistics systems.",
+              "links": [
+                {
+                  "label": "GitHub",
+                  "url": "github.com/priyanair-example"
+                },
+                {
+                  "label": "LinkedIn",
+                  "url": "linkedin.com/in/priya-nair-example"
+                }
+              ]
+            },
+            "experiences": [
+              {
+                "company": "Kestrel Payments",
+                "title": "Senior Software Engineer",
+                "location": "Bengaluru",
+                "employment_type": "",
+                "start": "2023-04",
+                "end": "",
+                "is_current": true,
+                "bullets": [
+                  "Led a team of 4 engineers to rebuild the refunds service in Go, cutting failed refunds by 35%.",
+                  "Moved 12 services to Kubernetes on AWS, reducing hosting cost by 18%.",
+                  "Mentored 3 new hires through their first quarter."
+                ]
+              },
+              {
+                "company": "Tealbox Logistics",
+                "title": "Software Engineer",
+                "location": "Chennai",
+                "employment_type": "",
+                "start": "2020-07",
+                "end": "2023-03",
+                "is_current": false,
+                "bullets": [
+                  "Built a shipment tracking API in Node.js handling 2 million requests a day.",
+                  "Added PostgreSQL read replicas, bringing p95 latency down from 800 ms to 220 ms."
+                ]
+              }
+            ],
+            "projects": [],
+            "education": [
+              {
+                "institution": "National Institute of Technology Calicut",
+                "degree": "B.Tech",
+                "field": "Electronics and Communication Engineering",
+                "start": "2016",
+                "end": "2020",
+                "grade": "",
+                "details": ""
+              }
+            ],
+            "certifications": [
+              {
+                "name": "Certified Kubernetes Administrator (CKA)",
+                "issuer": "The Linux Foundation",
+                "date": "2022-11",
+                "url": ""
+              }
+            ],
+            "achievements": [],
+            "skills": [
+              "Go",
+              "Node.js",
+              "TypeScript",
+              "PostgreSQL",
+              "Kubernetes",
+              "AWS",
+              "Docker",
+              "Apache Kafka"
+            ],
+            "parseability": {
+              "multi_column": false,
+              "uses_tables": false,
+              "uses_images_or_icons": false,
+              "contact_in_header_footer": false,
+              "nonstandard_section_names": [],
+              "missing_dates": [],
+              "other_issues": []
+            }
+          }
+        },
+        {
+          "fixture": "twocolumn",
+          "layout": "two-column",
+          "kind": "pdf",
+          "variant": "P2_refined_multimodal",
+          "checks": 61,
+          "failures": [],
+          "invented": [],
+          "accuracy": 1,
+          "multiColumnDetected": true,
+          "tokensIn": 3915,
+          "tokensOut": 1261,
+          "cost": 0.001022,
+          "latencyMs": 4989,
+          "parsed": {
+            "basics": {
+              "full_name": "Arjun Rao",
+              "email": "arjun.rao.design@example.com",
+              "phone": "+91 90000 11122",
+              "location": "Hyderabad, Telangana",
+              "headline": "UI Developer",
+              "summary": "",
+              "links": []
+            },
+            "experiences": [
+              {
+                "company": "Pixelwise Studio",
+                "title": "UI Developer",
+                "location": "Hyderabad",
+                "employment_type": "",
+                "start": "2023-08",
+                "end": "",
+                "is_current": true,
+                "bullets": [
+                  "Turned Figma designs into React components for 6 client websites.",
+                  "Set up a shared Tailwind CSS design system used across all client projects."
+                ]
+              }
+            ],
+            "projects": [
+              {
+                "name": "Portfolio Site",
+                "url": "",
+                "repo_url": "",
+                "tech": [
+                  "Next.js"
+                ],
+                "start": "",
+                "end": "",
+                "description": "",
+                "bullets": [
+                  "Personal portfolio with three detailed case studies."
+                ]
+              }
+            ],
+            "education": [
+              {
+                "institution": "University of Hyderabad",
+                "degree": "B.Des",
+                "field": "Communication Design",
+                "start": "2019",
+                "end": "2023",
+                "grade": "",
+                "details": ""
+              }
+            ],
+            "certifications": [],
+            "achievements": [],
+            "skills": [
+              "Figma",
+              "HTML",
+              "CSS",
+              "JavaScript",
+              "React",
+              "Tailwind CSS",
+              "Next.js"
+            ],
+            "parseability": {
+              "multi_column": true,
+              "uses_tables": false,
+              "uses_images_or_icons": false,
+              "contact_in_header_footer": false,
+              "nonstandard_section_names": [],
+              "missing_dates": [
+                "Portfolio Site"
+              ],
+              "other_issues": [
+                "Two-column layout with a sidebar holding contact, skills and education",
+                "Project tech line sits under the project name and may be read as a separate entry"
+              ]
+            }
+          }
+        },
+        {
+          "fixture": "docx",
+          "layout": "single",
+          "kind": "docx",
+          "variant": "P2_refined_text",
+          "checks": 53,
+          "failures": [],
+          "invented": [],
+          "accuracy": 1,
+          "multiColumnDetected": false,
+          "tokensIn": 2317,
+          "tokensOut": 1067,
+          "cost": 0.000765,
+          "latencyMs": 4493,
+          "parsed": {
+            "basics": {
+              "full_name": "Meera Joshi",
+              "email": "meera.joshi.data@example.com",
+              "phone": "+91 91234 56789",
+              "location": "Ahmedabad, Gujarat",
+              "headline": "",
+              "summary": "",
+              "links": [
+                {
+                  "label": "LinkedIn",
+                  "url": "linkedin.com/in/meera-joshi-example"
+                }
+              ]
+            },
+            "experiences": [
+              {
+                "company": "Northwind Retail",
+                "title": "Data Analyst Intern",
+                "location": "Ahmedabad",
+                "employment_type": "Internship",
+                "start": "",
+                "end": "",
+                "is_current": false,
+                "bullets": [
+                  "Built weekly sales dashboards in Power BI for 5 store managers.",
+                  "Cleaned and merged 3 years of sales data with Python and Pandas."
+                ]
+              }
+            ],
+            "projects": [],
+            "education": [
+              {
+                "institution": "Gujarat University",
+                "degree": "B.Sc.",
+                "field": "Statistics",
+                "start": "2021",
+                "end": "2024",
+                "grade": "78%",
+                "details": ""
+              }
+            ],
+            "certifications": [],
+            "achievements": [],
+            "skills": [
+              "Python",
+              "Pandas",
+              "SQL",
+              "Power BI",
+              "Excel",
+              "Statistics"
+            ],
+            "parseability": {
+              "multi_column": false,
+              "uses_tables": false,
+              "uses_images_or_icons": false,
+              "contact_in_header_footer": false,
+              "nonstandard_section_names": [],
+              "missing_dates": [
+                "Data Analyst Intern, Northwind Retail"
+              ],
+              "other_issues": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "variant": "P3_refined_text_only",
+      "model": "haiku",
+      "repeat": 1,
+      "items": [
+        {
+          "fixture": "fresher",
+          "layout": "single",
+          "kind": "pdf",
+          "variant": "P3_refined_text_only",
+          "checks": 70,
+          "failures": [],
+          "invented": [],
+          "accuracy": 1,
+          "multiColumnDetected": false,
+          "tokensIn": 2441,
+          "tokensOut": 1726,
+          "cost": 0.001107,
+          "latencyMs": 9494,
+          "parsed": {
+            "basics": {
+              "full_name": "Ananya Iyer",
+              "email": "ananya.iyer.dev@example.com",
+              "phone": "+91 98765 43210",
+              "location": "Chennai, Tamil Nadu",
+              "headline": "",
+              "summary": "",
+              "links": [
+                {
+                  "label": "GitHub",
+                  "url": "github.com/ananya-iyer-dev"
+                }
+              ]
+            },
+            "experiences": [],
+            "projects": [
+              {
+                "name": "Campus Lost & Found",
+                "url": "",
+                "repo_url": "",
+                "tech": [
+                  "React",
+                  "Node.js",
+                  "MongoDB"
+                ],
+                "start": "2025-01",
+                "end": "2025-03",
+                "description": "",
+                "bullets": [
+                  "Built a web app where students post and claim lost items, used by 300+ students in the first month.",
+                  "Added image upload and email alerts with Node.js and MongoDB."
+                ]
+              },
+              {
+                "name": "Bus Route Planner",
+                "url": "",
+                "repo_url": "",
+                "tech": [
+                  "Python",
+                  "Flask"
+                ],
+                "start": "2024",
+                "end": "2024",
+                "description": "",
+                "bullets": [
+                  "Designed a route planner for 12 college bus routes using Dijkstra's algorithm."
+                ]
+              }
+            ],
+            "education": [
+              {
+                "institution": "Sri Venkateswara College of Engineering",
+                "degree": "B.E.",
+                "field": "Computer Science and Engineering",
+                "start": "2022",
+                "end": "2026",
+                "grade": "CGPA 8.4/10",
+                "details": ""
+              }
+            ],
+            "certifications": [],
+            "achievements": [
+              {
+                "text": "Finalist, Smart India Hackathon 2024",
+                "date": "2024",
+                "url": ""
+              }
+            ],
+            "skills": [
+              "Java",
+              "Python",
+              "JavaScript",
+              "React",
+              "Node.js",
+              "MongoDB",
+              "SQL",
+              "Git",
+              "Flask",
+              "Dijkstra's algorithm"
+            ],
+            "parseability": {
+              "multi_column": false,
+              "uses_tables": false,
+              "uses_images_or_icons": false,
+              "contact_in_header_footer": false,
+              "nonstandard_section_names": [],
+              "missing_dates": [],
+              "other_issues": []
+            }
+          }
+        },
+        {
+          "fixture": "intern",
+          "layout": "single",
+          "kind": "pdf",
+          "variant": "P3_refined_text_only",
+          "checks": 73,
+          "failures": [],
+          "invented": [],
+          "accuracy": 1,
+          "multiColumnDetected": false,
+          "tokensIn": 2470,
+          "tokensOut": 1550,
+          "cost": 0.001022,
+          "latencyMs": 6421,
+          "parsed": {
+            "basics": {
+              "full_name": "Rohan Mehta",
+              "email": "rohan.mehta.work@example.com",
+              "phone": "",
+              "location": "Pune, Maharashtra",
+              "headline": "",
+              "summary": "",
+              "links": [
+                {
+                  "label": "LinkedIn",
+                  "url": "linkedin.com/in/rohan-mehta-example"
+                }
+              ]
+            },
+            "experiences": [
+              {
+                "company": "Bluefin Analytics",
+                "title": "Software Engineering Intern",
+                "location": "Pune",
+                "employment_type": "Internship",
+                "start": "2025-06",
+                "end": "2025-08",
+                "is_current": false,
+                "bullets": [
+                  "Built REST APIs in Spring Boot for a reporting dashboard used by 40 analysts.",
+                  "Cut report generation time from 9 minutes to 2 minutes by adding Redis caching."
+                ]
+              }
+            ],
+            "projects": [
+              {
+                "name": "Expense Splitter",
+                "url": "",
+                "repo_url": "",
+                "tech": [
+                  "Kotlin",
+                  "Firebase"
+                ],
+                "start": "",
+                "end": "",
+                "description": "",
+                "bullets": [
+                  "Android app that splits shared expenses between friends and settles balances.",
+                  "Stores groups and payments in Firebase with offline support."
+                ]
+              }
+            ],
+            "education": [
+              {
+                "institution": "MIT World Peace University",
+                "degree": "B.Tech",
+                "field": "Information Technology",
+                "start": "2022",
+                "end": "2026",
+                "grade": "CGPA 8.9/10",
+                "details": ""
+              }
+            ],
+            "certifications": [
+              {
+                "name": "AWS Certified Cloud Practitioner",
+                "issuer": "Amazon Web Services",
+                "date": "2025-03",
+                "url": ""
+              }
+            ],
+            "achievements": [],
+            "skills": [
+              "Java",
+              "Spring Boot",
+              "Kotlin",
+              "Firebase",
+              "Redis",
+              "PostgreSQL",
+              "Docker",
+              "Android"
+            ],
+            "parseability": {
+              "multi_column": false,
+              "uses_tables": false,
+              "uses_images_or_icons": false,
+              "contact_in_header_footer": false,
+              "nonstandard_section_names": [],
+              "missing_dates": [],
+              "other_issues": [
+                "Project entry has no dates or description",
+                "Contact details run together on one line separated by pipes"
+              ]
+            }
+          }
+        },
+        {
+          "fixture": "midlevel",
+          "layout": "single",
+          "kind": "pdf",
+          "variant": "P3_refined_text_only",
+          "checks": 82,
+          "failures": [],
+          "invented": [],
+          "accuracy": 1,
+          "multiColumnDetected": false,
+          "tokensIn": 2594,
+          "tokensOut": 1492,
+          "cost": 0.001005,
+          "latencyMs": 5816,
+          "parsed": {
+            "basics": {
+              "full_name": "Priya Nair",
+              "email": "priya.nair.eng@example.com",
+              "phone": "+91 99887 76655",
+              "location": "Bengaluru, Karnataka",
+              "headline": "Backend Engineer",
+              "summary": "Backend engineer with 5 years of experience building payment and logistics systems.",
+              "links": [
+                {
+                  "label": "GitHub",
+                  "url": "github.com/priyanair-example"
+                },
+                {
+                  "label": "LinkedIn",
+                  "url": "linkedin.com/in/priya-nair-example"
+                }
+              ]
+            },
+            "experiences": [
+              {
+                "company": "Kestrel Payments",
+                "title": "Senior Software Engineer",
+                "location": "Bengaluru",
+                "employment_type": "",
+                "start": "2023-04",
+                "end": "",
+                "is_current": true,
+                "bullets": [
+                  "Led a team of 4 engineers to rebuild the refunds service in Go, cutting failed refunds by 35%.",
+                  "Moved 12 services to Kubernetes on AWS, reducing hosting cost by 18%.",
+                  "Mentored 3 new hires through their first quarter."
+                ]
+              },
+              {
+                "company": "Tealbox Logistics",
+                "title": "Software Engineer",
+                "location": "Chennai",
+                "employment_type": "",
+                "start": "2020-07",
+                "end": "2023-03",
+                "is_current": false,
+                "bullets": [
+                  "Built a shipment tracking API in Node.js handling 2 million requests a day.",
+                  "Added PostgreSQL read replicas, bringing p95 latency down from 800 ms to 220 ms."
+                ]
+              }
+            ],
+            "projects": [],
+            "education": [
+              {
+                "institution": "National Institute of Technology Calicut",
+                "degree": "B.Tech",
+                "field": "Electronics and Communication Engineering",
+                "start": "2016",
+                "end": "2020",
+                "grade": "",
+                "details": ""
+              }
+            ],
+            "certifications": [
+              {
+                "name": "Certified Kubernetes Administrator (CKA)",
+                "issuer": "The Linux Foundation",
+                "date": "2022-11",
+                "url": ""
+              }
+            ],
+            "achievements": [],
+            "skills": [
+              "Go",
+              "Node.js",
+              "TypeScript",
+              "PostgreSQL",
+              "Kubernetes",
+              "AWS",
+              "Docker",
+              "Apache Kafka"
+            ],
+            "parseability": {
+              "multi_column": false,
+              "uses_tables": false,
+              "uses_images_or_icons": false,
+              "contact_in_header_footer": false,
+              "nonstandard_section_names": [],
+              "missing_dates": [],
+              "other_issues": []
+            }
+          }
+        },
+        {
+          "fixture": "twocolumn",
+          "layout": "two-column",
+          "kind": "pdf",
+          "variant": "P3_refined_text_only",
+          "checks": 61,
+          "failures": [
+            "multi_column: got \"false\", want \"true\""
+          ],
+          "invented": [],
+          "accuracy": 0.9836065573770492,
+          "multiColumnDetected": false,
+          "tokensIn": 2348,
+          "tokensOut": 1291,
+          "cost": 0.00088,
+          "latencyMs": 5525,
+          "parsed": {
+            "basics": {
+              "full_name": "Arjun Rao",
+              "email": "arjun.rao.design@example.com",
+              "phone": "+91 90000 11122",
+              "location": "Hyderabad, Telangana",
+              "headline": "UI Developer",
+              "summary": "",
+              "links": []
+            },
+            "experiences": [
+              {
+                "company": "Pixelwise Studio",
+                "title": "UI Developer",
+                "location": "Hyderabad",
+                "employment_type": "",
+                "start": "2023-08",
+                "end": "",
+                "is_current": true,
+                "bullets": [
+                  "Turned Figma designs into React components for 6 client websites.",
+                  "Set up a shared Tailwind CSS design system used across all client projects."
+                ]
+              }
+            ],
+            "projects": [
+              {
+                "name": "Portfolio Site",
+                "url": "",
+                "repo_url": "",
+                "tech": [
+                  "Next.js"
+                ],
+                "start": "",
+                "end": "",
+                "description": "",
+                "bullets": [
+                  "Personal portfolio with three detailed case studies."
+                ]
+              }
+            ],
+            "education": [
+              {
+                "institution": "University of Hyderabad",
+                "degree": "B.Des",
+                "field": "Communication Design",
+                "start": "2019",
+                "end": "2023",
+                "grade": "",
+                "details": ""
+              }
+            ],
+            "certifications": [],
+            "achievements": [],
+            "skills": [
+              "Figma",
+              "HTML",
+              "CSS",
+              "JavaScript",
+              "React",
+              "Tailwind CSS",
+              "Next.js"
+            ],
+            "parseability": {
+              "multi_column": false,
+              "uses_tables": false,
+              "uses_images_or_icons": false,
+              "contact_in_header_footer": false,
+              "nonstandard_section_names": [],
+              "missing_dates": [
+                "Portfolio Site"
+              ],
+              "other_issues": []
+            }
+          }
+        },
+        {
+          "fixture": "docx",
+          "layout": "single",
+          "kind": "docx",
+          "variant": "P2_refined_text",
+          "checks": 53,
+          "failures": [],
+          "invented": [],
+          "accuracy": 1,
+          "multiColumnDetected": false,
+          "tokensIn": 2317,
+          "tokensOut": 1023,
+          "cost": 0.000743,
+          "latencyMs": 4447,
+          "parsed": {
+            "basics": {
+              "full_name": "Meera Joshi",
+              "email": "meera.joshi.data@example.com",
+              "phone": "+91 91234 56789",
+              "location": "Ahmedabad, Gujarat",
+              "headline": "",
+              "summary": "",
+              "links": [
+                {
+                  "label": "LinkedIn",
+                  "url": "linkedin.com/in/meera-joshi-example"
+                }
+              ]
+            },
+            "experiences": [
+              {
+                "company": "Northwind Retail",
+                "title": "Data Analyst Intern",
+                "location": "Ahmedabad",
+                "employment_type": "Internship",
+                "start": "",
+                "end": "",
+                "is_current": false,
+                "bullets": [
+                  "Built weekly sales dashboards in Power BI for 5 store managers.",
+                  "Cleaned and merged 3 years of sales data with Python and Pandas."
+                ]
+              }
+            ],
+            "projects": [],
+            "education": [
+              {
+                "institution": "Gujarat University",
+                "degree": "B.Sc.",
+                "field": "Statistics",
+                "start": "2021",
+                "end": "2024",
+                "grade": "78%",
+                "details": ""
+              }
+            ],
+            "certifications": [],
+            "achievements": [],
+            "skills": [
+              "Python",
+              "Pandas",
+              "SQL",
+              "Power BI",
+              "Excel",
+              "Statistics"
+            ],
+            "parseability": {
+              "multi_column": false,
+              "uses_tables": false,
+              "uses_images_or_icons": false,
+              "contact_in_header_footer": false,
+              "nonstandard_section_names": [],
+              "missing_dates": [
+                "Data Analyst Intern, Northwind Retail"
+              ],
+              "other_issues": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "variant": "P2_refined_multimodal",
+      "model": "sonnet",
+      "repeat": 1,
+      "items": [
+        {
+          "fixture": "fresher",
+          "layout": "single",
+          "kind": "pdf",
+          "variant": "P2_refined_multimodal",
+          "checks": 70,
+          "failures": [],
+          "invented": [],
+          "accuracy": 1,
+          "multiColumnDetected": false,
+          "tokensIn": 4008,
+          "tokensOut": 603,
+          "cost": 0.014046,
+          "latencyMs": 19343,
+          "parsed": {
+            "basics": {
+              "full_name": "Ananya Iyer",
+              "email": "ananya.iyer.dev@example.com",
+              "phone": "+91 98765 43210",
+              "location": "Chennai, Tamil Nadu",
+              "headline": "",
+              "summary": "",
+              "links": [
+                {
+                  "label": "GitHub",
+                  "url": "github.com/ananya-iyer-dev"
+                }
+              ]
+            },
+            "experiences": [],
+            "projects": [
+              {
+                "name": "Campus Lost & Found",
+                "url": "",
+                "repo_url": "",
+                "tech": [
+                  "React",
+                  "Node.js",
+                  "MongoDB"
+                ],
+                "start": "2025-01",
+                "end": "2025-03",
+                "description": "",
+                "bullets": [
+                  "Built a web app where students post and claim lost items, used by 300+ students in the first month.",
+                  "Added image upload and email alerts with Node.js and MongoDB."
+                ]
+              },
+              {
+                "name": "Bus Route Planner",
+                "url": "",
+                "repo_url": "",
+                "tech": [
+                  "Python",
+                  "Flask"
+                ],
+                "start": "2024",
+                "end": "2024",
+                "description": "",
+                "bullets": [
+                  "Designed a route planner for 12 college bus routes using Dijkstra's algorithm."
+                ]
+              }
+            ],
+            "education": [
+              {
+                "institution": "Sri Venkateswara College of Engineering",
+                "degree": "B.E.",
+                "field": "Computer Science and Engineering",
+                "start": "2022",
+                "end": "2026",
+                "grade": "CGPA 8.4/10",
+                "details": ""
+              }
+            ],
+            "certifications": [],
+            "achievements": [
+              {
+                "text": "Finalist, Smart India Hackathon 2024",
+                "date": "2024",
+                "url": ""
+              }
+            ],
+            "skills": [
+              "Java",
+              "Python",
+              "JavaScript",
+              "React",
+              "Node.js",
+              "MongoDB",
+              "SQL",
+              "Git",
+              "Flask",
+              "Dijkstra's algorithm"
+            ],
+            "parseability": {
+              "multi_column": false,
+              "uses_tables": false,
+              "uses_images_or_icons": false,
+              "contact_in_header_footer": false,
+              "nonstandard_section_names": [],
+              "missing_dates": [],
+              "other_issues": []
+            }
+          }
+        },
+        {
+          "fixture": "intern",
+          "layout": "single",
+          "kind": "pdf",
+          "variant": "P2_refined_multimodal",
+          "checks": 74,
+          "failures": [],
+          "invented": [],
+          "accuracy": 1,
+          "multiColumnDetected": false,
+          "tokensIn": 4037,
+          "tokensOut": 631,
+          "cost": 0.014384,
+          "latencyMs": 3830,
+          "parsed": {
+            "basics": {
+              "full_name": "Rohan Mehta",
+              "email": "rohan.mehta.work@example.com",
+              "phone": "",
+              "location": "Pune, Maharashtra",
+              "headline": "",
+              "summary": "",
+              "links": [
+                {
+                  "label": "LinkedIn",
+                  "url": "linkedin.com/in/rohan-mehta-example"
+                }
+              ]
+            },
+            "experiences": [
+              {
+                "company": "Bluefin Analytics",
+                "title": "Software Engineering Intern",
+                "location": "Pune",
+                "employment_type": "Internship",
+                "start": "2025-06",
+                "end": "2025-08",
+                "is_current": false,
+                "bullets": [
+                  "Built REST APIs in Spring Boot for a reporting dashboard used by 40 analysts.",
+                  "Cut report generation time from 9 minutes to 2 minutes by adding Redis caching."
+                ]
+              }
+            ],
+            "projects": [
+              {
+                "name": "Expense Splitter",
+                "url": "",
+                "repo_url": "",
+                "tech": [
+                  "Kotlin",
+                  "Firebase"
+                ],
+                "start": "",
+                "end": "",
+                "description": "",
+                "bullets": [
+                  "Android app that splits shared expenses between friends and settles balances.",
+                  "Stores groups and payments in Firebase with offline support."
+                ]
+              }
+            ],
+            "education": [
+              {
+                "institution": "MIT World Peace University",
+                "degree": "B.Tech",
+                "field": "Information Technology",
+                "start": "2022",
+                "end": "2026",
+                "grade": "CGPA 8.9/10",
+                "details": ""
+              }
+            ],
+            "certifications": [
+              {
+                "name": "AWS Certified Cloud Practitioner",
+                "issuer": "Amazon Web Services",
+                "date": "2025-03",
+                "url": ""
+              }
+            ],
+            "achievements": [],
+            "skills": [
+              "Java",
+              "Spring Boot",
+              "Kotlin",
+              "Firebase",
+              "Redis",
+              "PostgreSQL",
+              "Docker",
+              "REST APIs",
+              "Android"
+            ],
+            "parseability": {
+              "multi_column": false,
+              "uses_tables": false,
+              "uses_images_or_icons": false,
+              "contact_in_header_footer": false,
+              "nonstandard_section_names": [],
+              "missing_dates": [
+                "Expense Splitter"
+              ],
+              "other_issues": []
+            }
+          }
+        },
+        {
+          "fixture": "midlevel",
+          "layout": "single",
+          "kind": "pdf",
+          "variant": "P2_refined_multimodal",
+          "checks": 82,
+          "failures": [],
+          "invented": [],
+          "accuracy": 1,
+          "multiColumnDetected": false,
+          "tokensIn": 4162,
+          "tokensOut": 742,
+          "cost": 0.015744,
+          "latencyMs": 4075,
+          "parsed": {
+            "basics": {
+              "full_name": "Priya Nair",
+              "email": "priya.nair.eng@example.com",
+              "phone": "+91 99887 76655",
+              "location": "Bengaluru, Karnataka",
+              "headline": "Backend Engineer",
+              "summary": "Backend engineer with 5 years of experience building payment and logistics systems.",
+              "links": [
+                {
+                  "label": "GitHub",
+                  "url": "github.com/priyanair-example"
+                },
+                {
+                  "label": "LinkedIn",
+                  "url": "linkedin.com/in/priya-nair-example"
+                }
+              ]
+            },
+            "experiences": [
+              {
+                "company": "Kestrel Payments",
+                "title": "Senior Software Engineer",
+                "location": "Bengaluru",
+                "employment_type": "",
+                "start": "2023-04",
+                "end": "",
+                "is_current": true,
+                "bullets": [
+                  "Led a team of 4 engineers to rebuild the refunds service in Go, cutting failed refunds by 35%.",
+                  "Moved 12 services to Kubernetes on AWS, reducing hosting cost by 18%.",
+                  "Mentored 3 new hires through their first quarter."
+                ]
+              },
+              {
+                "company": "Tealbox Logistics",
+                "title": "Software Engineer",
+                "location": "Chennai",
+                "employment_type": "",
+                "start": "2020-07",
+                "end": "2023-03",
+                "is_current": false,
+                "bullets": [
+                  "Built a shipment tracking API in Node.js handling 2 million requests a day.",
+                  "Added PostgreSQL read replicas, bringing p95 latency down from 800 ms to 220 ms."
+                ]
+              }
+            ],
+            "projects": [],
+            "education": [
+              {
+                "institution": "National Institute of Technology Calicut",
+                "degree": "B.Tech",
+                "field": "Electronics and Communication Engineering",
+                "start": "2016",
+                "end": "2020",
+                "grade": "",
+                "details": ""
+              }
+            ],
+            "certifications": [
+              {
+                "name": "Certified Kubernetes Administrator (CKA)",
+                "issuer": "The Linux Foundation",
+                "date": "2022-11",
+                "url": ""
+              }
+            ],
+            "achievements": [],
+            "skills": [
+              "Go",
+              "Node.js",
+              "TypeScript",
+              "PostgreSQL",
+              "Kubernetes",
+              "AWS",
+              "Docker",
+              "Apache Kafka"
+            ],
+            "parseability": {
+              "multi_column": false,
+              "uses_tables": false,
+              "uses_images_or_icons": false,
+              "contact_in_header_footer": false,
+              "nonstandard_section_names": [],
+              "missing_dates": [],
+              "other_issues": []
+            }
+          }
+        },
+        {
+          "fixture": "twocolumn",
+          "layout": "two-column",
+          "kind": "pdf",
+          "variant": "P2_refined_multimodal",
+          "checks": 61,
+          "failures": [],
+          "invented": [],
+          "accuracy": 1,
+          "multiColumnDetected": true,
+          "tokensIn": 3915,
+          "tokensOut": 497,
+          "cost": 0.0128,
+          "latencyMs": 4024,
+          "parsed": {
+            "basics": {
+              "full_name": "Arjun Rao",
+              "email": "arjun.rao.design@example.com",
+              "phone": "+91 90000 11122",
+              "location": "Hyderabad, Telangana",
+              "headline": "UI Developer",
+              "summary": "",
+              "links": []
+            },
+            "experiences": [
+              {
+                "company": "Pixelwise Studio",
+                "title": "UI Developer",
+                "location": "Hyderabad",
+                "employment_type": "",
+                "start": "2023-08",
+                "end": "",
+                "is_current": true,
+                "bullets": [
+                  "Turned Figma designs into React components for 6 client websites.",
+                  "Set up a shared Tailwind CSS design system used across all client projects."
+                ]
+              }
+            ],
+            "projects": [
+              {
+                "name": "Portfolio Site",
+                "url": "",
+                "repo_url": "",
+                "tech": [
+                  "Next.js"
+                ],
+                "start": "",
+                "end": "",
+                "description": "",
+                "bullets": [
+                  "Personal portfolio with three detailed case studies."
+                ]
+              }
+            ],
+            "education": [
+              {
+                "institution": "University of Hyderabad",
+                "degree": "B.Des",
+                "field": "Communication Design",
+                "start": "2019",
+                "end": "2023",
+                "grade": "",
+                "details": ""
+              }
+            ],
+            "certifications": [],
+            "achievements": [],
+            "skills": [
+              "Figma",
+              "HTML",
+              "CSS",
+              "JavaScript",
+              "React",
+              "Tailwind CSS",
+              "Next.js"
+            ],
+            "parseability": {
+              "multi_column": true,
+              "uses_tables": false,
+              "uses_images_or_icons": false,
+              "contact_in_header_footer": false,
+              "nonstandard_section_names": [],
+              "missing_dates": [],
+              "other_issues": [
+                "Sidebar layout holds contact, skills and education",
+                "Project has no dates"
+              ]
+            }
+          }
+        },
+        {
+          "fixture": "docx",
+          "layout": "single",
+          "kind": "docx",
+          "variant": "P2_refined_text",
+          "checks": 53,
+          "failures": [],
+          "invented": [],
+          "accuracy": 1,
+          "multiColumnDetected": false,
+          "tokensIn": 2317,
+          "tokensOut": 454,
+          "cost": 0.009174,
+          "latencyMs": 2779,
+          "parsed": {
+            "basics": {
+              "full_name": "Meera Joshi",
+              "email": "meera.joshi.data@example.com",
+              "phone": "+91 91234 56789",
+              "location": "Ahmedabad, Gujarat",
+              "headline": "",
+              "summary": "",
+              "links": [
+                {
+                  "label": "LinkedIn",
+                  "url": "linkedin.com/in/meera-joshi-example"
+                }
+              ]
+            },
+            "experiences": [
+              {
+                "company": "Northwind Retail",
+                "title": "Data Analyst Intern",
+                "location": "Ahmedabad",
+                "employment_type": "Internship",
+                "start": "",
+                "end": "",
+                "is_current": false,
+                "bullets": [
+                  "Built weekly sales dashboards in Power BI for 5 store managers.",
+                  "Cleaned and merged 3 years of sales data with Python and Pandas."
+                ]
+              }
+            ],
+            "projects": [],
+            "education": [
+              {
+                "institution": "Gujarat University",
+                "degree": "B.Sc.",
+                "field": "Statistics",
+                "start": "2021",
+                "end": "2024",
+                "grade": "78%",
+                "details": ""
+              }
+            ],
+            "certifications": [],
+            "achievements": [],
+            "skills": [
+              "Python",
+              "Pandas",
+              "SQL",
+              "Power BI",
+              "Excel",
+              "Statistics"
+            ],
+            "parseability": {
+              "multi_column": false,
+              "uses_tables": false,
+              "uses_images_or_icons": false,
+              "contact_in_header_footer": false,
+              "nonstandard_section_names": [],
+              "missing_dates": [
+                "Data Analyst Intern, Northwind Retail"
+              ],
+              "other_issues": []
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

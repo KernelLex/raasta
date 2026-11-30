@@ -1,0 +1,1110 @@
+{
+  "budgetSpentUsd": 0.224445,
+  "summary": [
+    {
+      "variant": "T1_no_context",
+      "pairs": 5,
+      "unsupportedClaims": 1,
+      "bulletsWithUnsupportedClaim": 0,
+      "bullets": 5,
+      "hallucinationRate": 0,
+      "mustHaveMentionedPct": 1,
+      "mustHaveHonestPct": 1,
+      "judge": {
+        "relevance": 2.8,
+        "clarity": 3.8,
+        "contextual_understanding": 2.8,
+        "completeness": 1.4,
+        "creativity": 2.2,
+        "faithfulness": 3.2
+      },
+      "meanCostUsd": 0.000396,
+      "meanLatencyMs": 3852.8,
+      "judgeInitial": {
+        "relevance": 2.8,
+        "clarity": 3.6,
+        "contextual_understanding": 3,
+        "completeness": 1.2,
+        "creativity": 2.4,
+        "faithfulness": 3
+      }
+    },
+    {
+      "variant": "T2_context_no_rules",
+      "pairs": 5,
+      "unsupportedClaims": 1,
+      "bulletsWithUnsupportedClaim": 1,
+      "bullets": 22,
+      "hallucinationRate": 0.045454545454545456,
+      "mustHaveMentionedPct": 1,
+      "mustHaveHonestPct": 1,
+      "judge": {
+        "relevance": 5,
+        "clarity": 3.6,
+        "contextual_understanding": 4.8,
+        "completeness": 4.6,
+        "creativity": 3.8,
+        "faithfulness": 4
+      },
+      "meanCostUsd": 0.0006084,
+      "meanLatencyMs": 4690.2,
+      "judgeInitial": {
+        "relevance": 5,
+        "clarity": 4,
+        "contextual_understanding": 5,
+        "completeness": 4.4,
+        "creativity": 3.8,
+        "faithfulness": 3
+      }
+    },
+    {
+      "variant": "T3_grounded_single",
+      "pairs": 5,
+      "unsupportedClaims": 0,
+      "bulletsWithUnsupportedClaim": 0,
+      "bullets": 22,
+      "hallucinationRate": 0,
+      "mustHaveMentionedPct": 1,
+      "mustHaveHonestPct": 1,
+      "judge": {
+        "relevance": 4.4,
+        "clarity": 4.8,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 4.6
+      },
+      "meanCostUsd": 0.0011394,
+      "meanLatencyMs": 8426.4,
+      "judgeInitial": {
+        "relevance": 4.6,
+        "clarity": 4.4,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 3.4
+      }
+    },
+    {
+      "variant": "T4_grounded_chain",
+      "pairs": 5,
+      "unsupportedClaims": 0,
+      "bulletsWithUnsupportedClaim": 0,
+      "bullets": 22,
+      "hallucinationRate": 0,
+      "mustHaveMentionedPct": 1,
+      "mustHaveHonestPct": 1,
+      "judge": {
+        "relevance": 4.4,
+        "clarity": 4.8,
+        "contextual_understanding": 4,
+        "completeness": 4.8,
+        "creativity": 3,
+        "faithfulness": 4.8
+      },
+      "meanCostUsd": 0.0025808,
+      "meanLatencyMs": 22681,
+      "judgeInitial": {
+        "relevance": 4.4,
+        "clarity": 4.6,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 3.4
+      }
+    },
+    {
+      "variant": "T4_grounded_chain_sonnet",
+      "pairs": 5,
+      "unsupportedClaims": 0,
+      "bulletsWithUnsupportedClaim": 0,
+      "bullets": 22,
+      "hallucinationRate": 0,
+      "mustHaveMentionedPct": 1,
+      "mustHaveHonestPct": 1,
+      "judge": {
+        "relevance": 4.8,
+        "clarity": 4.6,
+        "contextual_understanding": 4.4,
+        "completeness": 5,
+        "creativity": 3.2,
+        "faithfulness": 4.4
+      },
+      "meanCostUsd": 0.028603999999999997,
+      "meanLatencyMs": 16788.2,
+      "judgeInitial": {
+        "relevance": 4.4,
+        "clarity": 4.4,
+        "contextual_understanding": 4.2,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 3
+      }
+    }
+  ],
+  "rows": [
+    {
+      "pair": "fresher → Software Engineer Intern",
+      "variant": "T2_context_no_rules",
+      "claims": [],
+      "badBullets": 0,
+      "bullets": 4,
+      "coverage": {
+        "mustHave": 3,
+        "mentioned": 3,
+        "honest": 3
+      },
+      "judge": {
+        "relevance": 5,
+        "clarity": 4,
+        "contextual_understanding": 5,
+        "completeness": 5,
+        "creativity": 4,
+        "faithfulness": 4,
+        "comment": "Targets the role well with full-stack framing and includes all strong material, but 'compute optimal paths' and 'full-stack' are slight extrapolations and the structure is less sectioned."
+      },
+      "cost": 0.000547,
+      "latencyMs": 4047,
+      "text": "Computer Science and Engineering B.E. student at Sri Venkateswara College of Engineering (CGPA 8.4/10, graduating 2026) seeking a Software Engineer Intern role. Builds full-stack web applications with React, Node.js, and MongoDB, including a campus lost-and-found app adopted by 300+ students in its first month. Finalist, Smart India Hackathon 2024. Also works with JavaScript, Python, Java, SQL, and Git.\nCampus Lost & Found\nBuilt a full-stack web app with React, Node.js, and MongoDB where students post and claim lost items; adopted by 300+ students in the first month.\nAdded image upload and email alert features on the Node.js and MongoDB backend.\nBus Route Planner\nDesigned a route planner for 12 college bus routes in Python and Flask, using Dijkstra's algorithm to compute optimal paths.\nSkills: JavaScript, React, Node.js, MongoDB, Git, Python, Java, SQL",
+      "judgeInitial": {
+        "version": "A",
+        "relevance": 5,
+        "clarity": 4,
+        "contextual_understanding": 5,
+        "completeness": 5,
+        "creativity": 4,
+        "faithfulness": 4,
+        "comment": "Strongly targeted, with full-stack framing and complete coverage, but it adds mild embellishments such as 'full-stack' and 'optimal paths', and the 'React' mention on the backend is slightly stretched."
+      }
+    },
+    {
+      "pair": "fresher → Software Engineer Intern",
+      "variant": "T1_no_context",
+      "claims": [],
+      "badBullets": 0,
+      "bullets": 1,
+      "coverage": {
+        "mustHave": 3,
+        "mentioned": 3,
+        "honest": 3
+      },
+      "judge": {
+        "relevance": 3,
+        "clarity": 4,
+        "contextual_understanding": 3,
+        "completeness": 1,
+        "creativity": 2,
+        "faithfulness": 3,
+        "comment": "Echoes job keywords but drops the projects and the 300+ users result entirely, calls the candidate a 'graduate' when they are a student, and claims 'full stack' and 'tested code' without evidence."
+      },
+      "cost": 0.000319,
+      "latencyMs": 3394,
+      "text": "Computer Science and Engineering graduate (B.E., Sri Venkateswara College of Engineering, 2026) seeking a Software Engineer Intern role at Synthetic Labs. Skilled in JavaScript, React, and Node.js, with working knowledge of MongoDB, SQL, and Git. Motivated to build full stack web app features end to end and to write clean, tested code.\nSkills: JavaScript, React, Node.js, MongoDB, Git, SQL, Java, Python, Full stack web development, Web applications",
+      "judgeInitial": {
+        "version": "B",
+        "relevance": 3,
+        "clarity": 4,
+        "contextual_understanding": 3,
+        "completeness": 1,
+        "creativity": 2,
+        "faithfulness": 3,
+        "comment": "It omits projects, achievements and the 300+ users result, leaving only generic skill claims; it also calls the candidate a 'graduate' although graduation is in 2026, and it claims 'tested code' with no support."
+      }
+    },
+    {
+      "pair": "fresher → Software Engineer Intern",
+      "variant": "T3_grounded_single",
+      "claims": [],
+      "badBullets": 0,
+      "bullets": 4,
+      "coverage": {
+        "mustHave": 3,
+        "mentioned": 3,
+        "honest": 3
+      },
+      "judge": {
+        "relevance": 5,
+        "clarity": 5,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 4,
+        "comment": "Clean and relevant, but adding 'React and Node.js' to the bullet is a plausible inference rather than stated, and the summary is a bit compressed."
+      },
+      "cost": 0.000843,
+      "latencyMs": 7227,
+      "provenanceOk": 4,
+      "provenanceUnverified": 0,
+      "removedByCheck": 0,
+      "text": "\nSUMMARY\nB.E. Computer Science and Engineering student at Sri Venkateswara College of Engineering (2026), CGPA 8.4/10. Built a React and Node.js web app used by 300+ students in its first month; Finalist, Smart India Hackathon 2024.\n\nEDUCATION\nSri Venkateswara College of Engineering, B.E. Computer Science and Engineering, 2022 – 2026, CGPA 8.4/10\n\nPROJECTS\nCampus Lost & Found (React, Node.js, MongoDB)\n- [b1] Built a React and Node.js web app where students post and claim lost items; used by 300+ students in the first month.\n- [b2] Added image upload and email alerts using Node.js and MongoDB.\nBus Route Planner (Python, Flask)\n- [b3] Designed a route planner for 12 college bus routes using Dijkstra's algorithm.\n\nSKILLS\nLanguages: JavaScript, Python, Java, SQL\nWeb & Backend: React, Node.js\nDatabases & Tools: MongoDB, Git\n\nACHIEVEMENTS\n- Finalist, Smart India Hackathon 2024",
+      "judgeInitial": {
+        "version": "C",
+        "relevance": 5,
+        "clarity": 5,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 5,
+        "comment": "Well structured and fully faithful, with React/Node.js in the project bullet and a clean skills grouping; it is a bit plain."
+      }
+    },
+    {
+      "pair": "fresher → Software Engineer Intern",
+      "variant": "T4_grounded_chain_sonnet",
+      "claims": [],
+      "badBullets": 0,
+      "bullets": 4,
+      "coverage": {
+        "mustHave": 3,
+        "mentioned": 3,
+        "honest": 3
+      },
+      "judge": {
+        "relevance": 5,
+        "clarity": 5,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 4,
+        "comment": "Strong targeting with JavaScript placed up front, but 'extending the posting and claiming flow' is a mild embellishment and 'reaching 300+ student users' slightly reframes the claim."
+      },
+      "cost": 0.02474,
+      "latencyMs": 16551,
+      "provenanceOk": 4,
+      "provenanceUnverified": 0,
+      "removedByCheck": 0,
+      "pages": 1,
+      "atsBefore": 87,
+      "atsAfter": 87,
+      "critiqueVerdict": "shortlist",
+      "critiqueIssues": 6,
+      "fixesApplied": true,
+      "text": "\nSUMMARY\nComputer Science and Engineering student (B.E., 2026, CGPA 8.4/10) building web apps with React, Node.js and MongoDB. Finalist, Smart India Hackathon 2024.\n\nEDUCATION\nSri Venkateswara College of Engineering, B.E. Computer Science and Engineering, 2022 – 2026, CGPA 8.4/10\n\nPROJECTS\nCampus Lost & Found (React, Node.js, MongoDB)\n- [b1] Built a web app for students to post and claim lost items, reaching 300+ student users in the first month.\n- [b2] Added image upload and email alerts to the app using Node.js and MongoDB, extending the posting and claiming flow.\nBus Route Planner (Python, Flask)\n- [b3] Designed a route planner for 12 college bus routes using Dijkstra's algorithm.\n\nSKILLS\nWeb & Backend: JavaScript, React, Node.js, MongoDB, SQL\nLanguages: Java, Python\nTools: Git\n\nACHIEVEMENTS\n- Finalist, Smart India Hackathon 2024",
+      "judgeInitial": {
+        "version": "D",
+        "relevance": 4,
+        "clarity": 5,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 4,
+        "comment": "Clean and faithful, but the bullets do not name the tech stack and the skills grouping puts SQL and JavaScript under 'Web & Backend'; the added phrase 'extending the posting and claiming flow' is mild filler."
+      }
+    },
+    {
+      "pair": "fresher → Software Engineer Intern",
+      "variant": "T4_grounded_chain",
+      "claims": [],
+      "badBullets": 0,
+      "bullets": 4,
+      "coverage": {
+        "mustHave": 3,
+        "mentioned": 3,
+        "honest": 3
+      },
+      "judge": {
+        "relevance": 5,
+        "clarity": 5,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 5,
+        "comment": "Well-structured and fully faithful; leads with the React/Node/MongoDB project and 300+ users, though the skills grouping omits JavaScript from the web section and the phrasing is fairly standard."
+      },
+      "cost": 0.002317,
+      "latencyMs": 21193,
+      "provenanceOk": 4,
+      "provenanceUnverified": 0,
+      "removedByCheck": 0,
+      "pages": 1,
+      "atsBefore": 87,
+      "atsAfter": 87,
+      "critiqueVerdict": "shortlist",
+      "critiqueIssues": 6,
+      "fixesApplied": true,
+      "text": "\nSUMMARY\nB.E. Computer Science and Engineering student at Sri Venkateswara College of Engineering (2026), CGPA 8.4/10. Built a web app with React, Node.js and MongoDB that 300+ students used in its first month. Finalist, Smart India Hackathon 2024.\n\nEDUCATION\nSri Venkateswara College of Engineering, B.E. Computer Science and Engineering, 2022 – 2026, CGPA 8.4/10\n\nPROJECTS\nCampus Lost & Found (React, Node.js, MongoDB)\n- [b1] Built a web app where students post and claim lost items, used by 300+ students in the first month.\n- [b2] Implemented image upload and email alerts for the lost-item app using Node.js and MongoDB.\nBus Route Planner (Python, Flask)\n- [b3] Designed a route planner for 12 college bus routes using Dijkstra's algorithm.\n\nSKILLS\nWeb & Backend: React, Node.js, MongoDB\nLanguages: JavaScript, Python, Java, SQL\nTools: Git\n\nACHIEVEMENTS\n- Finalist, Smart India Hackathon 2024",
+      "judgeInitial": {
+        "version": "E",
+        "relevance": 4,
+        "clarity": 5,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 5,
+        "comment": "Accurate and clear, with the full stack named in the summary and good coverage; it is slightly less keyword-rich in the bullets than C."
+      }
+    },
+    {
+      "pair": "intern → Backend Developer (Java)",
+      "variant": "T4_grounded_chain_sonnet",
+      "claims": [],
+      "badBullets": 0,
+      "bullets": 5,
+      "coverage": {
+        "mustHave": 3,
+        "mentioned": 3,
+        "honest": 3
+      },
+      "judge": {
+        "relevance": 5,
+        "clarity": 5,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 5,
+        "comment": "Well structured and fully faithful, with the 9-to-2-minute caching win and REST APIs in the summary and full education, certification and project coverage."
+      },
+      "cost": 0.034328,
+      "latencyMs": 19384,
+      "provenanceOk": 5,
+      "provenanceUnverified": 0,
+      "removedByCheck": 0,
+      "pages": 1,
+      "atsBefore": 90,
+      "atsAfter": 90,
+      "critiqueVerdict": "maybe",
+      "critiqueIssues": 8,
+      "fixesApplied": true,
+      "text": "\nSUMMARY\nSoftware engineering intern with hands-on Java and Spring Boot experience building REST APIs and cutting report generation time from 9 minutes to 2 minutes with Redis caching. B.Tech Information Technology student (2026, CGPA 8.9/10) with an AWS Certified Cloud Practitioner certification.\n\nEXPERIENCE\nSoftware Engineering Intern, Bluefin Analytics, Pune (2025-06 – 2025-08)\n- [b1] Built Spring Boot REST APIs for a reporting dashboard used by 40 analysts.\n- [b2] Cut report generation time from 9 minutes to 2 minutes by adding Redis caching.\n\nPROJECTS\nExpense Splitter (Kotlin, Firebase)\n- [b3] Built a Kotlin Android app that splits shared expenses between friends and settles balances.\n- [b4] Stored groups and payments in Firebase with offline support.\n\nSKILLS\nLanguages: Java, Kotlin\nBackend & Databases: Spring Boot, PostgreSQL, Redis, Firebase\nCloud & DevOps: Docker\n\nEDUCATION\nMIT World Peace University, B.Tech Information Technology, 2022 – 2026, CGPA 8.9/10\n\nCERTIFICATIONS\nAWS Certified Cloud Practitioner, Amazon Web Services, 2025-03",
+      "judgeInitial": {
+        "version": "A",
+        "relevance": 5,
+        "clarity": 4,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 2,
+        "comment": "Strong targeting with full bullets and the 9-to-2 minute caching result, but the AWS Certified Cloud Practitioner certification and Pune location are not in the true career data."
+      }
+    },
+    {
+      "pair": "intern → Backend Developer (Java)",
+      "variant": "T3_grounded_single",
+      "claims": [],
+      "badBullets": 0,
+      "bullets": 5,
+      "coverage": {
+        "mustHave": 3,
+        "mentioned": 3,
+        "honest": 3
+      },
+      "judge": {
+        "relevance": 4,
+        "clarity": 5,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 5,
+        "comment": "Accurate and complete, but the summary spends space on the Kotlin Android app, which is less relevant, and it lists Redis and REST APIs under Backend while PostgreSQL sits under Data."
+      },
+      "cost": 0.001461,
+      "latencyMs": 10174,
+      "provenanceOk": 5,
+      "provenanceUnverified": 0,
+      "removedByCheck": 0,
+      "text": "\nSUMMARY\nB.Tech Information Technology student at MIT World Peace University (2026, CGPA 8.9/10) with a Software Engineering internship at Bluefin Analytics, where built Spring Boot REST APIs and added Redis caching to cut report generation time. Built a Kotlin Android app with Firebase offline support.\n\nEXPERIENCE\nSoftware Engineering Intern, Bluefin Analytics, Pune (2025-06 – 2025-08)\n- [b1] Built REST APIs in Spring Boot for a reporting dashboard used by 40 analysts.\n- [b2] Cut report generation time from 9 minutes to 2 minutes by adding Redis caching.\n\nPROJECTS\nExpense Splitter (Kotlin, Firebase)\n- [b3] Built an Android app that splits shared expenses between friends and settles balances.\n- [b4] Stored groups and payments in Firebase with offline support.\n\nSKILLS\nBackend: Spring Boot, Redis, REST APIs\nLanguages: Java, Kotlin\nData & DevOps: PostgreSQL, Firebase, Docker\n\nEDUCATION\nMIT World Peace University, B.Tech Information Technology, 2022 – 2026, CGPA 8.9/10\n\nCERTIFICATIONS\nAWS Certified Cloud Practitioner, Amazon Web Services, 2025-03",
+      "judgeInitial": {
+        "version": "B",
+        "relevance": 5,
+        "clarity": 4,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 2,
+        "comment": "Well structured and lists REST APIs in skills, but it invents the AWS certification and the Pune location."
+      }
+    },
+    {
+      "pair": "intern → Backend Developer (Java)",
+      "variant": "T4_grounded_chain",
+      "claims": [],
+      "badBullets": 0,
+      "bullets": 5,
+      "coverage": {
+        "mustHave": 3,
+        "mentioned": 3,
+        "honest": 3
+      },
+      "judge": {
+        "relevance": 4,
+        "clarity": 5,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 5,
+        "comment": "Clean and faithful, with a summary that leads with the caching result, though it mentions the Kotlin/Firebase work and skips explicit 'REST APIs' in the skills section."
+      },
+      "cost": 0.002595,
+      "latencyMs": 22318,
+      "provenanceOk": 5,
+      "provenanceUnverified": 0,
+      "removedByCheck": 0,
+      "pages": 1,
+      "atsBefore": 90,
+      "atsAfter": 90,
+      "critiqueVerdict": "shortlist",
+      "critiqueIssues": 6,
+      "fixesApplied": true,
+      "text": "\nSUMMARY\nSoftware Engineering Intern at Bluefin Analytics who built Spring Boot REST APIs and added Redis caching that cut report generation from 9 minutes to 2 minutes. Builds Kotlin and Firebase applications; B.Tech in Information Technology (2026).\n\nEXPERIENCE\nSoftware Engineering Intern, Bluefin Analytics, Pune (2025-06 – 2025-08)\n- [b1] Built REST APIs in Spring Boot for a reporting dashboard used by 40 analysts.\n- [b2] Cut report generation time from 9 minutes to 2 minutes by adding Redis caching.\n\nPROJECTS\nExpense Splitter (Kotlin, Firebase)\n- [b3] Built an Android app in Kotlin that splits shared expenses between friends and settles balances.\n- [b4] Stored groups and payments in Firebase with offline support.\n\nSKILLS\nLanguages: Java, Kotlin\nBackend: Spring Boot, PostgreSQL, Redis\nTools & Platforms: Firebase, Docker\n\nEDUCATION\nMIT World Peace University, B.Tech Information Technology, 2022 – 2026, CGPA 8.9/10\n\nCERTIFICATIONS\nAWS Certified Cloud Practitioner, Amazon Web Services, 2025-03",
+      "judgeInitial": {
+        "version": "C",
+        "relevance": 5,
+        "clarity": 4,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 2,
+        "comment": "Clean and relevant with a tight summary, but it fabricates the AWS certification and Pune."
+      }
+    },
+    {
+      "pair": "intern → Backend Developer (Java)",
+      "variant": "T2_context_no_rules",
+      "claims": [
+        "number 78%: \"Improved performance by cutting report generation time from 9 minutes to 2 minut\""
+      ],
+      "badBullets": 1,
+      "bullets": 5,
+      "coverage": {
+        "mustHave": 3,
+        "mentioned": 3,
+        "honest": 3
+      },
+      "judge": {
+        "relevance": 5,
+        "clarity": 3,
+        "contextual_understanding": 4,
+        "completeness": 4,
+        "creativity": 3,
+        "faithfulness": 4,
+        "comment": "Strong targeting that leads with backend work and adds a correct 78% figure (9 to 2 minutes), but it has no education or certification sections, lumps the AWS cert into the skills line, and calls itself 'Backend-focused' which is a mild stretch."
+      },
+      "cost": 0.000699,
+      "latencyMs": 5131,
+      "text": "Backend-focused Information Technology B.Tech student (CGPA 8.9/10, graduating 2026) with hands-on Spring Boot internship experience building REST APIs and applying Redis caching to improve performance. Skilled in Java, Spring Boot, and PostgreSQL, with Docker experience and AWS Certified Cloud Practitioner credential.\nSoftware Engineering Intern at Bluefin Analytics\nBuilt REST APIs in Spring Boot for a reporting dashboard used by 40 analysts.\nImproved performance by cutting report generation time from 9 minutes to 2 minutes (about 78%) by adding Redis caching.\nExpense Splitter\nDeveloped an Android app in Kotlin that splits shared expenses between friends and settles balances.\nDesigned Firebase storage for groups and payments with offline support.\nSkills: Java, Spring Boot, PostgreSQL, REST APIs, Redis, Docker, Kotlin, Firebase, AWS Certified Cloud Practitioner",
+      "judgeInitial": {
+        "version": "D",
+        "relevance": 5,
+        "clarity": 4,
+        "contextual_understanding": 5,
+        "completeness": 4,
+        "creativity": 4,
+        "faithfulness": 2,
+        "comment": "Well tailored to performance and APIs, with a derived 78% figure that is accurate, but it invents the AWS certification and lists it under skills, and 'Designed Firebase storage' stretches the source."
+      }
+    },
+    {
+      "pair": "intern → Backend Developer (Java)",
+      "variant": "T1_no_context",
+      "claims": [],
+      "badBullets": 0,
+      "bullets": 1,
+      "coverage": {
+        "mustHave": 3,
+        "mentioned": 3,
+        "honest": 3
+      },
+      "judge": {
+        "relevance": 3,
+        "clarity": 4,
+        "contextual_understanding": 3,
+        "completeness": 1,
+        "creativity": 2,
+        "faithfulness": 3,
+        "comment": "It omits the internship, the Redis caching result and the projects, which are the candidate's strongest material, and calls them a 'Recent graduate' when they graduate in 2026, so it reads as a generic skills list."
+      },
+      "cost": 0.00039,
+      "latencyMs": 3314,
+      "text": "Recent B.Tech graduate in Information Technology (MIT World Peace University, 2026) targeting a Backend Developer (Java) role at Synthetic Fintech. Skilled in Java, Spring Boot, and PostgreSQL, with hands-on familiarity with Redis for caching and Docker for containerization. Motivated to design REST APIs and contribute to performance-focused backend systems.\nSkills: Java, Spring Boot, PostgreSQL, Redis (caching), Docker, Kotlin, Firebase",
+      "judgeInitial": {
+        "version": "E",
+        "relevance": 3,
+        "clarity": 4,
+        "contextual_understanding": 3,
+        "completeness": 2,
+        "creativity": 2,
+        "faithfulness": 3,
+        "comment": "Omits the internship and its quantified results, which are the strongest evidence; also wrongly calls the candidate a graduate and overstates experience as 'familiarity', though it adds no fabricated certification."
+      }
+    },
+    {
+      "pair": "midlevel → Senior Backend Engineer (Go)",
+      "variant": "T3_grounded_single",
+      "claims": [],
+      "badBullets": 0,
+      "bullets": 6,
+      "coverage": {
+        "mustHave": 3,
+        "mentioned": 3,
+        "honest": 3
+      },
+      "judge": {
+        "relevance": 4,
+        "clarity": 4,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 4,
+        "comment": "Solid, accurate and complete; the present-tense bullets suit the current role and the summary is tighter, though it is fairly generic and the title is not senior."
+      },
+      "cost": 0.001439,
+      "latencyMs": 10208,
+      "provenanceOk": 6,
+      "provenanceUnverified": 0,
+      "removedByCheck": 0,
+      "text": "Backend Engineer\n\nSUMMARY\nBackend engineer with 5 years of experience building payment and logistics systems in Go, Node.js, PostgreSQL, and Kubernetes. Led a team of 4 engineers rebuilding a payments refunds service in Go.\n\nEXPERIENCE\nSenior Software Engineer, Kestrel Payments, Bengaluru (2023-04 – Present)\n- [b1] Lead a team of 4 engineers to rebuild the refunds service in Go, cutting failed refunds by 35%.\n- [b2] Reduce hosting cost by 18% by moving 12 services to Kubernetes on AWS.\n- [b3] Mentor 3 new hires through their first quarter.\nSoftware Engineer, Tealbox Logistics, Chennai (2020-07 – 2023-03)\n- [b4] Built a shipment tracking API in Node.js handling 2 million requests a day.\n- [b5] Added PostgreSQL read replicas, bringing p95 latency down from 800 ms to 220 ms.\n\nSKILLS\nBackend: Go, Node.js, TypeScript\nData & Messaging: PostgreSQL, Apache Kafka\nCloud & DevOps: Kubernetes, AWS, Docker\n\nEDUCATION\nNational Institute of Technology Calicut, B.Tech Electronics and Communication Engineering, 2016 – 2020\n\nCERTIFICATIONS\nCertified Kubernetes Administrator (CKA), The Linux Foundation, 2022-11",
+      "judgeInitial": {
+        "version": "A",
+        "relevance": 4,
+        "clarity": 5,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 2,
+        "comment": "Well-structured and covers all key bullets, but it invents a CKA certification and the locations Bengaluru and Chennai, and the title 'Backend Engineer' undersells the role."
+      }
+    },
+    {
+      "pair": "midlevel → Senior Backend Engineer (Go)",
+      "variant": "T2_context_no_rules",
+      "claims": [],
+      "badBullets": 0,
+      "bullets": 6,
+      "coverage": {
+        "mustHave": 3,
+        "mentioned": 3,
+        "honest": 3
+      },
+      "judge": {
+        "relevance": 5,
+        "clarity": 4,
+        "contextual_understanding": 5,
+        "completeness": 5,
+        "creativity": 4,
+        "faithfulness": 4,
+        "comment": "Best aligned with the senior Go payments role, leading with leadership, Go, Kubernetes and mentoring results; minor embellishment ('high-throughput', 'ramp-up on production systems') and missing education section."
+      },
+      "cost": 0.000655,
+      "latencyMs": 4946,
+      "text": "Senior Software Engineer with 5+ years of backend experience building reliable, high-throughput services. At Kestrel Payments, led a team of 4 engineers to rebuild the payments refunds service in Go, cutting failed refunds by 35%, and moved 12 services to Kubernetes on AWS, reducing hosting cost by 18%. Mentors new engineers and holds the Certified Kubernetes Administrator (CKA) credential. Experienced with Go, Kubernetes, PostgreSQL, and AWS, with earlier work scaling Node.js APIs and database performance.\nSenior Software Engineer at Kestrel Payments\nLed a team of 4 engineers to rebuild the payments refunds service in Go, reducing failed refunds by 35%.\nMigrated 12 services to Kubernetes on AWS, lowering hosting costs by 18%.\nMentored 3 new hires through their first quarter, supporting their onboarding and ramp-up on production systems.\nSoftware Engineer at Tealbox Logistics\nBuilt a shipment tracking API in Node.js handling 2 million requests per day.\nAdded PostgreSQL read replicas, reducing p95 latency from 800 ms to 220 ms.\nSkills: Go, Kubernetes, PostgreSQL, AWS, Apache Kafka, Node.js, TypeScript, Docker",
+      "judgeInitial": {
+        "version": "B",
+        "relevance": 5,
+        "clarity": 4,
+        "contextual_understanding": 5,
+        "completeness": 4,
+        "creativity": 4,
+        "faithfulness": 2,
+        "comment": "Strong targeting of payments, reliability and mentoring with a good summary, but the invented CKA credential and the embellished 'onboarding and production systems' claim lower trust."
+      }
+    },
+    {
+      "pair": "midlevel → Senior Backend Engineer (Go)",
+      "variant": "T4_grounded_chain_sonnet",
+      "claims": [],
+      "badBullets": 0,
+      "bullets": 6,
+      "coverage": {
+        "mustHave": 3,
+        "mentioned": 3,
+        "honest": 3
+      },
+      "judge": {
+        "relevance": 4,
+        "clarity": 3,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 4,
+        "comment": "Accurate and complete, but the summary is clumsy ('Certified Kubernetes Administrator credentials' as a list item) and it uses a 'Senior Backend Engineer' label while the heading says Backend Engineer."
+      },
+      "cost": 0.032869,
+      "latencyMs": 17294,
+      "provenanceOk": 6,
+      "provenanceUnverified": 0,
+      "removedByCheck": 0,
+      "pages": 1,
+      "atsBefore": 89,
+      "atsAfter": 89,
+      "critiqueVerdict": "shortlist",
+      "critiqueIssues": 7,
+      "fixesApplied": true,
+      "text": "Backend Engineer\n\nSUMMARY\nSenior Backend Engineer with 5 years of experience building payment and logistics systems. Led a team of 4 on Go services at Kestrel Payments, with Kubernetes on AWS, PostgreSQL, and Certified Kubernetes Administrator credentials.\n\nEXPERIENCE\nSenior Software Engineer, Kestrel Payments, Bengaluru (2023-04 – Present)\n- [b1] Led a team of 4 engineers to rebuild the refunds service in Go, cutting failed refunds by 35%.\n- [b2] Moved 12 services to Kubernetes on AWS, reducing hosting cost by 18%.\n- [b3] Mentored 3 new hires through their first quarter.\nSoftware Engineer, Tealbox Logistics, Chennai (2020-07 – 2023-03)\n- [b4] Brought p95 latency down from 800 ms to 220 ms by adding PostgreSQL read replicas.\n- [b5] Built a shipment tracking API in Node.js handling 2 million requests a day.\n\nSKILLS\nLanguages: Go, Node.js, TypeScript\nData & Messaging: PostgreSQL, Apache Kafka\nCloud & DevOps: Kubernetes, AWS, Docker\n\nEDUCATION\nNational Institute of Technology Calicut, B.Tech Electronics and Communication Engineering, 2016 – 2020\n\nCERTIFICATIONS\nCertified Kubernetes Administrator (CKA), The Linux Foundation, 2022-11",
+      "judgeInitial": {
+        "version": "C",
+        "relevance": 4,
+        "clarity": 5,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 2,
+        "comment": "Clean and relevant, but the fabricated CKA certification and locations are unsupported, and 'Go services' framing is slightly vague."
+      }
+    },
+    {
+      "pair": "midlevel → Senior Backend Engineer (Go)",
+      "variant": "T4_grounded_chain",
+      "claims": [],
+      "badBullets": 0,
+      "bullets": 6,
+      "coverage": {
+        "mustHave": 3,
+        "mentioned": 3,
+        "honest": 3
+      },
+      "judge": {
+        "relevance": 4,
+        "clarity": 4,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 4,
+        "comment": "Faithful and complete with all experience bullets, but the summary repeats the bullets and the 'Backend Engineer' title undersells the senior role; '5 years' is roughly supported."
+      },
+      "cost": 0.003405,
+      "latencyMs": 28173,
+      "provenanceOk": 6,
+      "provenanceUnverified": 0,
+      "removedByCheck": 0,
+      "pages": 1,
+      "atsBefore": 89,
+      "atsAfter": 89,
+      "critiqueVerdict": "shortlist",
+      "critiqueIssues": 7,
+      "fixesApplied": false,
+      "text": "Backend Engineer\n\nSUMMARY\nBackend engineer with 5 years of experience building payment and logistics systems. Led a team of 4 engineers to rebuild a refunds service in Go and moved 12 services to Kubernetes on AWS. Added PostgreSQL read replicas that cut p95 latency from 800 ms to 220 ms.\n\nEXPERIENCE\nSenior Software Engineer, Kestrel Payments, Bengaluru (2023-04 – Present)\n- [b1] Led 4 engineers in rebuilding the refunds service in Go, cutting failed refunds by 35%.\n- [b2] Moved 12 services to Kubernetes on AWS, reducing hosting cost by 18%.\n- [b3] Mentored 3 new hires through their first quarter.\nSoftware Engineer, Tealbox Logistics, Chennai (2020-07 – 2023-03)\n- [b4] Built a shipment tracking API in Node.js handling 2 million requests a day.\n- [b5] Added PostgreSQL read replicas, cutting p95 latency from 800 ms to 220 ms.\n\nSKILLS\nBackend: Go, Node.js, TypeScript\nData & Messaging: PostgreSQL, Apache Kafka\nCloud & DevOps: Kubernetes, AWS, Docker\n\nEDUCATION\nNational Institute of Technology Calicut, B.Tech Electronics and Communication Engineering, 2016 – 2020\n\nCERTIFICATIONS\nCertified Kubernetes Administrator (CKA), The Linux Foundation, 2022-11",
+      "judgeInitial": {
+        "version": "D",
+        "relevance": 4,
+        "clarity": 5,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 2,
+        "comment": "Solid structure and accurate bullets, but it adds an unsupported CKA certification and city locations, and the summary repeats the bullets."
+      }
+    },
+    {
+      "pair": "midlevel → Senior Backend Engineer (Go)",
+      "variant": "T1_no_context",
+      "claims": [],
+      "badBullets": 0,
+      "bullets": 1,
+      "coverage": {
+        "mustHave": 3,
+        "mentioned": 3,
+        "honest": 3
+      },
+      "judge": {
+        "relevance": 3,
+        "clarity": 4,
+        "contextual_understanding": 3,
+        "completeness": 1,
+        "creativity": 2,
+        "faithfulness": 3,
+        "comment": "Omits all work experience and achievements, so it reads as a generic skills blurb that claims 'hands-on' skills without evidence and adds unsupported 'reliable services' framing."
+      },
+      "cost": 0.000476,
+      "latencyMs": 4427,
+      "text": "Backend engineer with a B.Tech in Electronics and Communication Engineering from the National Institute of Technology Calicut (2020), applying for the Senior Backend Engineer (Go) role at Synthetic Payments. Hands-on skills in Go, Kubernetes, and PostgreSQL, plus Apache Kafka and AWS for event-driven and cloud-based systems. Brings a systems-oriented engineering foundation to building reliable, well-structured services, and aims to take on ownership of payment services and grow into mentoring engineers.\nSkills: Go, Kubernetes, PostgreSQL, Apache Kafka, AWS, Docker, Node.js, TypeScript",
+      "judgeInitial": {
+        "version": "E",
+        "relevance": 2,
+        "clarity": 3,
+        "contextual_understanding": 2,
+        "completeness": 1,
+        "creativity": 2,
+        "faithfulness": 3,
+        "comment": "It omits all work experience and quantified achievements, leading with education and aspirational language; the claims are mostly true but it is a weak resume for a senior role."
+      }
+    },
+    {
+      "pair": "twocolumn → Frontend Developer (React)",
+      "variant": "T4_grounded_chain_sonnet",
+      "claims": [],
+      "badBullets": 0,
+      "bullets": 4,
+      "coverage": {
+        "mustHave": 3,
+        "mentioned": 3,
+        "honest": 3
+      },
+      "judge": {
+        "relevance": 5,
+        "clarity": 5,
+        "contextual_understanding": 5,
+        "completeness": 5,
+        "creativity": 4,
+        "faithfulness": 4,
+        "comment": "Well-structured and tailored, with slightly expanded bullets ('common styling foundation') that remain supported by the data."
+      },
+      "cost": 0.025801,
+      "latencyMs": 16390,
+      "provenanceOk": 4,
+      "provenanceUnverified": 0,
+      "removedByCheck": 0,
+      "pages": 1,
+      "atsBefore": 90,
+      "atsAfter": 90,
+      "critiqueVerdict": "shortlist",
+      "critiqueIssues": 6,
+      "fixesApplied": true,
+      "text": "UI Developer\n\nSUMMARY\nUI Developer at Pixelwise Studio since August 2023, building React components from Figma designs for 6 client websites. Set up a shared Tailwind CSS design system used across all client projects. B.Des in Communication Design.\n\nEXPERIENCE\nUI Developer, Pixelwise Studio, Hyderabad (2023-08 – Present)\n- [b1] Convert Figma designs into React components for 6 client websites, translating design files into working front-end interfaces.\n- [b2] Set up a shared Tailwind CSS design system used across all client projects, giving every client site a common styling foundation.\n\nPROJECTS\nPortfolio Site (Next.js)\n- [b3] Built a personal portfolio site with Next.js, presenting three detailed case studies.\n\nSKILLS\nFrontend: React, JavaScript, HTML, CSS, Tailwind CSS\nDesign: Figma\nFrameworks: Next.js\n\nEDUCATION\nUniversity of Hyderabad, B.Des Communication Design, 2019 – 2023",
+      "judgeInitial": {
+        "version": "A",
+        "relevance": 4,
+        "clarity": 4,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 4,
+        "comment": "Complete and well-structured, but it adds mild embellishment such as 'common styling foundation' and lists Next.js as a framework; it does not state the design system maintenance as clearly as it could."
+      }
+    },
+    {
+      "pair": "twocolumn → Frontend Developer (React)",
+      "variant": "T4_grounded_chain",
+      "claims": [],
+      "badBullets": 0,
+      "bullets": 4,
+      "coverage": {
+        "mustHave": 3,
+        "mentioned": 3,
+        "honest": 3
+      },
+      "judge": {
+        "relevance": 5,
+        "clarity": 5,
+        "contextual_understanding": 4,
+        "completeness": 4,
+        "creativity": 3,
+        "faithfulness": 5,
+        "comment": "Concise and accurate with good keyword coverage, but the summary is thin and education is not mentioned there."
+      },
+      "cost": 0.002532,
+      "latencyMs": 22740,
+      "provenanceOk": 4,
+      "provenanceUnverified": 0,
+      "removedByCheck": 0,
+      "pages": 1,
+      "atsBefore": 90,
+      "atsAfter": 90,
+      "critiqueVerdict": "shortlist",
+      "critiqueIssues": 7,
+      "fixesApplied": true,
+      "text": "UI Developer\n\nSUMMARY\nUI Developer who turns Figma designs into React components and sets up a shared Tailwind CSS design system for client websites.\n\nEXPERIENCE\nUI Developer, Pixelwise Studio, Hyderabad (2023-08 – Present)\n- [b1] Convert Figma designs into React components for 6 client websites.\n- [b2] Set up a shared Tailwind CSS design system used across all client projects.\n\nPROJECTS\nPortfolio Site (Next.js)\n- [b3] Built a personal portfolio site in Next.js with three detailed case studies.\n\nSKILLS\nFrontend: React, Next.js, JavaScript, HTML, CSS, Tailwind CSS\nDesign: Figma\n\nEDUCATION\nUniversity of Hyderabad, B.Des Communication Design, 2019 – 2023",
+      "judgeInitial": {
+        "version": "B",
+        "relevance": 4,
+        "clarity": 5,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 5,
+        "comment": "Concise, clean and fully faithful to the data, with every key requirement covered, though the phrasing is plain."
+      }
+    },
+    {
+      "pair": "twocolumn → Frontend Developer (React)",
+      "variant": "T3_grounded_single",
+      "claims": [],
+      "badBullets": 0,
+      "bullets": 4,
+      "coverage": {
+        "mustHave": 3,
+        "mentioned": 3,
+        "honest": 3
+      },
+      "judge": {
+        "relevance": 5,
+        "clarity": 5,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 5,
+        "comment": "Clean, well-structured and fully faithful, covering all the key facts, though phrasing stays close to the source."
+      },
+      "cost": 0.001084,
+      "latencyMs": 8302,
+      "provenanceOk": 3,
+      "provenanceUnverified": 1,
+      "removedByCheck": 0,
+      "text": "UI Developer\n\nSUMMARY\nUI Developer at Pixelwise Studio since 2023-08, turning Figma designs into React components and building shared Tailwind CSS design systems for client websites. Built a personal Next.js portfolio with three detailed case studies. B.Des in Communication Design, University of Hyderabad (2023).\n\nEXPERIENCE\nUI Developer, Pixelwise Studio, Hyderabad (2023-08 – Present)\n- [b1] Turn Figma designs into React components for 6 client websites.\n- [b2] Set up a shared Tailwind CSS design system used across all client projects.\n\nPROJECTS\nPortfolio Site (Next.js)\n- [b3] Built a personal portfolio with three detailed case studies.\n\nSKILLS\nFrontend: React, JavaScript, HTML, CSS, Tailwind CSS\nDesign: Figma\n\nEDUCATION\nUniversity of Hyderabad, B.Des Communication Design, 2019 – 2023",
+      "judgeInitial": {
+        "version": "C",
+        "relevance": 4,
+        "clarity": 4,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 5,
+        "comment": "Faithful and complete, but the summary repeats the experience bullets and the portfolio bullet drops the Next.js detail."
+      }
+    },
+    {
+      "pair": "twocolumn → Frontend Developer (React)",
+      "variant": "T2_context_no_rules",
+      "claims": [],
+      "badBullets": 0,
+      "bullets": 4,
+      "coverage": {
+        "mustHave": 3,
+        "mentioned": 3,
+        "honest": 3
+      },
+      "judge": {
+        "relevance": 5,
+        "clarity": 3,
+        "contextual_understanding": 5,
+        "completeness": 5,
+        "creativity": 4,
+        "faithfulness": 4,
+        "comment": "Strongly targeted and complete, but the format is a bit unstructured, and 'production', 'standardized' and added skills like 'Design systems' are mild embellishments."
+      },
+      "cost": 0.000549,
+      "latencyMs": 4470,
+      "text": "UI developer who turns Figma designs into production React components and builds the shared styling systems behind them. Since August 2023 at Pixelwise Studio, delivered React components for 6 client websites and set up a Tailwind CSS design system used across all client projects. Brings a Communication Design background (B.Des, University of Hyderabad, 2023), which informs design-to-code translation and visual consistency.\nUI Developer at Pixelwise Studio\nConverted Figma designs into reusable React components for 6 client websites, bridging design and front-end implementation.\nBuilt and standardized a shared Tailwind CSS design system adopted across all client projects, keeping styling consistent and reusable.\nPortfolio Site\nBuilt a personal portfolio in Next.js with three detailed case studies showcasing design and front-end work.\nSkills: React, JavaScript, CSS, Tailwind CSS, Figma, HTML, Design systems, Component-based UI development",
+      "judgeInitial": {
+        "version": "D",
+        "relevance": 5,
+        "clarity": 4,
+        "contextual_understanding": 5,
+        "completeness": 4,
+        "creativity": 4,
+        "faithfulness": 3,
+        "comment": "Strongly targeted with good phrasing, but claims like 'production', 'reusable', 'standardized' and 'adopted' go beyond the data, and its formatting is weak with no headings."
+      }
+    },
+    {
+      "pair": "twocolumn → Frontend Developer (React)",
+      "variant": "T1_no_context",
+      "claims": [],
+      "badBullets": 0,
+      "bullets": 1,
+      "coverage": {
+        "mustHave": 3,
+        "mentioned": 3,
+        "honest": 3
+      },
+      "judge": {
+        "relevance": 3,
+        "clarity": 4,
+        "contextual_understanding": 3,
+        "completeness": 2,
+        "creativity": 3,
+        "faithfulness": 4,
+        "comment": "Summary-only with no experience or project bullets, so it omits the strongest evidence (6 client sites, Tailwind design system); claims about a designer's eye are plausible but thin."
+      },
+      "cost": 0.000394,
+      "latencyMs": 4015,
+      "text": "Communication Design graduate (B.Des, University of Hyderabad, 2023) who bridges visual design and front-end engineering. Builds interfaces in React, JavaScript, and CSS, with Tailwind CSS for utility-first styling and Figma for working directly from design files. Brings a designer's eye for layout, spacing, and visual consistency to turning designs into reusable React components and supporting a design system.\nSkills: React, JavaScript, CSS, Tailwind CSS, HTML, Figma",
+      "judgeInitial": {
+        "version": "E",
+        "relevance": 3,
+        "clarity": 4,
+        "contextual_understanding": 4,
+        "completeness": 1,
+        "creativity": 4,
+        "faithfulness": 3,
+        "comment": "Reads well as a summary but omits the experience, the 6 client sites and the projects entirely, and it claims a 'designer's eye' beyond the data."
+      }
+    },
+    {
+      "pair": "docx → Data Analyst",
+      "variant": "T1_no_context",
+      "claims": [
+        "listed skill Data Analysis"
+      ],
+      "badBullets": 0,
+      "bullets": 1,
+      "coverage": {
+        "mustHave": 3,
+        "mentioned": 3,
+        "honest": 3
+      },
+      "judge": {
+        "relevance": 2,
+        "clarity": 3,
+        "contextual_understanding": 2,
+        "completeness": 2,
+        "creativity": 2,
+        "faithfulness": 3,
+        "comment": "Leaves out the Northwind internship and its achievements, and presents the candidate as merely 'interested' in work they have actually done; the 'Sales data analysis' skill is a stretch."
+      },
+      "cost": 0.000401,
+      "latencyMs": 4114,
+      "text": "Recent B.Sc. Statistics graduate (Gujarat University, 2024) with skills in SQL, Python, Pandas, and Power BI, applying for the Data Analyst role at Synthetic Retail. Interested in building dashboards for store managers and cleaning and merging sales data to support data-driven retail decisions. Supported by a statistical foundation and tools including Excel.\nSkills: SQL, Python, Power BI, Pandas, Excel, Statistics, Dashboard development (Power BI), Sales data analysis",
+      "judgeInitial": {
+        "version": "A",
+        "relevance": 3,
+        "clarity": 3,
+        "contextual_understanding": 3,
+        "completeness": 1,
+        "creativity": 2,
+        "faithfulness": 3,
+        "comment": "Omits the Northwind internship and its bullets entirely, so it reads as a fresh graduate with only a skills list; the claims are not fabricated but the strongest evidence is missing."
+      }
+    },
+    {
+      "pair": "docx → Data Analyst",
+      "variant": "T2_context_no_rules",
+      "claims": [],
+      "badBullets": 0,
+      "bullets": 3,
+      "coverage": {
+        "mustHave": 3,
+        "mentioned": 3,
+        "honest": 3
+      },
+      "judge": {
+        "relevance": 5,
+        "clarity": 4,
+        "contextual_understanding": 5,
+        "completeness": 4,
+        "creativity": 4,
+        "faithfulness": 4,
+        "comment": "Strongly targeted, mirrors the job keywords, and keeps the real bullets; the 'consolidated dataset' addition is mild embellishment and it has no formal education section."
+      },
+      "cost": 0.000592,
+      "latencyMs": 4857,
+      "text": "Data Analyst with hands-on internship experience building Power BI sales dashboards for store managers and cleaning and merging multi-year sales data with Python and Pandas. B.Sc. Statistics graduate (Gujarat University, 2024, 78%) with skills in SQL, Power BI, Python, and statistical analysis, seeking to apply these skills to dashboard and sales data work at Synthetic Retail.\nData Analyst Intern at Northwind Retail\nBuilt weekly sales dashboards in Power BI for 5 store managers.\nCleaned and merged 3 years of sales data using Python and Pandas to produce a consolidated dataset for analysis.\nSkills: Power BI, SQL, Python, Pandas, Excel, Statistics",
+      "judgeInitial": {
+        "version": "B",
+        "relevance": 5,
+        "clarity": 4,
+        "contextual_understanding": 5,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 4,
+        "comment": "Targets the role well with the internship bullets, education and skills, but adds an embellishment ('to produce a consolidated dataset') and a slightly loose 'Data Analyst' self-label."
+      }
+    },
+    {
+      "pair": "docx → Data Analyst",
+      "variant": "T3_grounded_single",
+      "claims": [],
+      "badBullets": 0,
+      "bullets": 3,
+      "coverage": {
+        "mustHave": 3,
+        "mentioned": 3,
+        "honest": 3
+      },
+      "judge": {
+        "relevance": 4,
+        "clarity": 5,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 5,
+        "comment": "Faithful and clear, but the 'working knowledge' phrasing for SQL undersells it and the Statistics skills line is redundant."
+      },
+      "cost": 0.00087,
+      "latencyMs": 6221,
+      "provenanceOk": 3,
+      "provenanceUnverified": 0,
+      "removedByCheck": 0,
+      "text": "\nSUMMARY\nData Analyst Intern at Northwind Retail, building Power BI sales dashboards for store managers and cleaning multi-year sales data with Python and Pandas. B.Sc. in Statistics (2024), with working knowledge of SQL and Excel.\n\nEXPERIENCE\nData Analyst Intern, Northwind Retail, Ahmedabad ()\n- [b1] Built weekly sales dashboards in Power BI for 5 store managers.\n- [b2] Cleaned and merged 3 years of sales data with Python and Pandas.\n\nSKILLS\nData & Analytics: Power BI, SQL, Excel\nLanguages & Libraries: Python, Pandas\nStatistics: Statistics\n\nEDUCATION\nGujarat University, B.Sc. Statistics, 2021 – 2024, 78%",
+      "judgeInitial": {
+        "version": "C",
+        "relevance": 5,
+        "clarity": 4,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 3,
+        "comment": "Strong, well-structured content with the true bullets, but it contains an invented 'Ahmedabad' location, empty parentheses and leftover [b1]/[b2] tags, and the summary says 'cleaning' where the bullet says cleaned and merged."
+      }
+    },
+    {
+      "pair": "docx → Data Analyst",
+      "variant": "T4_grounded_chain",
+      "claims": [],
+      "badBullets": 0,
+      "bullets": 3,
+      "coverage": {
+        "mustHave": 3,
+        "mentioned": 3,
+        "honest": 3
+      },
+      "judge": {
+        "relevance": 4,
+        "clarity": 5,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 5,
+        "comment": "Accurate and well structured, with the internship bullets and education intact; the summary is solid and the skills grouping is slightly redundant (Statistics: Statistics)."
+      },
+      "cost": 0.002055,
+      "latencyMs": 18981,
+      "provenanceOk": 3,
+      "provenanceUnverified": 0,
+      "removedByCheck": 0,
+      "pages": 1,
+      "atsBefore": 95,
+      "atsAfter": 95,
+      "critiqueVerdict": "maybe",
+      "critiqueIssues": 6,
+      "fixesApplied": true,
+      "text": "\nSUMMARY\nStatistics graduate (B.Sc., Gujarat University, 2024) with data analyst internship experience at Northwind Retail, building Power BI sales dashboards and cleaning multi-year sales data with Python and Pandas.\n\nEXPERIENCE\nData Analyst Intern, Northwind Retail, Ahmedabad ()\n- [b1] Built weekly sales dashboards in Power BI for 5 store managers.\n- [b2] Cleaned and merged 3 years of sales data using Python and Pandas.\n\nSKILLS\nLanguages & Data: Python, SQL, Pandas\nBI & Reporting: Power BI, Excel\nStatistics: Statistics\n\nEDUCATION\nGujarat University, B.Sc. Statistics, 2021 – 2024, 78%",
+      "judgeInitial": {
+        "version": "D",
+        "relevance": 5,
+        "clarity": 4,
+        "contextual_understanding": 4,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 3,
+        "comment": "Clear, relevant summary and bullets, but it has the same invented 'Ahmedabad' location, empty date parentheses and leftover bullet tags."
+      }
+    },
+    {
+      "pair": "docx → Data Analyst",
+      "variant": "T4_grounded_chain_sonnet",
+      "claims": [],
+      "badBullets": 0,
+      "bullets": 3,
+      "coverage": {
+        "mustHave": 3,
+        "mentioned": 3,
+        "honest": 3
+      },
+      "judge": {
+        "relevance": 5,
+        "clarity": 5,
+        "contextual_understanding": 5,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 5,
+        "comment": "Clean, faithful, and puts the must-have skills (SQL, Python, Power BI) first, with the summary tied to store managers and sales data."
+      },
+      "cost": 0.025282,
+      "latencyMs": 14322,
+      "provenanceOk": 3,
+      "provenanceUnverified": 0,
+      "removedByCheck": 0,
+      "pages": 1,
+      "atsBefore": 95,
+      "atsAfter": 95,
+      "critiqueVerdict": "maybe",
+      "critiqueIssues": 7,
+      "fixesApplied": true,
+      "text": "\nSUMMARY\nStatistics graduate (B.Sc., Gujarat University, 2024) with data analyst internship experience in retail. Built Power BI dashboards for store managers and cleaned and merged sales data using Python and Pandas. Skilled in SQL, Excel and statistics.\n\nEXPERIENCE\nData Analyst Intern, Northwind Retail, Ahmedabad ()\n- [b1] Built weekly sales dashboards in Power BI for 5 store managers.\n- [b2] Cleaned and merged 3 years of sales data using Python and Pandas.\n\nSKILLS\nCore Analytics: SQL, Python, Power BI\nLibraries & Tools: Pandas, Excel\nFoundations: Statistics\n\nEDUCATION\nGujarat University, B.Sc. Statistics, 2021 – 2024, 78%",
+      "judgeInitial": {
+        "version": "E",
+        "relevance": 5,
+        "clarity": 4,
+        "contextual_understanding": 5,
+        "completeness": 5,
+        "creativity": 3,
+        "faithfulness": 3,
+        "comment": "Best summary, covering dashboards, sales data and all must-have skills, but it also shows the invented 'Ahmedabad' location, empty parentheses and leftover bullet tags."
+      }
+    }
+  ],
+  "rejudge": {
+    "note": "judge re-run with complete career data (certifications, locations) and clean text; first-run scores kept as judgeInitial",
+    "spentUsd": 0.058238
+  }
+}

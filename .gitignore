@@ -45,3 +45,9 @@ test-results/
 
 # eval output
 .eval-results/
+.shot-state/
+
+# local-only notes (admin passwords)
+*.local.txt
+.live-check/
+.live-check.log

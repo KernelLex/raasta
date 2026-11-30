@@ -17,6 +17,7 @@ Do them roughly in this order. Tick each box when done.
 ## 2. Inngest (background work)
 Inngest runs resume reading, tailoring, the nightly job crawl, the daily email and the harvester.
 - [x] Added through the Vercel integration (2026-11-29). For reference: Vercel → the `raasta` project → Integrations → add **Inngest**. It sets `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY` and syncs on every deploy. (Or create an app at inngest.com, copy both keys into Vercel, and point it at `https://raasta-silk.vercel.app/api/inngest`.) Then redeploy.
+- [x] `INNGEST_SERVE_HOST` points Inngest at the public address (D-027). If background jobs ever stop (uploads stuck at "Starting…"), run `curl -X PUT https://raasta-silk.vercel.app/api/inngest`.
 - [ ] Check that the scheduled jobs appear: harvester every 30 min, crawl (2 am), harvester daily (3:30 am), extraction (4 am), skill demand (5 am), daily email (8 am). All times IST.
 
 ## 3. Supabase email settings

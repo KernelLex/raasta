@@ -1,0 +1,168 @@
+{
+  "budgetSpentUsd": 0.00894,
+  "summary": [
+    {
+      "variant": "A_prompt_json_effort_medium",
+      "resumes": 4,
+      "errors": 0,
+      "meanSeconds": 6.03025,
+      "maxSeconds": 7.619,
+      "meanOutputTokens": 1484.75,
+      "invalidReplies": 0,
+      "fieldAccuracy": 1,
+      "firstError": null
+    },
+    {
+      "variant": "B_prompt_json_effort_low",
+      "resumes": 4,
+      "errors": 0,
+      "meanSeconds": 5.58175,
+      "maxSeconds": 6.189,
+      "meanOutputTokens": 1372.75,
+      "invalidReplies": 0,
+      "fieldAccuracy": 1,
+      "firstError": null
+    },
+    {
+      "variant": "C_strict_json_effort_low",
+      "resumes": 4,
+      "errors": 4,
+      "meanSeconds": 0,
+      "maxSeconds": 0,
+      "meanOutputTokens": 0,
+      "invalidReplies": 0,
+      "fieldAccuracy": 0,
+      "firstError": "BadRequestError: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChZi9hhR1EHmfn1ejsVmq\"}"
+    }
+  ],
+  "rows": [
+    {
+      "variant": "A_prompt_json_effort_medium",
+      "fixture": "fresher",
+      "ok": true,
+      "wallMs": 7619,
+      "attempts": 1,
+      "invalidReplies": 0,
+      "outputTokens": 1810,
+      "checks": 70,
+      "failures": 0,
+      "invented": 0
+    },
+    {
+      "variant": "A_prompt_json_effort_medium",
+      "fixture": "intern",
+      "ok": true,
+      "wallMs": 5931,
+      "attempts": 1,
+      "invalidReplies": 0,
+      "outputTokens": 1498,
+      "checks": 74,
+      "failures": 0,
+      "invented": 0
+    },
+    {
+      "variant": "A_prompt_json_effort_medium",
+      "fixture": "midlevel",
+      "ok": true,
+      "wallMs": 5083,
+      "attempts": 1,
+      "invalidReplies": 0,
+      "outputTokens": 1339,
+      "checks": 82,
+      "failures": 0,
+      "invented": 0
+    },
+    {
+      "variant": "A_prompt_json_effort_medium",
+      "fixture": "twocolumn",
+      "ok": true,
+      "wallMs": 5488,
+      "attempts": 1,
+      "invalidReplies": 0,
+      "outputTokens": 1292,
+      "checks": 61,
+      "failures": 0,
+      "invented": 0
+    },
+    {
+      "variant": "B_prompt_json_effort_low",
+      "fixture": "fresher",
+      "ok": true,
+      "wallMs": 6189,
+      "attempts": 1,
+      "invalidReplies": 0,
+      "outputTokens": 1511,
+      "checks": 70,
+      "failures": 0,
+      "invented": 0
+    },
+    {
+      "variant": "B_prompt_json_effort_low",
+      "fixture": "intern",
+      "ok": true,
+      "wallMs": 5255,
+      "attempts": 1,
+      "invalidReplies": 0,
+      "outputTokens": 1283,
+      "checks": 72,
+      "failures": 0,
+      "invented": 0
+    },
+    {
+      "variant": "B_prompt_json_effort_low",
+      "fixture": "midlevel",
+      "ok": true,
+      "wallMs": 5927,
+      "attempts": 1,
+      "invalidReplies": 0,
+      "outputTokens": 1440,
+      "checks": 82,
+      "failures": 0,
+      "invented": 0
+    },
+    {
+      "variant": "B_prompt_json_effort_low",
+      "fixture": "twocolumn",
+      "ok": true,
+      "wallMs": 4956,
+      "attempts": 1,
+      "invalidReplies": 0,
+      "outputTokens": 1257,
+      "checks": 61,
+      "failures": 0,
+      "invented": 0
+    },
+    {
+      "variant": "C_strict_json_effort_low",
+      "fixture": "fresher",
+      "ok": false,
+      "error": "BadRequestError: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChZi9hhR1EHmfn1ejsVmq\"}",
+      "wallMs": 582,
+      "attempts": 1
+    },
+    {
+      "variant": "C_strict_json_effort_low",
+      "fixture": "intern",
+      "ok": false,
+      "error": "BadRequestError: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChZi9k8zdiDxFNDQ5rMg2\"}",
+      "wallMs": 543,
+      "attempts": 1
+    },
+    {
+      "variant": "C_strict_json_effort_low",
+      "fixture": "midlevel",
+      "ok": false,
+      "error": "BadRequestError: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChZi9nYco9wxnujDpRdxu\"}",
+      "wallMs": 577,
+      "attempts": 1
+    },
+    {
+      "variant": "C_strict_json_effort_low",
+      "fixture": "twocolumn",
+      "ok": false,
+      "error": "BadRequestError: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChZi9q1guZJzP6pNdZNRK\"}",
+      "wallMs": 571,
+      "attempts": 1
+    }
+  ]
+}

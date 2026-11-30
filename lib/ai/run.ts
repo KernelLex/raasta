@@ -101,6 +101,13 @@ export async function runAI<S extends z.ZodType | undefined = undefined>(
         return { output: result.text as unknown, text: result.text, model: result.model, provider: route.provider, costUsd, usage: result.usage, sources: result.sources ?? [] };
       }
 
+      // A reply cut off at the token limit is incomplete even if it can be repaired into valid JSON: try again.
+      if (result.stopReason === "max_tokens" || result.stopReason === "length") {
+        await d.recordUsage({ ...base, ok: false, error: "truncated" });
+        lastOutputError = new AIOutputError(task, "response was cut off at the token limit");
+        continue;
+      }
+
       let parsed: unknown;
       try {
         parsed = route.structured === "prompt" ? extractJson(result.text) : JSON.parse(result.text);

@@ -14,9 +14,13 @@ export type TaskSnapshot = {
   result?: unknown;
 };
 
+/** How often to re-read the task when Realtime is silent (blocked WebSockets: some networks, VPNs, browser shields). */
+const POLL_MS = 3_000;
+const finished = (status: string) => status === "done" || status === "failed";
+
 /**
- * Live progress for a `tasks` row via Supabase Realtime (BUILD.md §6). Thin bar + plain step line;
- * on failure a one-line reason and Retry (§3A.4).
+ * Live progress for a `tasks` row via Supabase Realtime (BUILD.md §6), with polling as a fallback so the screen
+ * still moves on when Realtime can't connect. Thin bar + plain step line; on failure a one-line reason and Retry (§3A.4).
  */
 export function TaskProgress({
   initial,
@@ -29,8 +33,10 @@ export function TaskProgress({
 }) {
   const [task, setTask] = useState(initial);
   const doneFired = useRef(false);
+  const isFinished = useRef(finished(initial.status));
 
   useEffect(() => {
+    isFinished.current = finished(task.status);
     if (task.status === "done" && !doneFired.current) {
       doneFired.current = true;
       onDone?.(task);
@@ -43,9 +49,18 @@ export function TaskProgress({
     let cancelled = false;
 
     const refetch = async () => {
+      if (cancelled || isFinished.current) return;
       const { data } = await supabase.from("tasks").select("id, status, progress, message, result").eq("id", initial.id).maybeSingle();
       if (data && !cancelled) setTask(data);
     };
+
+    // Fallback: Realtime needs a WebSocket, which some networks and browser shields block. Polling keeps the
+    // screen honest either way; when Realtime works, its events simply arrive first.
+    const poll = setInterval(() => void refetch(), POLL_MS);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void refetch();
+    };
+    document.addEventListener("visibilitychange", onVisible);
 
     void (async () => {
       // Join Realtime as the signed-in user, or RLS hides the row and no events arrive.
@@ -67,6 +82,8 @@ export function TaskProgress({
 
     return () => {
       cancelled = true;
+      clearInterval(poll);
+      document.removeEventListener("visibilitychange", onVisible);
       if (channel) void supabase.removeChannel(channel);
     };
   }, [initial.id]);
