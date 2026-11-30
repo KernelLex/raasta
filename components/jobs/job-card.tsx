@@ -3,6 +3,8 @@ import Link from "next/link";
 import { setMatchState } from "@/app/(app)/jobs/actions";
 import { Chip } from "@/components/ui/chip";
 import { isVerified, type FeedJob } from "@/lib/jobs/feed";
+import { fitAdvice } from "@/lib/jobs/fit";
+import type { MatchBreakdown } from "@/lib/jobs/match";
 import { formatSalary } from "@/lib/preferences/schema";
 import { cn } from "@/lib/utils";
 
@@ -47,8 +49,9 @@ function MatchRing({ score }: { score: number }) {
 }
 
 /** Job card per §3A.4: logo · title · one meta line · match % · up to 3 chips. Save/Hide on hover. */
-export function JobCard({ job, score, state, isNew }: { job: FeedJob; score: number; state: string; isNew?: boolean }) {
+export function JobCard({ job, score, state, isNew, breakdown }: { job: FeedJob; score: number; state: string; isNew?: boolean; breakdown?: MatchBreakdown }) {
   const pay = payLabel(job);
+  const advice = breakdown ? fitAdvice(score, breakdown) : null;
   return (
     <li className="group relative">
       <Link href={`/jobs/${job.id}`} className="flex items-start gap-4 rounded-card border border-border bg-card p-4 pr-5 transition-colors hover:bg-muted">
@@ -75,6 +78,13 @@ export function JobCard({ job, score, state, isNew }: { job: FeedJob; score: num
             {isNew ? <Chip tone="warning">New</Chip> : job.seen_count > 1 ? <Chip>Posted in {job.seen_count} places</Chip> : null}
             {pay ? <Chip>{pay}</Chip> : job.employment_type === "intern" ? <Chip>Internship</Chip> : null}
           </div>
+          {advice && (advice.reframe.length || advice.focus.length) ? (
+            <p className="mt-2 truncate text-meta text-muted-foreground">
+              {advice.reframe.length ? <span className="text-primary">Raasta reframes {advice.reframe.join(", ")}</span> : null}
+              {advice.reframe.length && advice.focus.length ? " · " : null}
+              {advice.focus.length ? <>Focus on {advice.focus.join(", ")}</> : null}
+            </p>
+          ) : null}
         </div>
         <MatchRing score={score} />
       </Link>

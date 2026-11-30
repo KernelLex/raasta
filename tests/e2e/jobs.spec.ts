@@ -48,7 +48,8 @@ test("job feed: ≥100 matches, filters, breakdown adds up, explanation, save an
 
   // Remote filter only shows remote jobs.
   await page.goto("/jobs?setup=remote");
-  const metas = await page.locator(`main a[href^="/jobs/"] p.text-meta`).allTextContents();
+  // The first meta line of each card is "company · place · when" (a second line may hold fit advice).
+  const metas = await page.locator(`main a[href^="/jobs/"]:not([href="/jobs/new"])`).evaluateAll((cards) => cards.map((c) => c.querySelector("p.text-meta")?.textContent ?? ""));
   expect(metas.length).toBeGreaterThan(0);
   expect(metas.every((m) => m.includes("Remote"))).toBe(true);
 

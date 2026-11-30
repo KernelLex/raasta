@@ -76,7 +76,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ uploadI
         </div>
       ) : null}
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <aside aria-label="Your original resume" className="lg:sticky lg:top-8 lg:self-start">
           <div className="mb-2 flex items-center justify-between gap-2">
             <p className="truncate text-meta text-muted-foreground">{upload.file_name}</p>

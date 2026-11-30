@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { savePreferencesAction } from "@/app/(app)/settings/actions";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
+import { NumberInput } from "@/components/ui/number-input";
 import {
   COUNTRY_RULES,
   CURRENCIES,
@@ -18,6 +19,7 @@ import {
   SENIORITY_LABEL,
   type Preferences,
 } from "@/lib/preferences/schema";
+import { parseNumberText } from "@/lib/format/number";
 import { cn } from "@/lib/utils";
 
 const ROLE_SUGGESTIONS = ["Software Engineer", "Full Stack Developer", "Frontend Developer", "Backend Developer", "Data Analyst", "Data Scientist", "UI/UX Designer", "Product Manager", "DevOps Engineer", "QA Engineer"];
@@ -36,11 +38,12 @@ export function PreferencesForm({ initial, mode }: { initial: Preferences; mode:
   const cityOptions = p.countries.flatMap((c) => COUNTRY_RULES[c]?.cities ?? []);
 
   const save = () => {
-    const pay = payText.trim() === "" ? null : Number(payText) * (isInr ? 100_000 : 1);
-    const draft = { ...p, salary_min: pay !== null && Number.isFinite(pay) ? pay : null };
+    const typed = parseNumberText(payText);
+    const payError = typed !== null && !(Number.isFinite(typed) && typed >= 0) ? (isInr ? "Enter pay in lakhs, e.g. 6 or 7.5" : "Enter pay as a number, e.g. 60000") : null;
+    const draft = { ...p, salary_min: typed === null || payError ? null : typed * (isInr ? 100_000 : 1) };
     const check = preferencesSchema.safeParse(draft);
-    if (!check.success) {
-      setErrors(Object.fromEntries(check.error.issues.map((i) => [String(i.path[0]), i.message])));
+    if (!check.success || payError) {
+      setErrors({ ...(check.success ? {} : Object.fromEntries(check.error.issues.map((i) => [String(i.path[0]), i.message]))), ...(payError ? { salary_min: payError } : {}) });
       toast("A few fields need attention.");
       return;
     }
@@ -54,7 +57,7 @@ export function PreferencesForm({ initial, mode }: { initial: Preferences; mode:
       }
       if (mode === "onboarding") router.push("/dashboard");
       else {
-        toast("Preferences saved.");
+        toast(res.note ?? "Preferences saved.");
         router.refresh();
       }
     });
@@ -86,12 +89,12 @@ export function PreferencesForm({ initial, mode }: { initial: Preferences; mode:
             </Pill>
           ))}
         </PillGroup>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="years" label="Years of work experience" hint="0 if you're a fresher.">
-            <Input id="years" inputMode="decimal" value={p.years_experience ?? ""} onChange={(e) => set("years_experience", e.target.value === "" ? null : Number(e.target.value))} />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field id="years" label="Years of work experience" hint="0 if you're a fresher." error={errors.years_experience}>
+            <NumberInput id="years" decimal value={p.years_experience} onValueChange={(v) => set("years_experience", v)} aria-invalid={Boolean(errors.years_experience)} />
           </Field>
-          <Field id="notice" label="Notice period (days)" hint="Leave empty if you can join right away.">
-            <Input id="notice" inputMode="numeric" value={p.notice_period_days ?? ""} onChange={(e) => set("notice_period_days", e.target.value === "" ? null : Number(e.target.value))} />
+          <Field id="notice" label="Notice period (days)" hint="Leave empty if you can join right away." error={errors.notice_period_days}>
+            <NumberInput id="notice" value={p.notice_period_days} onValueChange={(v) => set("notice_period_days", v)} aria-invalid={Boolean(errors.notice_period_days)} />
           </Field>
         </div>
       </Group>
@@ -124,9 +127,9 @@ export function PreferencesForm({ initial, mode }: { initial: Preferences; mode:
       </Group>
 
       <Group title="Pay">
-        <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
-          <Field id="pay" label={isInr ? "Minimum pay you'd accept (LPA)" : "Minimum yearly pay you'd accept"} hint={isInr ? "Lakhs per year, e.g. 6 or 7.5" : undefined}>
-            <Input id="pay" inputMode="decimal" value={payText} onChange={(e) => setPayText(e.target.value)} />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto]">
+          <Field id="pay" label={isInr ? "Minimum pay you'd accept (LPA)" : "Minimum yearly pay you'd accept"} hint={isInr ? "Lakhs per year, e.g. 6 or 7.5" : undefined} error={errors.salary_min}>
+            <Input id="pay" inputMode="decimal" value={payText} onChange={(e) => setPayText(e.target.value)} aria-invalid={Boolean(errors.salary_min)} />
           </Field>
           <Field id="currency" label="Currency">
             <select
@@ -147,12 +150,12 @@ export function PreferencesForm({ initial, mode }: { initial: Preferences; mode:
       </Group>
 
       <Group title="Education" hint="Some fresher jobs ask for a batch, branch or CGPA. We use this to filter them for you.">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="grad" label="Graduation year (batch)">
-            <Input id="grad" inputMode="numeric" placeholder="2026" value={p.graduation_year ?? ""} onChange={(e) => set("graduation_year", e.target.value === "" ? null : Number(e.target.value))} />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field id="grad" label="Graduation year (batch)" error={errors.graduation_year}>
+            <NumberInput id="grad" placeholder="2026" value={p.graduation_year} onValueChange={(v) => set("graduation_year", v)} aria-invalid={Boolean(errors.graduation_year)} />
           </Field>
-          <Field id="cgpa" label="CGPA (out of 10)">
-            <Input id="cgpa" inputMode="decimal" value={p.cgpa ?? ""} onChange={(e) => set("cgpa", e.target.value === "" ? null : Number(e.target.value))} />
+          <Field id="cgpa" label="CGPA (out of 10)" error={errors.cgpa}>
+            <NumberInput id="cgpa" decimal placeholder="8.5" value={p.cgpa} onValueChange={(v) => set("cgpa", v)} aria-invalid={Boolean(errors.cgpa)} />
           </Field>
           <Field id="degree" label="Degree">
             <Input id="degree" placeholder="B.Tech" value={p.degree} onChange={(e) => set("degree", e.target.value)} />

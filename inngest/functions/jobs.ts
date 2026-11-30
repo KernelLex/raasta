@@ -9,6 +9,8 @@ import { canonicalizeSkills } from "@/lib/skills/canonical";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Json } from "@/lib/supabase/database.types";
 import { EVENTS, inngest } from "../client";
+import { fetchAll } from "@/lib/supabase/paging";
+import { settleMatchTasks } from "@/lib/jobs/match-task";
 
 /**
  * Job data pipeline (BUILD.md §9.3). Steps return counts only. From Phase 3b the harvester service
@@ -25,8 +27,8 @@ export const crawlBoards = inngest.createFunction(
   async ({ step }) => {
     const plan = await step.run("plan", async () => {
       const admin = createAdminClient();
-      const { data } = await admin.from("ats_boards").select("id, company, ats_type, token").eq("active", true).order("id");
-      return { boards: data ?? [], countries: await activeCountries(admin) };
+      const boards = await fetchAll("ats_boards", (from, to) => admin.from("ats_boards").select("id, company, ats_type, token").eq("active", true).order("id").range(from, to));
+      return { boards, countries: await activeCountries(admin) };
     });
 
     let inserted = 0;
@@ -73,12 +75,31 @@ export const processIngested = inngest.createFunction(
   },
 );
 
-/** Recompute one user's matches. Sent after ingests, preference changes and vault saves. */
+/**
+ * Recompute one user's matches. Sent after ingests, preference changes and vault saves. Person-started rematches
+ * carry a `match_jobs` task (lib/jobs/match-task.ts); this run settles every one created before it started.
+ */
 export const matchUser = inngest.createFunction(
-  { id: "match-user", triggers: [{ event: EVENTS.jobsMatchUser }], debounce: { key: "event.data.userId", period: "30s" }, concurrency: { limit: 3 } },
+  {
+    id: "match-user",
+    triggers: [{ event: EVENTS.jobsMatchUser }],
+    debounce: { key: "event.data.userId", period: "10s" },
+    concurrency: { limit: 3 },
+    onFailure: async ({ event }) => {
+      const d = event.data.event.data as { userId?: string };
+      if (d.userId) await settleMatchTasks(createAdminClient(), d.userId, new Date().toISOString(), { status: "failed", progress: 100, message: "We couldn't update your matches. Save your preferences again to retry." });
+    },
+  },
   async ({ event, step }) => {
-    const { userId } = z.object({ userId: z.uuid() }).parse(event.data);
-    return step.run("match", () => recomputeMatches(createAdminClient(), userId));
+    const { userId } = z.object({ userId: z.uuid(), taskId: z.uuid().optional() }).parse(event.data);
+    const startedAt = await step.run("start", async () => {
+      const at = new Date().toISOString();
+      await settleMatchTasks(createAdminClient(), userId, at, { status: "running", progress: 40, message: "Scoring every open job against your vault" });
+      return at;
+    });
+    const result = await step.run("match", () => recomputeMatches(createAdminClient(), userId));
+    await step.run("done", () => settleMatchTasks(createAdminClient(), userId, startedAt, { status: "done", progress: 100, message: "kept" in result ? `${result.kept} jobs matched` : "Add your preferences to see matches" }));
+    return result;
   },
 );
 

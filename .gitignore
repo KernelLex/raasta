@@ -7,6 +7,8 @@ node_modules/
 out/
 dist/
 build/
+# report/build holds the report and deck builders (report/README.md), not a build output
+!report/build/
 .output/
 .wxt/
 *.tsbuildinfo
@@ -50,4 +52,4 @@ test-results/
 # local-only notes (admin passwords)
 *.local.txt
 .live-check/
-.live-check.log
+.live-check*.log

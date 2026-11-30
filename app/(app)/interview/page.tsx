@@ -36,9 +36,9 @@ export default async function InterviewPage() {
       {rows.size === 0 ? (
         <EmptyState icon={<MessagesSquare />} title="No interviews yet. When an application moves to Interview, its prep shows up here." action={<Link href="/applications" className="text-body text-primary hover:underline">Open your tracker</Link>} />
       ) : (
-        <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-card">
+        <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2 2xl:grid-cols-3">
           {[...rows].map(([jobId, r]) => (
-            <li key={jobId} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+            <li key={jobId} className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-card px-5 py-4">
               <div className="min-w-0">
                 <p className="truncate text-body font-medium">{r.title}</p>
                 <p className="text-meta text-muted-foreground">{r.company}</p>

@@ -5,26 +5,25 @@ import type { Database } from "@/lib/supabase/database.types";
 import type { VaultDraft } from "@/lib/vault/draft";
 import type { MatchedJob } from "./fit";
 import { computeSkillDemand, DEMAND, familyForTitle, type DemandJob } from "./skill-demand";
+import { fetchAll } from "@/lib/supabase/paging";
+import { vaultSkills } from "@/lib/vault/skills";
 
 type Db = SupabaseClient<Database>;
 
 /** Reads the last 60 days of crawled jobs, computes skill demand and replaces `skill_demand` (secret key). */
 export async function refreshSkillDemand(admin: Db, now = Date.now()): Promise<{ jobs: number; rows: number }> {
   const since = new Date(now - 2 * DEMAND.windowDays * 86_400_000).toISOString();
-  const jobs: DemandJob[] = [];
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await admin
+  const recent = await fetchAll("skill demand", (from, to) =>
+    admin
       .from("jobs")
       .select("title, skills, country, city, posted_at, first_seen_at")
       .is("added_by", null)
       .neq("verification", "likely_scam")
       .or(`posted_at.gte.${since},and(posted_at.is.null,first_seen_at.gte.${since})`)
       .order("id")
-      .range(from, from + 999);
-    if (error) throw new Error(`skill demand: ${error.message}`);
-    for (const j of data ?? []) jobs.push({ title: j.title, skills: j.skills, country: j.country, city: j.city, at: j.posted_at ?? j.first_seen_at ?? "" });
-    if (!data || data.length < 1000) break;
-  }
+      .range(from, to),
+  );
+  const jobs: DemandJob[] = recent.map((j) => ({ title: j.title, skills: j.skills, country: j.country, city: j.city, at: j.posted_at ?? j.first_seen_at ?? "" }));
 
   const rows = computeSkillDemand(jobs, now);
   const computed_at = new Date(now).toISOString();
@@ -47,8 +46,7 @@ export type DemandView = {
 
 /** Your vault skills in canonical form (to say "you have it" / "a gap"). */
 export function vaultSkillSet(vault: VaultDraft): Set<string> {
-  const names = [...vault.skills.map((s) => s.name), ...vault.projects.flatMap((p) => p.tech)];
-  return new Set(names.map((n) => (canonicalSkill(n) ?? n).toLowerCase()));
+  return new Set(vaultSkills(vault).shown.map((n) => (canonicalSkill(n) ?? n).toLowerCase()));
 }
 
 /**

@@ -46,7 +46,8 @@ export default async function InsightsPage() {
     <div className="flex flex-col gap-12">
       <PageHeader title="Insights" description="What employers ask for, what to learn next, and the roles that fit you now." />
 
-      <section className="flex flex-col gap-5" aria-labelledby="demand-h">
+      <div className="grid grid-cols-1 gap-12 xl:grid-cols-2 xl:items-start">
+      <section className="flex min-w-0 flex-col gap-5" aria-labelledby="demand-h">
         <h2 id="demand-h" className="text-section font-medium">What employers ask for</h2>
         {views.length ? (
           views.map((v) => <DemandList key={v.family} view={v} />)
@@ -93,6 +94,7 @@ export default async function InsightsPage() {
           defaults={{ roles: prefs.target_titles, cities: prefs.cities, country, countryName: regionName(country), currency: currencyFor(country), seniority: prefs.seniority ?? "" }}
         />
       </section>
+      </div>
     </div>
   );
 }

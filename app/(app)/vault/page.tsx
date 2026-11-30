@@ -35,10 +35,17 @@ export default async function VaultPage() {
           </Link>
         }
       />
-      {!empty ? <MissingChecklist report={report} hrefBase="" limit={5} /> : null}
-      <GithubImport savedUsername={gh?.username ?? ""} />
-      {/* Remount when projects are added from outside the editor (GitHub import). */}
-      <VaultEditor key={draft.projects.map((p) => p.id).join(",")} initial={draft} mode="vault" />
+      {/* Wide screens: the editor on the left, what's missing and GitHub import beside it (sticky). */}
+      <div className="grid grid-cols-1 gap-10 xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start">
+        <div className="flex min-w-0 flex-col gap-10 xl:sticky xl:top-8 xl:order-2">
+          {!empty ? <MissingChecklist report={report} hrefBase="" limit={5} /> : null}
+          <GithubImport savedUsername={gh?.username ?? ""} />
+        </div>
+        <div className="min-w-0 xl:order-1">
+          {/* Remount when projects are added from outside the editor (GitHub import). */}
+          <VaultEditor key={draft.projects.map((p) => p.id).join(",")} initial={draft} mode="vault" />
+        </div>
+      </div>
     </div>
   );
 }

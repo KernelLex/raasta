@@ -110,7 +110,7 @@ export function VaultEditor({ initial, mode }: { initial: VaultDraft; mode: "vau
     <div className="flex flex-col gap-12 pb-28">
       {/* ── Basics ── */}
       <Section id="basics" title="About you">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextField id="b-name" label="Full name" value={draft.basics.full_name} onChange={(v) => update((d) => ({ ...d, basics: { ...d.basics, full_name: v } }))} autoComplete="name" />
           <TextField id="b-headline" label="Headline" hint="e.g. Final-year CSE student" value={draft.basics.headline} onChange={(v) => update((d) => ({ ...d, basics: { ...d.basics, headline: v } }))} />
           <TextField id="b-email" label="Email" type="email" value={draft.basics.email} onChange={(v) => update((d) => ({ ...d, basics: { ...d.basics, email: v } }))} autoComplete="email" />
@@ -152,7 +152,7 @@ export function VaultEditor({ initial, mode }: { initial: VaultDraft; mode: "vau
               onDown={i < draft.experiences.length - 1 ? () => update((d) => ({ ...d, experiences: move(d.experiences, i, 1) })) : undefined}
               onRemove={() => update((d) => ({ ...d, experiences: removeAt(d.experiences, i) }))}
             >
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <TextField id={`${x._k}-title`} label="Title" value={x.title} error={e(`${p}.title`)} onChange={(v) => set({ title: v })} />
                 <TextField id={`${x._k}-company`} label="Company" value={x.company} error={e(`${p}.company`)} onChange={(v) => set({ company: v })} />
                 <TextField id={`${x._k}-location`} label="Location" value={x.location} onChange={(v) => set({ location: v })} />
@@ -201,7 +201,7 @@ export function VaultEditor({ initial, mode }: { initial: VaultDraft; mode: "vau
               onDown={i < draft.projects.length - 1 ? () => update((d) => ({ ...d, projects: move(d.projects, i, 1) })) : undefined}
               onRemove={() => update((d) => ({ ...d, projects: removeAt(d.projects, i) }))}
             >
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <TextField id={`${x._k}-name`} label="Name" value={x.name} error={e(`${p}.name`)} onChange={(v) => set({ name: v })} />
                 <TextField id={`${x._k}-url`} label="Link" placeholder="https://" value={x.url} onChange={(v) => set({ url: v })} />
                 <TextField id={`${x._k}-repo`} label="Code repository" placeholder="github.com/you/project" value={x.repo_url} onChange={(v) => set({ repo_url: v })} />
@@ -251,7 +251,7 @@ export function VaultEditor({ initial, mode }: { initial: VaultDraft; mode: "vau
               onDown={i < draft.education.length - 1 ? () => update((d) => ({ ...d, education: move(d.education, i, 1) })) : undefined}
               onRemove={() => update((d) => ({ ...d, education: removeAt(d.education, i) }))}
             >
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <TextField id={`${x._k}-inst`} label="Institution" value={x.institution} error={e(`${p}.institution`)} onChange={(v) => set({ institution: v })} />
                 <TextField id={`${x._k}-degree`} label="Degree" placeholder="B.Tech" value={x.degree} onChange={(v) => set({ degree: v })} />
                 <TextField id={`${x._k}-field`} label="Field" placeholder="Computer Science" value={x.field} onChange={(v) => set({ field: v })} />
@@ -298,7 +298,7 @@ export function VaultEditor({ initial, mode }: { initial: VaultDraft; mode: "vau
               onDown={i < draft.certifications.length - 1 ? () => update((d) => ({ ...d, certifications: move(d.certifications, i, 1) })) : undefined}
               onRemove={() => update((d) => ({ ...d, certifications: removeAt(d.certifications, i) }))}
             >
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <TextField id={`${x._k}-name`} label="Name" value={x.name} error={e(`${p}.name`)} onChange={(v) => set({ name: v })} />
                 <TextField id={`${x._k}-issuer`} label="Issued by" value={x.issuer} onChange={(v) => set({ issuer: v })} />
                 <DateField id={`${x._k}-date`} label="Date" value={x.date} error={e(`${p}.date`)} onChange={(v) => set({ date: v })} />
@@ -327,7 +327,7 @@ export function VaultEditor({ initial, mode }: { initial: VaultDraft; mode: "vau
               <Field id={`${x._k}-text`} label="What you achieved" error={e(`${p}.text`)}>
                 <Textarea id={`${x._k}-text`} value={x.text} aria-invalid={Boolean(e(`${p}.text`))} onChange={(ev) => set({ text: ev.target.value })} />
               </Field>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <DateField id={`${x._k}-date`} label="Date" value={x.date} error={e(`${p}.date`)} onChange={(v) => set({ date: v })} />
                 <TextField id={`${x._k}-url`} label="Link" value={x.url} onChange={(v) => set({ url: v })} />
               </div>

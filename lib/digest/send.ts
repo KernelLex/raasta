@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { env } from "@/lib/env";
+import { greetingName } from "@/lib/format/name";
 import type { Database } from "@/lib/supabase/database.types";
 import { renderDigest, unsubscribeToken, type DigestJob } from "./email";
 
@@ -56,7 +57,7 @@ export async function sendDigestTo(admin: Db, userId: string, send: SendEmail | 
   if (!send) return "no_sender";
   const appUrl = env().APP_URL.replace(/\/$/, "");
   const unsubscribeUrl = `${appUrl}/unsubscribe?u=${userId}&t=${unsubscribeToken(userId, unsubscribeSecret())}`;
-  const mail = renderDigest({ firstName: (p.full_name ?? "").split(/\s+/)[0] ?? "", jobs, appUrl, unsubscribeUrl });
+  const mail = renderDigest({ firstName: greetingName(p.full_name), jobs, appUrl, unsubscribeUrl });
   const ok = await send({ to: p.email, ...mail, headers: { "List-Unsubscribe": `<${unsubscribeUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } });
   if (!ok) return "failed";
   await admin.from("profiles").update({ last_digest_at: now.toISOString() }).eq("id", userId);

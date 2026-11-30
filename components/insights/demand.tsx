@@ -61,3 +61,34 @@ export function DemandList({ view }: { view: DemandView }) {
     </div>
   );
 }
+
+/** A compact "What employers ask for" for narrow columns (the dashboard): skill, share, and whether you have it. */
+export function DemandMini({ view, limit = 6 }: { view: DemandView; limit?: number }) {
+  const place = view.city || regionName(view.country);
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-meta text-muted-foreground">
+        {(FAMILY_LABEL[view.family] ?? view.family).replace(/^./, (c) => c.toUpperCase())} jobs in {place}, last 30 days
+      </p>
+      <ul className="flex flex-col gap-3">
+        {view.skills.slice(0, limit).map((s) => {
+          const pct = Math.round(s.share * 100);
+          return (
+            <li key={s.skill} className="flex flex-col gap-1.5">
+              <div className="flex items-baseline justify-between gap-3 text-meta">
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <span className="truncate">{s.skill}</span>
+                  {s.have ? <Check className="size-3.5 shrink-0 stroke-[1.5] text-primary" aria-label="You have it" /> : null}
+                </span>
+                <span className="text-muted-foreground tabular-nums">{pct}%</span>
+              </div>
+              <span className="h-1.5 overflow-hidden rounded-chip bg-muted" aria-hidden>
+                <span className={s.have ? "block h-full bg-primary" : "block h-full bg-muted-foreground/40"} style={{ width: `${pct}%` }} />
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}

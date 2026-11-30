@@ -6,6 +6,7 @@ import { loadConfirmedVault } from "@/lib/vault/store";
 import { checkProvenance } from "./provenance";
 import { pageCount, renderPdf } from "./render";
 import { provenanceSchema, resumeDocSchema, TEMPLATES, type Provenance, type ResumeDoc, type TemplateName } from "./schema";
+import { vaultSkills } from "@/lib/vault/skills";
 
 type Client = SupabaseClient<Database>;
 
@@ -85,7 +86,7 @@ export async function saveEditedDoc(supabase: Client, version: LoadedVersion, in
   const checked = checkProvenance(doc, vault, { doc: version.doc, provenance: version.provenance, userEdited: new Set(editedKeys) });
   const tpl = template ?? version.template;
   const snapshot = version.snapshot;
-  const ats = atsScore(checked.doc, { title: snapshot?.title ?? "", req: (snapshot?.req as never) ?? null, skills: snapshot?.skills }, { vaultSkills: [...vault.skills.map((s) => s.name), ...vault.projects.flatMap((p) => p.tech)] });
+  const ats = atsScore(checked.doc, { title: snapshot?.title ?? "", req: (snapshot?.req as never) ?? null, skills: snapshot?.skills }, { vaultSkills: vaultSkills(vault).shown });
   const pages = await pageCount(await renderPdf(checked.doc, tpl));
   const breakdown = { ...((version.breakdown as Record<string, unknown> | null) ?? {}), after: ats.parts };
   const { error } = await supabase

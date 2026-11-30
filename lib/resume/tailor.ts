@@ -10,6 +10,7 @@ import { checkProvenance } from "./provenance";
 import { lastPageFill, pageCount, renderDocx, renderPdf, selfTestPdf } from "./render";
 import { unverifiedKeys, type Provenance, type ResumeDoc, type TemplateName } from "./schema";
 import { selectCandidates } from "./select";
+import { vaultSkills } from "@/lib/vault/skills";
 
 /**
  * The tailor pipeline (BUILD.md §10.3). Pure orchestration: the Inngest function and the eval both call it.
@@ -85,9 +86,9 @@ export async function runTailorPipeline(input: TailorInput, deps: { run: RunDeps
 
   await progress(60, "Checking it reads cleanly…");
   let selfTest = await selfTestPdf(pdf, checked.doc);
-  const vaultSkills = [...vault.skills.map((s) => s.name), ...vault.projects.flatMap((p) => p.tech)];
-  const atsBefore = atsScore(masterResume(vault), job, { parseability: input.masterParseability, vaultSkills });
-  let atsAfter = atsScore(checked.doc, job, { vaultSkills });
+  const shownSkills = vaultSkills(vault).shown;
+  const atsBefore = atsScore(masterResume(vault), job, { parseability: input.masterParseability, vaultSkills: shownSkills });
+  let atsAfter = atsScore(checked.doc, job, { vaultSkills: shownSkills });
 
   // ── Recruiter critique → fix pass ──
   await progress(70, "Getting a recruiter's view…");
@@ -120,7 +121,7 @@ export async function runTailorPipeline(input: TailorInput, deps: { run: RunDeps
       candidatePdf = await renderPdf(candidate.doc, template);
       candidatePages = await pageCount(candidatePdf);
     }
-    const candidateAts = atsScore(candidate.doc, job, { vaultSkills });
+    const candidateAts = atsScore(candidate.doc, job, { vaultSkills: shownSkills });
     const candidateTest = await selfTestPdf(candidatePdf, candidate.doc);
     // Keep the fixes only if they don't make things worse.
     if (candidatePages === 1 && candidateTest.ok && candidateAts.total >= atsAfter.total - 2 && unverifiedKeys(candidate.provenance).length <= unverifiedKeys(checked.provenance).length) {

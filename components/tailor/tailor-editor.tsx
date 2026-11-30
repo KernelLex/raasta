@@ -203,7 +203,7 @@ export function TailorEditor(props: {
         {props.suggestion ? <p className="text-meta text-primary">{props.suggestion}</p> : null}
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
         {/* ── Editor ── */}
         <div className="flex flex-col gap-8 pb-24">
           {pending.length ? (

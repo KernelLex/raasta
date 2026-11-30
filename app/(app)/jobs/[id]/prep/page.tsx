@@ -32,12 +32,15 @@ export default async function PrepPage({ params, searchParams }: { params: Promi
   const picked = q !== undefined && questions[Number(q)] ? questions[Number(q)] : "";
 
   return (
-    <div className="mx-auto flex max-w-[760px] flex-col gap-12">
+    <div className="flex flex-col gap-12">
       <Link href={`/jobs/${id}`} className="inline-flex items-center gap-1.5 self-start text-meta text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4 stroke-[1.5]" aria-hidden /> Back to the job
       </Link>
       <PageHeader title="Interview prep" description={`${job.title} at ${job.company}. What to expect, what to practise, and stories from your own experience.`} />
 
+      {/* Wide screens: what to know (brief, prep) on the left, practice on the right. */}
+      <div className="grid grid-cols-1 gap-12 xl:grid-cols-2 xl:items-start">
+      <div className="flex min-w-0 flex-col gap-12">
       <section className="flex flex-col gap-5" aria-labelledby="intel-h">
         <h2 id="intel-h" className="text-section font-medium">About {job.company}</h2>
         {intel ? <IntelBrief intel={intel} /> : <p className="text-body text-muted-foreground">A short brief from public sources: what they do, recent news, how they interview. Every point links to where it came from.</p>}
@@ -50,10 +53,12 @@ export default async function PrepPage({ params, searchParams }: { params: Promi
         {prep ? <PrepView prep={prep} jobId={id} /> : null}
       </section>
 
-      <section id="practice" className="flex scroll-mt-8 flex-col gap-5" aria-labelledby="practice-h">
+      </div>
+      <section id="practice" className="flex min-w-0 scroll-mt-8 flex-col gap-5" aria-labelledby="practice-h">
         <h2 id="practice-h" className="text-section font-medium">Practise an answer</h2>
         <Practice key={picked} jobId={id} questions={questions} initialQuestion={picked} history={(practiceRows ?? []).map((r) => r.content as PracticeDoc)} primary={Boolean(prep)} />
       </section>
+      </div>
     </div>
   );
 }

@@ -64,7 +64,7 @@ export default async function ApplyPage({ params }: { params: Promise<{ id: stri
   const drafted = ((answersDoc?.content as { answers?: DraftedAnswer[] } | null)?.answers ?? []) as DraftedAnswer[];
 
   return (
-    <div className="mx-auto flex max-w-[760px] flex-col gap-10">
+    <div className="flex flex-col gap-10">
       <Link href={`/jobs/${id}`} className="inline-flex items-center gap-1.5 self-start text-meta text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4 stroke-[1.5]" aria-hidden /> Back to the job
       </Link>
@@ -73,6 +73,9 @@ export default async function ApplyPage({ params }: { params: Promise<{ id: stri
         {app ? <Chip tone={app.status === "applied" ? "positive" : "neutral"} className="-mt-6 self-start">{app.status === "applied" ? <Check /> : null} {STATUS_LABEL[app.status as Status]}</Chip> : null}
       </div>
 
+      {/* Wide screens: steps 1–2 on the left, 3–5 on the right. */}
+      <div className="grid grid-cols-1 gap-10 xl:grid-cols-2 xl:items-start">
+      <div className="flex min-w-0 flex-col gap-10">
       <Step n={1} title="Your resume for this job">
         {version ? (
           <Card className="flex flex-wrap items-center justify-between gap-4">
@@ -104,6 +107,8 @@ export default async function ApplyPage({ params }: { params: Promise<{ id: stri
         <CoverLetter key={coverLetter ? `${coverLetter.id}:${JSON.stringify(coverLetter.content)}` : "none"} jobId={id} doc={coverLetter} />
       </Step>
 
+      </div>
+      <div className="flex min-w-0 flex-col gap-10">
       <Step n={3} title="Answers for the form">
         <StandardAnswers rows={standardAnswers(defaults, vault)} defaults={defaults} />
         <AiAnswers jobId={id} company={job.company} title={job.title} initial={drafted} />
@@ -120,6 +125,8 @@ export default async function ApplyPage({ params }: { params: Promise<{ id: stri
       <Step n={5} title="Reach out (optional)">
         <Outreach key={`${coldEmail ? JSON.stringify(coldEmail.content) : "-"}:${linkedinNote ? JSON.stringify(linkedinNote.content) : "-"}`} jobId={id} email={coldEmail} note={linkedinNote} />
       </Step>
+      </div>
+      </div>
     </div>
   );
 }

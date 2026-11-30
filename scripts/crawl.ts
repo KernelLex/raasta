@@ -13,11 +13,12 @@ async function main() {
   const { activeCountries, crawlBoard, embedJobs, recomputeMatches, usersWithPreferences } = await import("../lib/jobs/pipeline");
   const admin = createAdminClient();
   const countries = await activeCountries(admin);
-  const { data: boards } = await admin.from("ats_boards").select("id, company, ats_type, token").eq("active", true);
-  console.log(`crawling ${boards?.length ?? 0} boards for ${countries.join(", ")} + remote`);
+  const { fetchAll } = await import("../lib/supabase/paging");
+  const boards = await fetchAll("ats_boards", (from, to) => admin.from("ats_boards").select("id, company, ats_type, token").eq("active", true).order("id").range(from, to));
+  console.log(`crawling ${boards.length} boards for ${countries.join(", ")} + remote`);
 
   const totals = { fetched: 0, relevant: 0, inserted: 0, updated: 0, missed: 0, errors: 0 };
-  const queue = [...(boards ?? [])];
+  const queue = [...boards];
   const worker = async () => {
     for (let b = queue.shift(); b; b = queue.shift()) {
       const r = await crawlBoard(admin, b, countries);

@@ -34,7 +34,7 @@ export function StandardAnswers({ rows, defaults }: { rows: Row[]; defaults: App
     return (
       <div className="flex flex-col gap-4 rounded-card border border-border bg-card p-5">
         <p className="text-meta text-muted-foreground">Type these once, in your own words. We reuse them for every application and never write them for you.</p>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {STANDARD_QUESTIONS.map((q) => (
             <Field key={q.key} id={`def-${q.key}`} label={q.question} hint={q.hint}>
               <Input id={`def-${q.key}`} value={values[q.key]} onChange={(e) => setValues((v) => ({ ...v, [q.key]: e.target.value }))} />

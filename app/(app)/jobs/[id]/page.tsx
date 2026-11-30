@@ -12,6 +12,7 @@ import { Progress } from "@/components/ui/progress";
 import { matchExplainSchema } from "@/lib/ai/tasks/job-match-explain";
 import { requireUser } from "@/lib/auth/roles";
 import { isVerified } from "@/lib/jobs/feed";
+import { fitAdvice } from "@/lib/jobs/fit";
 import type { MatchBreakdown } from "@/lib/jobs/match";
 import { createClient } from "@/lib/supabase/server";
 import { reportScam, setMatchState } from "../actions";
@@ -44,6 +45,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
   if (match?.state === "new") await supabase.from("job_matches").update({ state: "seen" }).eq("user_id", user.id).eq("job_id", id);
 
   const breakdown = match?.breakdown as unknown as MatchBreakdown | undefined;
+  const advice = match && breakdown ? fitAdvice(Number(match.score), breakdown) : null;
   const cached = matchExplainSchema.safeParse(match?.explanation);
   const req = (job.req ?? null) as { must_have_skills?: string[]; responsibilities?: string[] } | null;
   const pay = payLabel(job);
@@ -51,12 +53,14 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
   const via = sourceCredit(job.raw);
 
   return (
-    <div className="mx-auto flex max-w-[760px] flex-col gap-8">
+    <div className={`mx-auto flex flex-col gap-8 ${match && breakdown ? "" : "max-w-[820px]"}`}>
       <Link href="/jobs" className="inline-flex items-center gap-1.5 self-start text-meta text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4 stroke-[1.5]" aria-hidden /> All jobs
       </Link>
 
-      <header className="flex flex-col gap-3">
+      {/* Wide screens: the job on the left, the match breakdown beside it (sticky). Small screens: header, match, details. */}
+      <div className={match && breakdown ? "grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr] lg:items-start xl:grid-cols-[minmax(0,1fr)_420px]" : "flex flex-col gap-8"}>
+      <header className="flex min-w-0 flex-col gap-3 lg:col-start-1">
         <h1 className="font-serif text-title font-medium">{job.title}</h1>
         <p className="text-body text-muted-foreground">{[job.company, placeLabel(job), timeAgo(job.posted_at ?? job.first_seen_at)].filter(Boolean).join(" · ")}</p>
         <div className="flex flex-wrap gap-1.5">
@@ -139,6 +143,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
       </header>
 
       {match && breakdown ? (
+        <aside className="lg:sticky lg:top-8 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <Card className="flex flex-col gap-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Score value={Number(match.score)} label="Match" />
@@ -170,12 +175,39 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
               ))}
             </div>
           ) : null}
+          {advice ? (
+          <div className="flex flex-col gap-2 border-t border-border pt-5">
+            <p className="text-body font-medium">How to fit this job best</p>
+            <p className="text-body text-muted-foreground">{advice.summary}</p>
+            {advice.reframe.length ? (
+              <p className="text-meta text-muted-foreground">
+                <span className="text-primary">Raasta reframes:</span> {advice.reframe.join(", ")}.{" "}
+                {latestVersion ? "Your tailored resume already names them." : (
+                  <Link href={`/tailor/new?job=${id}`} className="text-primary underline-offset-2 hover:underline">
+                    Make the tailored resume
+                  </Link>
+                )}
+              </p>
+            ) : null}
+            {advice.focus.length ? (
+              <p className="text-meta text-muted-foreground">
+                <span className="font-medium text-foreground">Focus on:</span> {advice.focus.join(", ")}.{" "}
+                <Link href="/insights" className="text-primary underline-offset-2 hover:underline">
+                  Free ways to learn them
+                </Link>
+              </p>
+            ) : null}
+          </div>
+          ) : null}
           <div className="border-t border-border pt-5">
             <p className="mb-2 text-body font-medium">Why this match</p>
             <MatchExplanation jobId={id} initial={cached.success ? { ok: true, explanation: cached.data } : null} />
           </div>
         </Card>
+        </aside>
       ) : null}
+
+      <div className="flex min-w-0 flex-col gap-8 lg:col-start-1">
 
       {req?.must_have_skills?.length || req?.responsibilities?.length ? (
         <section className="flex flex-col gap-3">
@@ -194,10 +226,8 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
       {job.description ? (
         <section className="flex flex-col gap-3">
           <h2 className="text-section font-medium">Full description</h2>
-          <details>
-            <summary className="cursor-pointer text-meta text-primary">Show the full description</summary>
-            <div className="mt-4 whitespace-pre-wrap text-body text-muted-foreground">{job.description}</div>
-          </details>
+          {/* Open by default: it fills the job's column. Very wide screens set it in two columns to keep lines readable. */}
+          <div className="whitespace-pre-wrap text-body text-muted-foreground 2xl:columns-2 2xl:gap-10">{job.description}</div>
         </section>
       ) : null}
 
@@ -218,6 +248,8 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
           </Button>
         </form>
       ) : null}
+      </div>
+      </div>
     </div>
   );
 }

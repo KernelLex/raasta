@@ -92,7 +92,7 @@ export function TailorSetup({ jobId, items }: { jobId: string; items: Item[] }) 
 
       <section className="flex flex-col gap-3">
         <h2 className="text-section font-medium">Template</h2>
-        <div role="radiogroup" aria-label="Template" className="grid gap-3 sm:grid-cols-3">
+        <div role="radiogroup" aria-label="Template" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {TEMPLATES.map((t) => (
             <button
               key={t}

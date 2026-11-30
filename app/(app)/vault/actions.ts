@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createTask } from "@/lib/tasks";
 import { vaultDraftSchema } from "@/lib/vault/draft";
 import { saveVaultDraft } from "@/lib/vault/store";
+import { startRematch } from "@/lib/jobs/match-task";
 
 export type SaveVaultResult =
   | { ok: true; percent: number; missing: number }
@@ -30,21 +31,21 @@ export async function saveVaultAction(input: { draft: unknown; mode: "vault" | "
   }
 
   const supabase = await createClient();
+  let report: Awaited<ReturnType<typeof saveVaultDraft>>["report"];
   try {
-    const { report } = await saveVaultDraft(supabase, check.data);
+    ({ report } = await saveVaultDraft(supabase, check.data));
     if (input.mode === "review") {
       await supabase.from("profiles").update({ onboarding_step: "preferences" }).eq("id", user.id);
     }
-    await inngest.send([
-      { name: EVENTS.vaultSaved, data: { userId: user.id } }, // writing review (debounced)
-      { name: EVENTS.jobsMatchUser, data: { userId: user.id } }, // skills changed → refresh matches
-    ]);
-    revalidatePath("/vault");
-    revalidatePath("/dashboard");
-    return { ok: true, percent: report.percent, missing: report.items.length };
   } catch {
     return { ok: false, error: "We couldn't save your vault. Please try again." };
   }
+  // The vault is saved; background work starting late never turns that into an error.
+  // Skills changed → writing review (debounced) and fresh matches (the pages show progress until they're in).
+  await startRematch(user.id, [{ name: EVENTS.vaultSaved, data: { userId: user.id } }]);
+  revalidatePath("/vault");
+  revalidatePath("/dashboard");
+  return { ok: true, percent: report.percent, missing: report.items.length };
 }
 
 const startSchema = z.object({

@@ -1,0 +1,290 @@
+[
+ {
+  "key": "Chapter 1: Introduction",
+  "find": "Chapter 1: Introduction"
+ },
+ {
+  "key": "1.1 Background",
+  "find": "1.1 Background"
+ },
+ {
+  "key": "1.2 Importance of the Problem",
+  "find": "1.2 Importance of the Problem"
+ },
+ {
+  "key": "1.3 Motivation",
+  "find": "1.3 Motivation"
+ },
+ {
+  "key": "1.4 Scope of the Project",
+  "find": "1.4 Scope of the Project"
+ },
+ {
+  "key": "1.5 Project Objectives",
+  "find": "1.5 Project Objectives"
+ },
+ {
+  "key": "Chapter 2: Problem Statement",
+  "find": "Chapter 2: Problem Statement"
+ },
+ {
+  "key": "2.1 The Problem Addressed",
+  "find": "2.1 The Problem Addressed"
+ },
+ {
+  "key": "2.2 Need for the Proposed Solution",
+  "find": "2.2 Need for the Proposed Solution"
+ },
+ {
+  "key": "2.3 Objectives of the Project",
+  "find": "2.3 Objectives of the Project"
+ },
+ {
+  "key": "2.4 Expected Outcomes",
+  "find": "2.4 Expected Outcomes"
+ },
+ {
+  "key": "Chapter 3: Literature Review",
+  "find": "Chapter 3: Literature Review"
+ },
+ {
+  "key": "3.1 Prompting Techniques",
+  "find": "3.1 Prompting Techniques"
+ },
+ {
+  "key": "3.2 Retrieval-Augmented Generation and Grounding",
+  "find": "3.2 Retrieval-Augmented Generation and Grounding"
+ },
+ {
+  "key": "3.3 Prompt Chaining and Self-Refinement",
+  "find": "3.3 Prompt Chaining and Self-Refinement"
+ },
+ {
+  "key": "3.4 Evaluating Generated Text: LLM-as-a-Judge",
+  "find": "3.4 Evaluating Generated Text: LLM-as-a-Judge"
+ },
+ {
+  "key": "3.5 Bias in Automated Hiring",
+  "find": "3.5 Bias in Automated Hiring"
+ },
+ {
+  "key": "3.6 Existing Tools and Their Limitations",
+  "find": "3.6 Existing Tools and Their Limitations"
+ },
+ {
+  "key": "3.7 Summary of Gaps",
+  "find": "3.7 Summary of Gaps"
+ },
+ {
+  "key": "Chapter 4: Methodology",
+  "find": "Chapter 4: Methodology"
+ },
+ {
+  "key": "4.1 Overall Workflow",
+  "find": "4.1 Overall Workflow"
+ },
+ {
+  "key": "4.2 AI-Assisted Development Process",
+  "find": "4.2 AI-Assisted Development Process"
+ },
+ {
+  "key": "4.3 Prompt Engineering Strategy",
+  "find": "4.3 Prompt Engineering Strategy"
+ },
+ {
+  "key": "4.4 Retrieval Methodology",
+  "find": "4.4 Retrieval Methodology"
+ },
+ {
+  "key": "4.5 Experimental Procedure",
+  "find": "4.5 Experimental Procedure"
+ },
+ {
+  "key": "4.6 Evaluation Approach",
+  "find": "4.6 Evaluation Approach"
+ },
+ {
+  "key": "Chapter 5: Implementation",
+  "find": "Chapter 5: Implementation"
+ },
+ {
+  "key": "5.1 AI Tools and Models Used",
+  "find": "5.1 AI Tools and Models Used"
+ },
+ {
+  "key": "5.2 Prompt Engineering Techniques Used",
+  "find": "5.2 Prompt Engineering Techniques Used"
+ },
+ {
+  "key": "5.3 Prompt Workflow",
+  "find": "5.3 Prompt Workflow"
+ },
+ {
+  "key": "5.4 Platform Walkthrough",
+  "find": "5.4 Platform Walkthrough"
+ },
+ {
+  "key": "Chapter 6: Results and Discussion",
+  "find": "Chapter 6: Results and Discussion"
+ },
+ {
+  "key": "6.1 Generated Outputs",
+  "find": "6.1 Generated Outputs"
+ },
+ {
+  "key": "6.2 Comparative Analysis",
+  "find": "6.2 Comparative Analysis"
+ },
+ {
+  "key": "6.3 Observations",
+  "find": "6.3 Observations"
+ },
+ {
+  "key": "6.4 Bias Analysis",
+  "find": "6.4 Bias Analysis"
+ },
+ {
+  "key": "Chapter 7: Conclusion and Future Scope",
+  "find": "Chapter 7: Conclusion and Future Scope"
+ },
+ {
+  "key": "7.1 Objectives Achieved",
+  "find": "7.1 Objectives Achieved"
+ },
+ {
+  "key": "7.2 Key Outcomes",
+  "find": "7.2 Key Outcomes"
+ },
+ {
+  "key": "7.3 Learning Experience",
+  "find": "7.3 Learning Experience"
+ },
+ {
+  "key": "7.4 Practical Applications",
+  "find": "7.4 Practical Applications"
+ },
+ {
+  "key": "7.5 Limitations",
+  "find": "7.5 Limitations"
+ },
+ {
+  "key": "7.6 Future Scope",
+  "find": "7.6 Future Scope"
+ },
+ {
+  "key": "References",
+  "find": "References"
+ },
+ {
+  "key": "Appendix",
+  "find": "Appendix"
+ },
+ {
+  "key": "Figure 4.1:",
+  "find": "Figure 4.1:"
+ },
+ {
+  "key": "Figure 4.2:",
+  "find": "Figure 4.2:"
+ },
+ {
+  "key": "Figure 5.1:",
+  "find": "Figure 5.1:"
+ },
+ {
+  "key": "Figure 5.2:",
+  "find": "Figure 5.2:"
+ },
+ {
+  "key": "Figure 5.3:",
+  "find": "Figure 5.3:"
+ },
+ {
+  "key": "Figure 5.4:",
+  "find": "Figure 5.4:"
+ },
+ {
+  "key": "Figure 5.5:",
+  "find": "Figure 5.5:"
+ },
+ {
+  "key": "Figure 5.6:",
+  "find": "Figure 5.6:"
+ },
+ {
+  "key": "Figure 5.7:",
+  "find": "Figure 5.7:"
+ },
+ {
+  "key": "Figure 6.1:",
+  "find": "Figure 6.1:"
+ },
+ {
+  "key": "Figure 6.2:",
+  "find": "Figure 6.2:"
+ },
+ {
+  "key": "Figure 6.3:",
+  "find": "Figure 6.3:"
+ },
+ {
+  "key": "Figure 6.4:",
+  "find": "Figure 6.4:"
+ },
+ {
+  "key": "Figure 6.5:",
+  "find": "Figure 6.5:"
+ },
+ {
+  "key": "Figure A.1:",
+  "find": "Figure A.1:"
+ },
+ {
+  "key": "Figure A.2:",
+  "find": "Figure A.2:"
+ },
+ {
+  "key": "Table 3.1:",
+  "find": "Table 3.1:"
+ },
+ {
+  "key": "Table 4.1:",
+  "find": "Table 4.1:"
+ },
+ {
+  "key": "Table 5.1:",
+  "find": "Table 5.1:"
+ },
+ {
+  "key": "Table 5.2:",
+  "find": "Table 5.2:"
+ },
+ {
+  "key": "Table 6.1:",
+  "find": "Table 6.1:"
+ },
+ {
+  "key": "Table 6.2:",
+  "find": "Table 6.2:"
+ },
+ {
+  "key": "Table 6.3:",
+  "find": "Table 6.3:"
+ },
+ {
+  "key": "Table 6.4:",
+  "find": "Table 6.4:"
+ },
+ {
+  "key": "Table 6.5:",
+  "find": "Table 6.5:"
+ },
+ {
+  "key": "Table 6.6:",
+  "find": "Table 6.6:"
+ },
+ {
+  "key": "Table A.1:",
+  "find": "Table A.1:"
+ }
+]

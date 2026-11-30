@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { VaultDraft } from "@/lib/vault/draft";
+import { vaultSkills } from "@/lib/vault/skills";
 import type { RunDeps } from "../run";
 import { runAI } from "../run";
 import { UNTRUSTED_NOTE, wrapUntrusted } from "../untrusted";
@@ -51,6 +52,8 @@ export function vaultForPrompt(d: VaultDraft, ids: IdMap): string {
     for (const b of p.bullets) lines.push(`  ${s(b.id)}: ${b.text}`);
   }
   lines.push(`\nSKILLS: ${d.skills.map((x) => x.name).join(", ") || "none"}`);
+  const reframe = vaultSkills(d).reframe;
+  if (reframe.length) lines.push(`SHOWN IN EXPERIENCE (named in the bullets above, not yet on the skills list): ${reframe.join(", ")}`);
   for (const e of d.education) lines.push(`EDUCATION: ${[e.degree, e.field].filter(Boolean).join(" ")}, ${e.institution}${e.end ? ` (${e.end})` : ""}${e.grade ? `, ${e.grade}` : ""}`);
   for (const c of d.certifications) lines.push(`CERTIFICATION: ${c.name}${c.issuer ? `, ${c.issuer}` : ""}`);
   for (const a of d.achievements) lines.push(`ACHIEVEMENT: ${a.text}`);
@@ -67,7 +70,8 @@ HARD RULES
    Keep every number exactly as the source states it.
 4. Bullets: strong verb first (past tense; present tense for a current role), impact first, at most 28 words.
 5. Summary: 2–3 lines, no first person, no clichés ("passionate", "hardworking", "go-getter"). Only facts from VAULT.
-6. Skills: only VAULT skills (and listed project tech), grouped (e.g. Languages, Backend, Cloud & DevOps), most relevant to the job first.
+6. Skills: only VAULT skills, listed project tech, and SHOWN IN EXPERIENCE skills, grouped (e.g. Languages, Backend, Cloud & DevOps),
+   most relevant to the job first. When the job asks for a SHOWN IN EXPERIENCE skill, list it and foreground it in the bullet that shows it.
 7. Respect CONSTRAINTS: use only the CANDIDATES items, in the given order, with at most max_bullets bullets each.
    A project's tech may only list technologies from that project's tech in VAULT.
 Return the JSON, plus keyword_coverage (job keywords your resume now covers) and missing_requirements

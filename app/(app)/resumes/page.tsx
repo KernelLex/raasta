@@ -33,7 +33,7 @@ export default async function ResumesPage() {
         <EmptyState icon={<FileText />} title="Your tailored resumes will live here. Open a job and choose “Tailor my resume”." action={<Link href="/jobs" className="text-body text-primary hover:underline">Browse jobs</Link>} />
       ) : (
         <>
-          <ul className="flex flex-col gap-2">
+          <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2 2xl:grid-cols-3">
             {versions.map((v) => (
               <li key={v.id}>
                 <Link href={`/tailor/${v.id}`} className="flex items-center justify-between gap-4 rounded-card border border-border bg-card px-5 py-4 transition-colors hover:bg-muted">

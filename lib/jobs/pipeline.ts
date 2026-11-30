@@ -13,6 +13,8 @@ import { ATS_TYPES, fetchBoard, type AtsType } from "./sources/ats";
 import { ADZUNA_COUNTRIES, JSEARCH_ENDPOINT, parseAdzuna, parseJSearch } from "./sources/aggregators";
 import { normalizePosting, type NormalizedJob, type RawPosting } from "./types";
 import type { Seniority } from "./text";
+import { fetchAll } from "@/lib/supabase/paging";
+import { vaultSkills } from "@/lib/vault/skills";
 
 type Admin = SupabaseClient<Database>;
 export type FetchJson = (url: string, headers?: Record<string, string>) => Promise<unknown>;
@@ -26,9 +28,9 @@ export const politeFetchJson: FetchJson = async (url, headers = {}) => {
 
 /** Countries any user cares about (default India), used to keep only relevant jobs. */
 export async function activeCountries(admin: Admin): Promise<string[]> {
-  const { data } = await admin.from("preferences").select("countries");
+  const data = await fetchAll("preferences", (from, to) => admin.from("preferences").select("countries").order("user_id").range(from, to));
   const set = new Set<string>(["IN"]);
-  for (const r of data ?? []) for (const c of r.countries ?? []) set.add(c);
+  for (const r of data) for (const c of r.countries ?? []) set.add(c);
   return [...set];
 }
 
@@ -108,8 +110,8 @@ function aggDepsFromEnv(): AggDeps {
 
 /** One call per (query, source) while under the daily cap. Every run is recorded, including skipped ones. */
 export async function runAggregators(admin: Admin, deps: AggDeps = aggDepsFromEnv()) {
-  const { data: prefs } = await admin.from("preferences").select("target_titles, countries, cities, remote_pref");
-  const queries = planQueries((prefs ?? []) as PlannerPrefs[], 60);
+  const prefs = await fetchAll("preferences", (from, to) => admin.from("preferences").select("target_titles, countries, cities, remote_pref").order("user_id").range(from, to));
+  const queries = planQueries(prefs as PlannerPrefs[], 60);
   const countries = await activeCountries(admin);
   const summary: Record<string, { calls: number; inserted: number; skipped?: string }> = {};
 
@@ -214,10 +216,11 @@ export async function recomputeMatches(admin: Admin, userId: string) {
   const [{ prefs, saved }, draft] = await Promise.all([loadPreferences(admin, userId), loadConfirmedVault(admin, userId)]);
   if (!saved) return { skipped: "no preferences" };
 
+  const skills = vaultSkills(draft);
   const profileText = [
     prefs.target_titles.join(", "),
     draft.basics.headline,
-    draft.skills.map((s) => s.name).join(", "),
+    skills.shown.join(", "),
     ...draft.experiences.map((e) => `${e.title} ${e.bullets.slice(0, 2).map((b) => b.text).join(" ")}`),
     ...draft.projects.slice(0, 3).map((p) => `${p.name} ${p.tech.join(", ")}`),
   ]
@@ -230,7 +233,8 @@ export async function recomputeMatches(admin: Admin, userId: string) {
   }
 
   const profile: MatchProfile = {
-    skills: [...draft.skills.map((s) => s.name), ...draft.projects.flatMap((p) => p.tech)],
+    skills: skills.shown,
+    reframeSkills: skills.reframe,
     years: prefs.years_experience ?? (draft.experiences.length ? yearsFromVault(draft.experiences) : null),
     seniority: prefs.seniority as Seniority | null,
     countries: prefs.countries,
@@ -248,12 +252,12 @@ export async function recomputeMatches(admin: Admin, userId: string) {
     cgpa: prefs.cgpa,
   };
 
-  const { data: candidates, error } = await admin.rpc("match_candidates", { p_user: userId, p_countries: prefs.countries, p_limit: 5000 });
-  if (error) throw new Error(`match_candidates: ${error.message}`);
+  // Every candidate, not just the first 1000 (fetchAll); the function orders by a unique key last, so pages are stable.
+  const candidates = await fetchAll("match_candidates", (from, to) => admin.rpc("match_candidates", { p_user: userId, p_countries: prefs.countries, p_limit: 20000 }).range(from, to));
 
   const excluded: Record<string, number> = {};
   const scored: { job_id: string; score: number; breakdown: unknown }[] = [];
-  for (const c of candidates ?? []) {
+  for (const c of candidates) {
     const r = scoreMatch(profile, c as unknown as MatchJob, Date.now(), { skipFilters: c.added_by === userId });
     if ("excluded" in r) excluded[r.excluded] = (excluded[r.excluded] ?? 0) + 1;
     else scored.push({ job_id: c.id, score: r.score, breakdown: r.breakdown });
@@ -262,10 +266,10 @@ export async function recomputeMatches(admin: Admin, userId: string) {
   const kept = scored.slice(0, MAX_MATCHES_PER_USER);
   const { error: saveError } = await admin.rpc("replace_matches", { p_user: userId, p: kept as unknown as Json });
   if (saveError) throw new Error(`replace_matches: ${saveError.message}`);
-  return { candidates: candidates?.length ?? 0, kept: kept.length, excluded };
+  return { candidates: candidates.length, kept: kept.length, excluded };
 }
 
 export async function usersWithPreferences(admin: Admin): Promise<string[]> {
-  const { data } = await admin.from("preferences").select("user_id");
-  return (data ?? []).map((r) => r.user_id);
+  const data = await fetchAll("preferences", (from, to) => admin.from("preferences").select("user_id").order("user_id").range(from, to));
+  return data.map((r) => r.user_id);
 }

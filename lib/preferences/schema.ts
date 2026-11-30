@@ -1,5 +1,6 @@
 import { z } from "zod";
 import rules from "@/data/country_rules.json";
+import { parseNumberText } from "@/lib/format/number";
 
 type CountryRule = { name: string; currency: string; salaryStyle: "lpa" | "annual"; cities: string[] };
 export const COUNTRY_RULES = (rules as { countries: Record<string, CountryRule> }).countries;
@@ -23,8 +24,15 @@ export const EMPLOYMENT_LABEL: Record<(typeof EMPLOYMENT_TYPES)[number], string>
 };
 export const REMOTE = ["onsite", "hybrid", "remote"] as const;
 
-const optionalNumber = (min: number, max: number) =>
-  z.preprocess((v) => (v === "" || v === null || v === undefined ? null : Number(v)), z.number().min(min).max(max).nullable());
+/** An optional number in a range, with a message people can act on. Text input is read with parseNumberText rules. */
+const optionalNumber = (min: number, max: number, whole = false) => {
+  const message = `Enter a ${whole ? "whole number" : "number"} from ${min} to ${max}`;
+  const base = z.number({ error: message });
+  return z.preprocess(
+    (v) => (v === "" || v === null || v === undefined ? null : typeof v === "string" ? parseNumberText(v) : v),
+    (whole ? base.int(message) : base).min(min, message).max(max, message).nullable(),
+  );
+};
 
 /** Job preferences (BUILD.md §7 preferences table). Country is a parameter everywhere; India is just the default. */
 export const preferencesSchema = z.object({
@@ -38,10 +46,10 @@ export const preferencesSchema = z.object({
   salary_currency: z.enum(CURRENCIES as [string, ...string[]]),
   open_to_relocate: z.boolean(),
   needs_visa_sponsorship: z.boolean(),
-  notice_period_days: optionalNumber(0, 365),
+  notice_period_days: optionalNumber(0, 365, true),
   employment_types: z.array(z.enum(EMPLOYMENT_TYPES)).min(1, "Pick at least one"),
   industries: z.array(z.string().trim().min(1).max(60)).max(10),
-  graduation_year: optionalNumber(1980, 2040),
+  graduation_year: optionalNumber(1980, 2040, true),
   degree: z.string().trim().max(80),
   branch: z.string().trim().max(80),
   cgpa: optionalNumber(0, 10),

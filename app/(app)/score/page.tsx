@@ -20,9 +20,10 @@ export default async function ScorePage() {
   if (empty) redirect("/onboarding");
 
   return (
-    <div className="mx-auto flex max-w-[680px] flex-col gap-10">
+    <div className="flex flex-col gap-10">
       <PageHeader title="Resume score" description="Our estimate. Real hiring systems vary." />
 
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-start">
       <Card className="flex flex-col gap-6">
         <Score value={score.total} label="Overall" size={112} />
         <div className="flex flex-col gap-5">
@@ -83,6 +84,7 @@ export default async function ScorePage() {
           </ul>
         )}
       </section>
+      </div>
     </div>
   );
 }

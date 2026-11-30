@@ -21,7 +21,7 @@ export function AddManual() {
   }
   return (
     <div className="flex w-full flex-col gap-3 rounded-card border border-border bg-card p-5">
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Field id="m-company" label="Company"><Input id="m-company" value={v.company} onChange={(e) => setV({ ...v, company: e.target.value })} /></Field>
         <Field id="m-role" label="Role"><Input id="m-role" value={v.role} onChange={(e) => setV({ ...v, role: e.target.value })} /></Field>
         <Field id="m-url" label="Link (optional)"><Input id="m-url" value={v.job_url} onChange={(e) => setV({ ...v, job_url: e.target.value })} /></Field>

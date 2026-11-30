@@ -161,6 +161,12 @@
 - Integration tests against the new project: 60 pass, 13 skipped (the live-AI ones, `RUN_LIVE_AI=1`). This includes the harvester suite, so Phase 3b's migration is verified on a real database.
 - Speed on the live site (from India to Tokyo, synthetic user): `/jobs` warm median 544 ms, `/dashboard` 526 ms, landing 209 ms. A cold start adds about a second to the first request.
 
+## After launch (2026-12-01)
+- Live-site fixes from an end-to-end check of every section (D-028): progress screens poll as well as listen, JSON slips are repaired, letters keep "8.9" and "B.Tech" whole, one company-research job per company, dates in IST.
+- Wide layout (D-029): pages use the width of the screen, with side columns and two- or three-column lists on wide screens; checked at 1920, 1440, 1280 and 390 px on a production build (`scripts/layout-shots.ts`), with no horizontal overflow.
+- Matching fixes and fit advice (D-030): every active job is scored (was the newest 1000), progress while matches update, reframe and focus advice per job, automatic reframing in tailored resumes, decimal CGPA.
+- CS3995 materials in `report/`: the 8-slide product deck is rebuilt in the app's own look (`report/build/deck.js`), with one prompt-engineering line per feature slide.
+
 ## Owner tasks still open
 The step-by-step version is `WHAT-NEEDS-TO-BE-DONE.md`:
 - **Email:** Supabase's built-in sender only reaches members of the Supabase organization, and template edits need custom SMTP (Resend, which needs a domain).

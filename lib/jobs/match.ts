@@ -8,7 +8,10 @@ import { SENIORITY_LADDER, seniorityFromTitle, type Seniority } from "./text";
  * Component points are integers that add up EXACTLY to the score (largest-remainder rounding).
  */
 export type MatchProfile = {
+  /** Every skill the vault shows (lib/vault/skills.ts). */
   skills: string[];
+  /** The part of `skills` that appears only in experience text, not on the skills list (tailoring brings it forward). */
+  reframeSkills?: string[];
   years: number | null;
   seniority: Seniority | null;
   countries: string[];
@@ -74,6 +77,8 @@ export type MatchBreakdown = {
   matched_skills: string[];
   missing_must_haves: string[];
   missing_nice: string[];
+  /** Matched only through experience text: the tailored resume names them (absent on matches scored before 2026-12-01). */
+  reframe_skills?: string[];
 };
 export type MatchResult = { score: number; breakdown: MatchBreakdown } | { excluded: string };
 
@@ -124,6 +129,7 @@ export function scoreMatch(p: MatchProfile, j: MatchJob, now = Date.now(), opts:
 
   // ── Skills (must-haves 2x, nice-to-haves 1x) ──
   const have = new Set(p.skills.map(key));
+  const reframeKeys = new Set((p.reframeSkills ?? []).map(key));
   const must = [...new Set((j.req?.must_have_skills ?? []).map((s) => canonicalSkill(s) ?? s))];
   const nice = [...new Set((j.req?.nice_to_have_skills ?? (must.length ? [] : j.skills)).map((s) => canonicalSkill(s) ?? s))].filter((s) => !must.includes(s));
   const matched = [...must, ...nice].filter((s) => have.has(key(s)));
@@ -175,6 +181,7 @@ export function scoreMatch(p: MatchProfile, j: MatchJob, now = Date.now(), opts:
       matched_skills: matched,
       missing_must_haves: missingMust,
       missing_nice: missingNice.slice(0, 10),
+      reframe_skills: matched.filter((s) => reframeKeys.has(key(s))),
     },
   };
 }

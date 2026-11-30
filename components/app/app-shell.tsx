@@ -14,9 +14,10 @@ export function AppShell({ children, admin = false }: { children: ReactNode; adm
           <SidebarNav admin={admin} />
         </div>
       </aside>
-      <main className="flex-1 px-5 pb-24 pt-8 md:px-10 md:pb-12 md:pt-12">
-        {/* Pages that need room (e.g. side-by-side review) mark themselves with data-wide. */}
-        <div className="mx-auto max-w-[960px] has-[[data-wide]]:max-w-[1320px]">{children}</div>
+      <main className="min-w-0 flex-1 px-5 pb-24 pt-8 md:px-10 md:pb-12 md:pt-12">
+        {/* Pages lay themselves out in this width (owner decision D-029: use wide screens; forms and single-task
+            flows keep their own narrower column). Pages that need even more room mark themselves with data-wide. */}
+        <div className="mx-auto max-w-[1600px] has-[[data-wide]]:max-w-[1760px]">{children}</div>
       </main>
       <MobileTabBar />
     </div>

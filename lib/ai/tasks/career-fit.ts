@@ -4,6 +4,7 @@ import type { VaultDraft } from "@/lib/vault/draft";
 import type { RunDeps } from "../run";
 import { runAI } from "../run";
 import type { MarketPulse } from "./market-pulse";
+import { vaultSkills } from "@/lib/vault/skills";
 
 /**
  * career_fit v1 (BUILD.md §13): "jobs you can realistically get", from the vault + cached market pulses.
@@ -42,7 +43,7 @@ export function careerFitInput(d: VaultDraft, prefs: Preferences, pulses: { role
     prefs.seniority && `Level they want: ${prefs.seniority}`,
     prefs.years_experience !== null && `Years of experience: ${prefs.years_experience}`,
     `Countries: ${prefs.countries.join(", ")}${prefs.cities.length ? ` (cities: ${prefs.cities.join(", ")})` : ""}`,
-    `Skills: ${d.skills.map((s) => s.name).join(", ") || "none listed"}`,
+    `Skills: ${vaultSkills(d).shown.join(", ") || "none listed"}`,
     ...d.experiences.map((e) => `Role: ${e.title} at ${e.company} (${e.start || "?"} – ${e.is_current ? "now" : e.end || "?"}): ${e.bullets.map((b) => b.text).join(" | ")}`),
     ...d.projects.map((p) => `Project: ${p.name} [${p.tech.join(", ")}]: ${p.bullets.map((b) => b.text).join(" | ")}`),
     ...d.education.map((e) => `Education: ${e.degree} ${e.field}, ${e.institution} (${e.end || "?"})${e.grade ? `, ${e.grade}` : ""}`),

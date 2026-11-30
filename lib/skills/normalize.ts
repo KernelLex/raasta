@@ -3,6 +3,7 @@ import { defaultRunDeps } from "@/lib/ai";
 import { runSkillNormalize } from "@/lib/ai/tasks/skill-normalize";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { skillKey } from "./canonical";
+import { fetchAll } from "@/lib/supabase/paging";
 
 /**
  * Second pass for skills the alias list doesn't know (BUILD.md §9.3): Haiku maps them to an existing
@@ -14,9 +15,8 @@ export async function normalizeUnknownSkills(raw: string[], userId: string | nul
   if (raw.length === 0) return map;
 
   const admin = createAdminClient();
-  const { data: known, error } = await admin.from("skills_canonical").select("name");
-  if (error) throw new Error(`skills_canonical: ${error.message}`);
-  const knownByKey = new Map((known ?? []).map((k) => [skillKey(k.name), k.name]));
+  const known = await fetchAll("skills_canonical", (from, to) => admin.from("skills_canonical").select("name").order("name").range(from, to));
+  const knownByKey = new Map(known.map((k) => [skillKey(k.name), k.name]));
 
   const res = await runSkillNormalize(raw.slice(0, 80), [...knownByKey.values()], userId, defaultRunDeps());
   const toInsert: { name: string; category: string }[] = [];

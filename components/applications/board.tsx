@@ -98,7 +98,8 @@ export function Board({ initial }: { initial: BoardCard[] }) {
       </dl>
       <DndContext id="tracker" sensors={sensors} collisionDetection={underPointer} onDragEnd={onDragEnd}>
         <div className="-mx-5 overflow-x-auto px-5 pb-4 md:mx-0 md:px-0">
-          <div className="flex min-w-max gap-3">
+          {/* Columns share the width (at least 13rem each); the board scrolls sideways only when they cannot fit. */}
+          <div className="grid auto-cols-[minmax(13rem,1fr)] grid-flow-col gap-3">
             {COLUMNS.map((col) => (
               <Column key={col.key} id={col.key} label={col.label} cards={cards.filter((c) => colOf(c.status) === col.key)}>
                 {cards
@@ -128,7 +129,7 @@ export function Board({ initial }: { initial: BoardCard[] }) {
 function Column({ id, label, cards, children }: { id: string; label: string; cards: BoardCard[]; children: React.ReactNode }) {
   const { setNodeRef, isOver } = useDroppable({ id });
   return (
-    <section ref={setNodeRef} aria-label={label} className={cn("flex w-60 shrink-0 flex-col gap-2 rounded-card p-2 transition-colors", isOver && "bg-muted")}>
+    <section ref={setNodeRef} aria-label={label} className={cn("flex min-w-0 flex-col gap-2 rounded-card p-2 transition-colors", isOver && "bg-muted")}>
       <h2 className="flex items-baseline justify-between px-1 text-meta font-medium">
         {label} <span className="text-muted-foreground tabular-nums">{cards.length}</span>
       </h2>

@@ -7,11 +7,21 @@ import { JobCard } from "@/components/jobs/job-card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { requireUser } from "@/lib/auth/roles";
+import { MatchProgress } from "@/components/jobs/match-progress";
 import { feedFiltersSchema, loadFeed } from "@/lib/jobs/feed";
+import { FIT_BANDS, FIT_LABEL, fitBand, type FitBand } from "@/lib/jobs/fit";
+import { pendingMatchTask } from "@/lib/jobs/match-task";
 import { loadPreferences } from "@/lib/preferences/store";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Jobs" };
+
+const FIT_HINT: Record<FitBand, string> = {
+  strong: "your skills cover what they ask for",
+  good: "a gap or two to close",
+  medium: "reframe what you have, or focus on a skill or two",
+  stretch: "worth a look if the role excites you",
+};
 
 const selectCls = "h-9 rounded-control border border-input bg-card px-2.5 text-meta text-foreground";
 
@@ -34,7 +44,11 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     );
   }
 
-  const { rows, total, hasMore } = await loadFeed(supabase, user.id, f);
+  const [{ rows, total, hasMore }, matching] = await Promise.all([loadFeed(supabase, user.id, f), pendingMatchTask(supabase, user.id)]);
+  const byMatch = !f.sort || f.sort === "match";
+  const groups: { band: FitBand | "all"; rows: typeof rows }[] = byMatch
+    ? FIT_BANDS.map((band) => ({ band, rows: rows.filter((r) => fitBand(r.score) === band) })).filter((g) => g.rows.length)
+    : [{ band: "all", rows }];
   const lastSeen = profile?.last_seen_feed_at ? new Date(profile.last_seen_feed_at).getTime() : null;
   const isNew = (iso: string | null) => lastSeen !== null && iso !== null && new Date(iso).getTime() > lastSeen;
   const newCount = rows.filter((r) => isNew(r.job.first_seen_at)).length;
@@ -127,14 +141,26 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
 
       <p className="text-meta text-muted-foreground tabular-nums">{total} {total === 1 ? "job" : "jobs"}</p>
 
+      {matching ? <MatchProgress task={matching} /> : null}
+
       {rows.length === 0 ? (
-        <EmptyState icon={<Briefcase />} title={f.saved ? "You haven't saved any jobs yet." : "We're gathering jobs for you. New ones show up here all day."} />
+        matching ? null : <EmptyState icon={<Briefcase />} title={f.saved ? "You haven't saved any jobs yet." : "We're gathering jobs for you. New ones show up here all day."} />
       ) : (
-        <ul className="flex flex-col gap-2">
-          {rows.map((r) => (
-            <JobCard key={r.job.id} job={r.job} score={r.score} state={r.state} isNew={isNew(r.job.first_seen_at)} />
-          ))}
-        </ul>
+        // Sorted by match: grouped best fit first, down to the stretches, so medium fits sit under their own heading.
+        groups.map((g) => (
+          <section key={g.band} className="flex flex-col gap-3" aria-labelledby={`fit-${g.band}`}>
+            {g.band !== "all" ? (
+              <h2 id={`fit-${g.band}`} className="text-body font-medium">
+                {FIT_LABEL[g.band]} <span className="text-meta font-normal text-muted-foreground">· {FIT_HINT[g.band]}</span>
+              </h2>
+            ) : null}
+            <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2 2xl:grid-cols-3">
+              {g.rows.map((r) => (
+                <JobCard key={r.job.id} job={r.job} score={r.score} state={r.state} isNew={isNew(r.job.first_seen_at)} breakdown={r.breakdown} />
+              ))}
+            </ul>
+          </section>
+        ))
       )}
       {hasMore ? (
         <Link href={keep({ page: String((f.page ?? 1) + 1) })} className={buttonVariants({ variant: "secondary", className: "self-center" })} scroll={false}>

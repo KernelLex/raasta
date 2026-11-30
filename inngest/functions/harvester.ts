@@ -8,6 +8,7 @@ import { candidateDecision, TIER_RANGE } from "@/lib/harvester/schedule";
 import { KIND_FLAG, SOURCE_KINDS, type HarvestSource } from "@/lib/harvester/types";
 import { activeCountries } from "@/lib/jobs/pipeline";
 import { EVENTS, inngest } from "../client";
+import { fetchAll } from "@/lib/supabase/paging";
 
 /**
  * The harvester (BUILD.md §9A, DECISIONS.md D-024): free sources, run as Inngest functions inside the app instead
@@ -138,14 +139,14 @@ export const harvestDaily = inngest.createFunction(
     const candidates = await step.run("candidates", async () => {
       const admin = createAdminClient();
       const since = new Date(Date.now() - 7 * 86_400_000).toISOString();
-      const [{ data: cands }, { data: stats }] = await Promise.all([
-        admin.from("sources").select("id, quality").eq("status", "candidate"),
+      const [cands, { data: stats }] = await Promise.all([
+        fetchAll("sources", (from, to) => admin.from("sources").select("id, quality").eq("status", "candidate").order("id").range(from, to)),
         admin.rpc("harvester_source_stats", { p_since: since }),
       ]);
       const byId = new Map((stats ?? []).map((s) => [s.source_id, s]));
       let promoted = 0;
       let paused = 0;
-      for (const c of cands ?? []) {
+      for (const c of cands) {
         const q = (c.quality ?? {}) as { candidate_since?: string };
         const ageDays = q.candidate_since ? (Date.now() - Date.parse(q.candidate_since)) / 86_400_000 : 0;
         const s = byId.get(c.id);

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { EVENTS, inngest } from "@/inngest/client";
+import { EVENTS } from "@/inngest/client";
 import { deleteAccount } from "@/lib/account/data";
 import { requireUser } from "@/lib/auth/roles";
 import { generateExtensionToken } from "@/lib/extension/token";
@@ -11,8 +11,9 @@ import { RATE_LIMITED, withinRateLimit } from "@/lib/rate-limit";
 import { preferencesSchema } from "@/lib/preferences/schema";
 import { savePreferences } from "@/lib/preferences/store";
 import { createClient } from "@/lib/supabase/server";
+import { startRematch } from "@/lib/jobs/match-task";
 
-export type SavePrefsResult = { ok: true } | { ok: false; error: string; issues?: { path: string; message: string }[] };
+export type SavePrefsResult = { ok: true; note?: string } | { ok: false; error: string; issues?: { path: string; message: string }[] };
 
 /** Saves job preferences and starts (cached, shared) market research for the target roles. */
 export async function savePreferencesAction(input: { prefs: unknown; mode: "onboarding" | "settings" }): Promise<SavePrefsResult> {
@@ -36,13 +37,14 @@ export async function savePreferencesAction(input: { prefs: unknown; mode: "onbo
   }
   // Market research per target role (shared 7-day cache; repeats are dropped by the function).
   const country = parsed.data.countries[0];
-  await inngest.send([
-    ...parsed.data.target_titles.slice(0, 3).map((role) => ({ name: EVENTS.pulseRequested, data: { role, country } })),
-    { name: EVENTS.jobsMatchUser, data: { userId: user.id } }, // refresh the job feed
-  ]);
+  // Fresh matches (the pages show progress until they're in). The preferences are saved either way.
+  const started = await startRematch(
+    user.id,
+    parsed.data.target_titles.slice(0, 3).map((role) => ({ name: EVENTS.pulseRequested, data: { role, country } })),
+  );
   revalidatePath("/dashboard");
   revalidatePath("/settings");
-  return { ok: true };
+  return started ? { ok: true } : { ok: true, note: "Preferences saved. Your job matches will refresh a little later." };
 }
 
 const MAX_ACTIVE_TOKENS = 5;

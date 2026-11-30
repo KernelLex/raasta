@@ -11,6 +11,7 @@ import { loadPreferences } from "@/lib/preferences/store";
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 import { loadConfirmedVault } from "@/lib/vault/store";
+import { vaultSkills } from "@/lib/vault/skills";
 
 const stateSchema = z.enum(["new", "seen", "saved", "hidden"]);
 
@@ -62,7 +63,7 @@ export async function explainMatch(jobId: string): Promise<ExplainResult> {
         description: job.description,
         score: Number(match.score),
         breakdown: match.breakdown as unknown as MatchBreakdown,
-        userSkills: draft.skills.map((s) => s.name),
+        userSkills: vaultSkills(draft).shown,
         userLevel: prefs.seniority,
       },
       user.id,

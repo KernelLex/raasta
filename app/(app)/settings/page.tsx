@@ -22,16 +22,18 @@ export default async function SettingsPage() {
     supabase.from("profiles").select("email_digest").eq("id", user.id).maybeSingle(),
   ]);
   return (
-    <div className="max-w-[680px]">
+    <div>
       <PageHeader title="Settings" />
-      <div className="flex flex-col gap-12">
-        <section id="preferences" className="flex scroll-mt-8 flex-col gap-6">
+      {/* Wide screens: the preferences form on the left, the shorter sections on the right. */}
+      <div className="grid grid-cols-1 gap-12 xl:grid-cols-2 xl:items-start">
+        <section id="preferences" className="flex min-w-0 scroll-mt-8 flex-col gap-6">
           <div>
             <h2 className="font-serif text-title font-medium">Job preferences</h2>
             <p className="mt-1 text-body text-muted-foreground">What you&apos;re looking for. Matches and your resume score use this.</p>
           </div>
           <PreferencesForm initial={prefs} mode="settings" />
         </section>
+        <div className="flex min-w-0 flex-col gap-12">
         <section id="extension" className="flex scroll-mt-8 flex-col gap-6">
           <div>
             <h2 className="font-serif text-title font-medium">Chrome extension</h2>
@@ -71,6 +73,7 @@ export default async function SettingsPage() {
             </Button>
           </form>
         </section>
+        </div>
       </div>
     </div>
   );

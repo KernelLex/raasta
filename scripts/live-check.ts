@@ -5,6 +5,7 @@
  *
  *   pnpm tsx --conditions=react-server scripts/live-check.ts
  *   LIVE_URL=https://… (default the production site) · LIVE_CHECK_OUT=<folder for failure screenshots>
+ *   LIVE_CHECK_KEEP=1 keeps the user (skips deletion) and writes its sign-in to <out>/user.json, for screenshots
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -29,6 +30,8 @@ async function main() {
   const { data: created, error: createErr } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name: "Rohan Mehta" } });
   if (createErr || !created.user) throw new Error(`createUser: ${createErr?.message}`);
   const userId = created.user.id;
+  const keep = process.env.LIVE_CHECK_KEEP === "1";
+  if (keep) writeFileSync(path.join(OUT, "user.json"), JSON.stringify({ email, password, userId }));
 
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
@@ -272,7 +275,7 @@ async function main() {
       if (!/Admin/.test(body) || !/Harvester/i.test(body)) throw new Error("admin page missing sections");
     });
 
-    await step("settings", "delete my account", async () => {
+    if (!keep) await step("settings", "delete my account", async () => {
       await admin.from("profiles").update({ role: "user" }).eq("id", userId);
       await visit("/settings");
       await page.locator("summary", { hasText: "Delete my account" }).click();
@@ -285,7 +288,7 @@ async function main() {
   } finally {
     await browser.close();
     const { data } = await admin.auth.admin.getUserById(userId);
-    if (data.user) await admin.auth.admin.deleteUser(userId); // in case the deletion step failed
+    if (data.user && !keep) await admin.auth.admin.deleteUser(userId); // in case the deletion step failed
     writeFileSync(path.join(OUT, "results.json"), JSON.stringify(results, null, 2));
     const failed = results.filter((r) => !r.ok);
     console.log(`\n${results.length - failed.length}/${results.length} checks passed${failed.length ? ` · failed: ${failed.map((f) => `${f.section} › ${f.check}`).join("; ")}` : ""}`);

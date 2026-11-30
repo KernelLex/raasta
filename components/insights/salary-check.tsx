@@ -54,7 +54,7 @@ export function SalaryCheck({ defaults, latest }: { defaults: { roles: string[];
   return (
     <div className="flex flex-col gap-5">
       <Card className="flex flex-col gap-4">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1.5 text-meta font-medium">
             Role
             <Input list="salary-roles" value={role} onChange={(e) => setRole(e.target.value)} className="h-9" />

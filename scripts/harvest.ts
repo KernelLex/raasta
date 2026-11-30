@@ -25,8 +25,9 @@ async function main() {
   const admin = createAdminClient();
   console.log("seeded:", await seedSources(admin));
 
+  const { fetchAll } = await import("../lib/supabase/paging");
   const { data: due } = process.argv.includes("--all")
-    ? await admin.from("sources").select("*").eq("status", "active")
+    ? { data: await fetchAll("sources", (from, to) => admin.from("sources").select("*").eq("status", "active").order("id").range(from, to)) }
     : await admin.rpc("claim_due_sources", { p_kinds: [...SOURCE_KINDS], p_limit: 200, p_lease_minutes: 20 });
   const countries = await activeCountries(admin);
   const http = harvesterHttp();

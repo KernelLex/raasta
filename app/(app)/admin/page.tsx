@@ -82,7 +82,7 @@ function HarvesterPanel({ h }: { h: Harvest }) {
 
   return (
     <Section title={`Harvester (${h.active.length} active sources)`} aside={<RunHarvest />}>
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Card className="flex flex-col gap-2">
           <p className="text-meta text-muted-foreground">{h.aiState}</p>
           <p className="font-serif text-title tabular-nums">
@@ -159,7 +159,7 @@ export default async function AdminPage() {
     <div data-wide className="flex flex-col gap-10">
       <PageHeader title="Admin" description={`${d.userCount} users · ${d.activeJobs.toLocaleString("en-IN")} active jobs`} />
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Card className="flex flex-col gap-2">
           <p className="text-meta text-muted-foreground">AI spend this month</p>
           <p className="font-serif text-title tabular-nums">
@@ -182,7 +182,7 @@ export default async function AdminPage() {
         </Card>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[3fr_2fr]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[3fr_2fr]">
         <Section title="AI cost per day">
           <CostChart days={d.daily} />
         </Section>
@@ -275,7 +275,7 @@ export default async function AdminPage() {
         </div>
       </Section>
 
-      <div className="grid gap-8 lg:grid-cols-[3fr_2fr]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[3fr_2fr]">
         <Section title={`ATS boards (${d.boards.filter((b) => b.active).length} active)`}>
           <AddBoard />
           <div className="max-h-80 overflow-y-auto rounded-card border border-border">
