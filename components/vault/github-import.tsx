@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Input } from "@/components/ui/field";
 import type { RepoRow } from "@/lib/github/import";
+import { formatDate } from "@/lib/format/date";
 
 const MAX = 6;
 
@@ -106,7 +107,7 @@ export function GithubImport({ savedUsername }: { savedUsername: string }) {
                           <span className="inline-flex items-center gap-1 tabular-nums">
                             <Star className="size-3 stroke-[1.5]" aria-hidden /> {r.stars}
                           </span>
-                          {r.pushedAt ? <span>Updated {new Date(r.pushedAt).toLocaleDateString("en-IN", { month: "short", year: "numeric" })}</span> : null}
+                          {r.pushedAt ? <span>Updated {formatDate(r.pushedAt, { month: "short", year: "numeric" })}</span> : null}
                         </span>
                       </span>
                     </label>

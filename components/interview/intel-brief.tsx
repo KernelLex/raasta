@@ -1,5 +1,6 @@
 import { INTEL_LABEL, INTEL_SECTIONS } from "@/lib/ai/tasks/company-intel";
 import type { Intel } from "@/lib/interview/store";
+import { formatDate } from "@/lib/format/date";
 
 const host = (u: string) => {
   try {
@@ -50,7 +51,7 @@ export function IntelBrief({ intel }: { intel: Intel }) {
         </ol>
       </details>
       <p className="text-meta text-muted-foreground">
-        Researched from public pages on {new Date(intel.fetchedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}. Check anything important at the source.
+        Researched from public pages on {formatDate(intel.fetchedAt)}. Check anything important at the source.
       </p>
     </div>
   );

@@ -15,10 +15,11 @@ import { currencyFor } from "@/lib/salary/core";
 import { createClient } from "@/lib/supabase/server";
 import { loadConfirmedVault } from "@/lib/vault/store";
 import { startCareerFit, startLearningRoadmap } from "./actions";
+import { formatDate } from "@/lib/format/date";
 
 export const metadata: Metadata = { title: "Insights" };
 
-const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+const shortDate = (iso: string) => formatDate(iso);
 
 export default async function InsightsPage() {
   const user = await requireUser();

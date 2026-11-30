@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { requireUser } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/server";
+import { formatDate } from "@/lib/format/date";
 
 export const metadata: Metadata = { title: "Resumes" };
 
@@ -39,7 +40,7 @@ export default async function ResumesPage() {
                   <div className="min-w-0">
                     <p className="truncate text-body font-medium">{v.title}</p>
                     <p className="text-meta text-muted-foreground">
-                      {new Date(v.created_at ?? "").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })} · {v.template}
+                      {formatDate(v.created_at, { day: "numeric", month: "short", year: "numeric" })} · {v.template}
                       {v.parent_id ? " · copy" : ""}
                     </p>
                   </div>

@@ -34,6 +34,13 @@ describe("limits", () => {
     expect(fitChars("Averyveryverylongword and more words", 25)).toBe("Averyveryverylongword and");
   });
 
+  it("keeps decimals and dotted names whole when trimming (no “CGPA of 8. 9”)", () => {
+    const p = `I am a B.Tech student with a CGPA of 8.9 out of 10 who builds Node.js services. ${words(300)}.`;
+    const [kept] = fitWords([p, "Short closing line."], 60);
+    expect(kept).toBe("I am a B.Tech student with a CGPA of 8.9 out of 10 who builds Node.js services.");
+    expect(fitChars("Scored 8.9 in B.Tech. Then more text that runs past the limit.", 25)).toBe("Scored 8.9 in B.Tech.");
+  });
+
   it("the vault check flags numbers and tools that aren't in the vault", () => {
     const index = buildVaultIndex(vault);
     expect(checkParts([{ part: "P1", text: "I scaled a Kubernetes cluster to 900 nodes." }], index)[0].reasons.join(" ")).toMatch(/900|Kubernetes/);

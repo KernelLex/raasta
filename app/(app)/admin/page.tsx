@@ -9,11 +9,12 @@ import { AddSource, CandidateActions, RunHarvest, SourceStatus } from "@/compone
 import { loadDashboard } from "@/lib/admin/dashboard";
 import { loadHarvester } from "@/lib/admin/harvester";
 import { requireAdmin } from "@/lib/auth/roles";
+import { formatDate } from "@/lib/format/date";
 
 export const metadata: Metadata = { title: "Admin" };
 
 const usd = (n: number) => `$${n.toFixed(2)}`;
-const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "–");
+const when = (iso: string | null) => (iso ? formatDate(iso, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "–");
 
 function Section({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
   return (

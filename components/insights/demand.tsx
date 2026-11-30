@@ -1,6 +1,7 @@
 import { Check, TrendingDown, TrendingUp } from "lucide-react";
 import type { DemandView } from "@/lib/insights/store";
 import { FAMILY_LABEL } from "@/lib/insights/skill-demand";
+import { formatDate } from "@/lib/format/date";
 
 export const regionName = (code: string) => {
   try {
@@ -55,7 +56,7 @@ export function DemandList({ view }: { view: DemandView }) {
       </ul>
       <p className="text-meta text-muted-foreground">
         Share of {view.total} jobs posted in the last 30 days that ask for each skill. Changes are in percentage points vs the 30 days before.
-        {view.computedAt ? ` Updated ${new Date(view.computedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}.` : ""}
+        {view.computedAt ? ` Updated ${formatDate(view.computedAt)}.` : ""}
       </p>
     </div>
   );

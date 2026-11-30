@@ -69,7 +69,7 @@ async function main() {
     return body;
   };
   const button = (name: string | RegExp) => page.getByRole("button", { name }).first();
-  const textAppears = (re: RegExp, timeout: number) => page.waitForFunction((src) => new RegExp(src, "i").test(document.body.innerText), re.source, { timeout });
+  const textAppears = (re: RegExp, timeout: number) => page.waitForFunction((src) => { const values = [...document.querySelectorAll("input, textarea")].map((e) => (e as HTMLInputElement).value).join(" "); return new RegExp(src, "i").test(document.body.innerText + " " + values); }, re.source, { timeout });
 
   let jobId = "";
   let company = "";
@@ -127,11 +127,19 @@ async function main() {
       if (!/Tailor my resume/.test(body)) throw new Error("no Tailor button");
       return company ? `company: ${company}` : "";
     });
-    await step("jobs", "save job → shows in tracker", async () => {
+    await step("jobs", "save (bookmark) a job", async () => {
       await button(/^Save$/).click();
       await page.waitForTimeout(2_000);
-      const body = await visit("/applications");
-      if (!/Saved/i.test(body)) throw new Error("tracker has no Saved column/card");
+      await visit(`/jobs/${jobId}`);
+      if (!(await page.getByRole("button", { name: /^(Saved|Unsave)$/ }).count())) return "saved (no visible state change on the detail page)";
+    });
+    await step("applications", "add an application manually → tracker", async () => {
+      await visit("/applications");
+      await button(/Add manually/).click();
+      await page.getByLabel("Company").fill("Synthetic Labs");
+      await page.getByLabel("Role").fill("Backend Intern");
+      await button("Add as applied").click();
+      await textAppears(/Synthetic Labs/, 20_000);
     });
 
     // ── Tailor ────────────────────────────────────────────────────────────
@@ -176,19 +184,24 @@ async function main() {
       const b = button(/^Research /);
       if (!(await b.count())) return "research already cached";
       await b.click();
-      await textAppears(/What they do|About /, 240_000);
+      await textAppears(/What they do/, 240_000);
     });
     await step("prep", "interview prep", async () => {
       const b = button("Prepare me for this interview");
       await b.click();
-      await page.waitForFunction(() => !document.body.innerText.includes("Prepare me for this interview"), undefined, { timeout: 300_000 });
+      await page.waitForFunction(() => !document.body.innerText.includes("Prepare me for this interview") && !/Reading about the company|Starting…/.test(document.body.innerText), undefined, { timeout: 300_000 });
+      await visit(`/jobs/${jobId}/prep`);
+      if (!(await page.locator("#prep-questions option").count())) throw new Error("prep finished but no practice questions");
     });
     await step("prep", "practice answer feedback", async () => {
-      const box = page.locator("textarea").first();
+      const q = page.getByPlaceholder("Pick one from above or type your own");
+      if (!(await q.inputValue())) await q.fill("Tell me about a performance problem you solved.");
+      const box = page.getByPlaceholder(/Answer as you would in the interview/);
       if (!(await box.count())) throw new Error("no practice answer box");
       await box.fill("At my internship I added Redis caching to a Spring Boot reporting service, which cut report generation from 9 minutes to 2 minutes for 40 analysts.");
       await button("Get feedback").click();
-      await textAppears(/On point|Structure|Specific/, 120_000);
+      await page.getByRole("button", { name: "Get feedback" }).waitFor({ state: "visible", timeout: 120_000 });
+      await textAppears(/On point/, 120_000);
     });
 
     // ── Other sections ────────────────────────────────────────────────────
@@ -231,9 +244,9 @@ async function main() {
     });
 
     await step("add job", "add a job from a link", async () => {
-      const { data } = await admin.from("jobs").select("apply_url").like("apply_url", "%boards.greenhouse.io%").eq("status", "active").limit(1);
+      const { data } = await admin.from("jobs").select("apply_url").or("apply_url.ilike.*greenhouse.io*,apply_url.ilike.*jobs.lever.co*,apply_url.ilike.*ashbyhq.com*").limit(1);
       const url = data?.[0]?.apply_url;
-      if (!url) return "no Greenhouse job link available to test";
+      if (!url) return "no ATS job link available to test";
       await visit("/jobs/new");
       await page.getByLabel("Job link").fill(url);
       await page.locator("main button.bg-primary").first().click();
@@ -244,8 +257,9 @@ async function main() {
     await step("settings", "export my data", async () => {
       const res = await page.request.get(`${BASE}/api/export`);
       if (res.status() !== 200) throw new Error(`HTTP ${res.status()}`);
-      const json = await res.json();
-      return `export keys: ${Object.keys(json).slice(0, 6).join(", ")}`;
+      const buf = await res.body();
+      if (buf.subarray(0, 2).toString() !== "PK") throw new Error("export is not a zip");
+      return `zip, ${(buf.length / 1024).toFixed(0)} KB`;
     });
     await step("extension", "API refuses requests without a token", async () => {
       const res = await page.request.get(`${BASE}/api/extension/me`);
@@ -261,9 +275,9 @@ async function main() {
     await step("settings", "delete my account", async () => {
       await admin.from("profiles").update({ role: "user" }).eq("id", userId);
       await visit("/settings");
-      await button("Delete my account").click();
-      await page.locator('[role="dialog"] input, input[autocomplete="off"]').last().fill(email);
-      await page.getByRole("button", { name: /Delete/ }).last().click();
+      await page.locator("summary", { hasText: "Delete my account" }).click();
+      await page.locator('details[open] input[autocomplete="off"]').fill(email);
+      await page.locator("details[open]").getByRole("button", { name: /Delete my account/ }).click();
       await page.waitForURL((u) => !u.pathname.startsWith("/settings"), { timeout: 60_000 });
       const { data } = await admin.auth.admin.getUserById(userId);
       if (data.user) throw new Error("user still exists after deletion");

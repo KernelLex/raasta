@@ -1,7 +1,8 @@
+import { formatDate } from "@/lib/format/date";
 type Day = { day: string; total: number; calls: number; byModel: Record<string, number> };
 
 const usd = (n: number) => `$${n < 0.1 ? n.toFixed(3) : n.toFixed(2)}`;
-const label = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+const label = (d: string) => formatDate(`${d}T00:00:00Z`); // a calendar day: 00:00 UTC is the same day in India
 
 /**
  * Daily AI cost, last 14 days (BUILD.md §15). One series, so one hue (primary) and no legend; per-day hover shows

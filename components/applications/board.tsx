@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/field";
 import { CLOSED, COLUMNS, STATUSES, STATUS_LABEL, trackerStats, type Status } from "@/lib/applications/statuses";
 import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/format/date";
 
 export type BoardCard = {
   id: string;
@@ -43,13 +44,7 @@ const underPointer: CollisionDetection = (args) => {
   return hits.length ? hits : rectIntersection(args);
 };
 const colOf = (s: Status) => (CLOSED.includes(s) ? "closed" : s);
-const shortDate = (iso: string | null) =>
-  iso
-    ? new Date(iso).toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-      })
-    : "";
+const shortDate = (iso: string | null) => formatDate(iso);
 
 /** Kanban tracker (BUILD.md §12.2). Drag to move; every card also has a status menu for keyboard users. */
 export function Board({ initial }: { initial: BoardCard[] }) {

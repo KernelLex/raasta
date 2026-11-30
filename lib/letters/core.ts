@@ -12,7 +12,11 @@ export const TONE_LABEL: Record<Tone, string> = { warm: "Warm", formal: "Formal"
 export const LIMITS = { coverWords: 250, emailWords: 120, subjectChars: 80, noteChars: 300, noteCharsMin: 150, noteCharsMax: 600 } as const;
 
 export const wordCount = (s: string) => (s.trim().match(/\S+/g) ?? []).length;
-const sentences = (s: string) => s.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g)?.map((x) => x.trim()).filter(Boolean) ?? [];
+/**
+ * A sentence ends at . ! or ? followed by a space or the end of the text, so "8.9", "B.Tech" and "Node.js" stay whole.
+ * (Splitting at every full stop broke them, and rejoining with a space printed "CGPA of 8. 9".)
+ */
+const sentences = (s: string) => s.match(/[\s\S]*?[.!?]+["')\]]*(?=\s|$)|[\s\S]+$/g)?.map((x) => x.trim()).filter(Boolean) ?? [];
 
 /** Trims whole sentences (from the end of the longest paragraph) until the paragraphs fit. */
 export function fitWords(paragraphs: string[], max: number): string[] {

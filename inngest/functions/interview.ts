@@ -12,6 +12,10 @@ export const prepareInterview = inngest.createFunction(
     id: "prepare-interview",
     triggers: [{ event: EVENTS.interviewRequested }],
     retries: 1,
+    // One run per company at a time: prep needs the company research too, so a "Research" click followed by
+    // "Prepare" (or two users on the same company) would otherwise pay for the same research twice. The second
+    // run waits, then finds it in the shared cache. startInterviewTask always sends companyKey (the job id if empty).
+    concurrency: { key: "event.data.companyKey", limit: 1 },
     onFailure: async ({ event }) => {
       const taskId = (event.data.event.data as { taskId?: string }).taskId;
       if (taskId) await updateTask(taskId, { status: "failed", message: "Something went wrong. Please try again." });

@@ -6,10 +6,11 @@ import { toast } from "sonner";
 import { createExtensionTokenAction, revokeExtensionTokenAction } from "@/app/(app)/settings/actions";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
+import { formatDate } from "@/lib/format/date";
 
 export type TokenRow = { id: string; label: string; createdAt: string; lastUsedAt: string | null };
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+const day = (iso: string) => formatDate(iso, { day: "numeric", month: "short", year: "numeric" });
 
 /** Extension tokens (BUILD.md §12.3): generate (shown once), see when each was last used, revoke. */
 export function ExtensionTokens({ tokens }: { tokens: TokenRow[] }) {

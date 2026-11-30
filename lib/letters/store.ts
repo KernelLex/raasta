@@ -23,6 +23,7 @@ import {
   type Tone,
 } from "./core";
 import type { LetterHeader } from "./render";
+import { formatDate } from "@/lib/format/date";
 
 /**
  * Letters for one job (BUILD.md §14/E1), stored in generated_docs (one current row per user + job + type).
@@ -127,7 +128,7 @@ export async function letterHeader(db: Db, userId: string, jobId: string | null,
   return {
     name: doc.name || b.full_name,
     contact: [b.email, b.phone, b.location].filter(Boolean).join(" · "),
-    date: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }),
+    date: formatDate(new Date(), { day: "numeric", month: "long", year: "numeric" }), // India date, not the server's UTC date
     company: job.data?.company ?? "",
     title: job.data?.title ?? "",
   };

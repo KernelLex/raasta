@@ -8,6 +8,7 @@ import { QuotaExceededError } from "@/lib/ai/errors";
 import { dbQuotaDeps } from "@/lib/ai/metering";
 import { requireUser } from "@/lib/auth/roles";
 import { cachedIntel, INTEL_TTL_MS, practice, PrepError, type PracticeDoc } from "@/lib/interview/store";
+import { companyKey } from "@/lib/jobs/text";
 import { checkQuota } from "@/lib/quota";
 import { createClient } from "@/lib/supabase/server";
 import { createTask } from "@/lib/tasks";
@@ -31,7 +32,8 @@ export async function startInterviewTask(jobIdRaw: string, kind: "intel" | "prep
     throw err;
   }
   const taskId = await createTask(user.id, `interview_${kind}`, "Starting…");
-  await inngest.send({ name: EVENTS.interviewRequested, data: { userId: user.id, jobId, taskId, kind } });
+  // companyKey serialises research and prep per company (see prepareInterview's concurrency key).
+  await inngest.send({ name: EVENTS.interviewRequested, data: { userId: user.id, jobId, taskId, kind, companyKey: companyKey(job.company) || jobId } });
   return { ok: true, task: { id: taskId, status: "queued", progress: 0, message: "Starting…" } };
 }
 
