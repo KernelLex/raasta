@@ -64,14 +64,26 @@ describe("JD ATS score (BUILD.md §11.2)", () => {
   it("scores coverage, title, experience, placement and parseability", () => {
     const r = atsScore(doc, job, { vaultSkills: doc.skills.flatMap((g) => g.items) });
     const part = (k: string) => r.parts.find((p) => p.key === k)!.earned;
-    expect(part("must")).toBe(30); // 3 of 4
-    expect(part("nice")).toBe(7.5); // Kafka yes, Terraform no
+    expect(part("must")).toBe(26.3); // 3 of 4
+    expect(part("nice")).toBe(5); // Kafka yes, Terraform no
     expect(part("experience")).toBe(10);
     expect(part("parseability")).toBe(15);
     expect(part("title")).toBeGreaterThanOrEqual(5);
     expect(r.coverage.covered).toEqual(expect.arrayContaining(["Go", "PostgreSQL", "Kubernetes", "Apache Kafka"]));
     expect(r.coverage.gaps).toEqual(expect.arrayContaining(["Rust", "Terraform"]));
     expect(r.total).toBe(Math.round(r.parts.reduce((s, p) => s + p.earned, 0)));
+  });
+
+  it("a focused resume scores higher than the full master resume with the same skills", () => {
+    // Same skills section; the tailored one keeps only the point that shows what this job wants.
+    const shows = { id: "bx", text: "Built Go services on PostgreSQL, deployed on Kubernetes.", source_bullet_ids: [] };
+    const master = { ...doc, experience: doc.experience.map((e, i) => (i === 0 ? { ...e, bullets: [shows, ...e.bullets] } : e)) };
+    const focused = { ...doc, experience: [{ ...doc.experience[0], bullets: [shows] }], projects: [] };
+    const full = atsScore(master, job);
+    const tailored = atsScore(focused, job);
+    const part = (r: typeof full, k: string) => r.parts.find((p) => p.key === k)!.earned;
+    expect(part(tailored, "focus")).toBeGreaterThan(part(full, "focus"));
+    expect(part(tailored, "must")).toBe(part(full, "must")); // same skills section
   });
 
   it("an uploaded two-column file scores lower on parseability than our templates", () => {

@@ -83,7 +83,7 @@ export const matchUser = inngest.createFunction(
   {
     id: "match-user",
     triggers: [{ event: EVENTS.jobsMatchUser }],
-    debounce: { key: "event.data.userId", period: "10s" },
+    debounce: { key: "event.data.userId", period: "3s" },
     concurrency: { limit: 3 },
     onFailure: async ({ event }) => {
       const d = event.data.event.data as { userId?: string };

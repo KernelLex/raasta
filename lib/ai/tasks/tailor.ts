@@ -6,8 +6,8 @@ import { runAI } from "../run";
 import { UNTRUSTED_NOTE, wrapUntrusted } from "../untrusted";
 
 /**
- * tailor_resume, trim_to_one_page, apply_critique_fixes (BUILD.md §8.1, §8.5, §10.3).
- * All three return the same shape. Vault items use short ids (E1, E1.B2, P1.B1) to save tokens;
+ * tailor_resume and apply_critique_fixes (BUILD.md §8.1, §8.5, §10.3). The fit to one page is deterministic (D-031).
+ * Vault items use short ids (E1, E1.B2, P1.B1) to save tokens;
  * lib/resume/assemble.ts maps them back to real ids before the provenance check.
  */
 const outBullet = z.object({ text: z.string(), source_bullet_ids: z.array(z.string()) });
@@ -16,7 +16,6 @@ export const tailorOutputSchema = z.object({
   skills: z.array(z.object({ group: z.string(), items: z.array(z.string()) })),
   experience: z.array(z.object({ id: z.string(), bullets: z.array(outBullet) })),
   projects: z.array(z.object({ id: z.string(), tech: z.array(z.string()), bullets: z.array(outBullet) })),
-  keyword_coverage: z.array(z.string()),
   missing_requirements: z.array(z.string()),
 });
 export type TailorOutput = z.infer<typeof tailorOutputSchema>;
@@ -65,17 +64,19 @@ REQUIREMENTS (parsed from the job), CANDIDATES (pre-ranked vault items to use), 
 HARD RULES
 1. Every bullet you output must list source_bullet_ids from VAULT (e.g. "E1.B2") it is derived from, and only from the SAME item it sits under.
 2. You may reword, merge, reorder, and foreground the job's keywords ONLY when the cited sources support them
-   (alias mapping is fine, e.g. Postgres→PostgreSQL).
-3. You must NOT add numbers, tools, technologies, employers, titles, dates, degrees, or outcomes absent from the cited sources.
-   Keep every number exactly as the source states it.
+   (alias mapping is fine, e.g. Postgres→PostgreSQL). For a PROJECT bullet, that project's own tech list in VAULT also counts
+   as a source: name the tech the job asks for in the bullet about the work that used it.
+3. You must NOT add numbers, tools, technologies, employers, titles, dates, degrees, or outcomes absent from the cited sources
+   (and, for a project, its tech list). Keep every number exactly as the source states it.
 4. Bullets: strong verb first (past tense; present tense for a current role), impact first, at most 28 words.
 5. Summary: 2–3 lines, no first person, no clichés ("passionate", "hardworking", "go-getter"). Only facts from VAULT.
 6. Skills: only VAULT skills, listed project tech, and SHOWN IN EXPERIENCE skills, grouped (e.g. Languages, Backend, Cloud & DevOps),
    most relevant to the job first. When the job asks for a SHOWN IN EXPERIENCE skill, list it and foreground it in the bullet that shows it.
 7. Respect CONSTRAINTS: use only the CANDIDATES items, in the given order, with at most max_bullets bullets each.
    A project's tech may only list technologies from that project's tech in VAULT.
-Return the JSON, plus keyword_coverage (job keywords your resume now covers) and missing_requirements
-(requirements the candidate lacks — list them honestly, never fake them).
+8. Aim every item at this job: within each item put first the bullets that show what REQUIREMENTS ask for, and make each
+   REQUIREMENTS skill the sources support appear, in the job's wording, in at least one bullet.
+Return the JSON, plus missing_requirements (requirements the candidate lacks — list them honestly, never fake them).
 ${UNTRUSTED_NOTE}`;
 
 const system = (vault: string, extra = "") => `${TAILOR_SYSTEM}${extra}\n\nVAULT\n${vault}`;
@@ -100,35 +101,23 @@ export function runTailor(vault: string, message: string, userId: string, deps: 
   return runAI({ task: "tailor_resume", userId, schema: tailorOutputSchema, request: { system: system(vault), cacheSystem: true, messages: [{ role: "user", content: message }] } }, deps);
 }
 
-export function runTrim(vault: string, currentJson: string, overflow: string, userId: string, deps: RunDeps) {
-  return runAI(
-    {
-      task: "trim_to_one_page",
-      userId,
-      schema: tailorOutputSchema,
-      request: {
-        system: system(vault),
-        cacheSystem: true,
-        messages: [
-          {
-            role: "user",
-            content: `This tailored resume is longer than one page (${overflow}). Make it fit on ONE page:
-first drop the least relevant bullets (keep at least 1 per item), then shorten long bullets. Do not add anything new.
-Keep source_bullet_ids exactly right. Same rules as before.\n\nCURRENT RESUME JSON:\n${currentJson}`,
-          },
-        ],
-      },
-    },
-    deps,
-  );
-}
+/**
+ * The recruiter fix pass returns only what it changes (a patch), not the whole resume again: about a tenth of the
+ * tokens, so a few seconds instead of ~17 s. lib/resume/assemble.ts applyFixPatch() puts it into the doc, and the
+ * result goes through checkProvenance() like every other version.
+ */
+export const fixPatchSchema = z.object({
+  summary: z.string().nullable(),
+  bullets: z.array(z.object({ id: z.string(), text: z.string(), source_bullet_ids: z.array(z.string()) })),
+});
+export type FixPatch = z.infer<typeof fixPatchSchema>;
 
 export function runApplyFixes(vault: string, currentJson: string, issues: string, userId: string, deps: RunDeps) {
   return runAI(
     {
       task: "apply_critique_fixes",
       userId,
-      schema: tailorOutputSchema,
+      schema: fixPatchSchema,
       request: {
         system: system(vault),
         cacheSystem: true,
@@ -136,8 +125,10 @@ export function runApplyFixes(vault: string, currentJson: string, issues: string
           {
             role: "user",
             content: `A recruiter reviewed this tailored resume. Apply the fixes that are possible WITHOUT adding facts that aren't in VAULT.
-Skip any fix that would need experience, tools or numbers the candidate doesn't have. Keep the same items, the same or fewer bullets,
-and correct source_bullet_ids.\n\nISSUES:\n${issues}\n\nCURRENT RESUME JSON:\n${currentJson}`,
+Skip any fix that would need experience, tools or numbers the candidate doesn't have.
+Return ONLY what you change: "summary" (the new summary, or null to keep it) and "bullets" (each bullet you rewrite: its id from
+CURRENT RESUME, e.g. "b3", the new text, and its source_bullet_ids from VAULT under the same rules). Leave out bullets you keep as they are.
+\nISSUES:\n${issues}\n\nCURRENT RESUME JSON:\n${currentJson}`,
           },
         ],
       },

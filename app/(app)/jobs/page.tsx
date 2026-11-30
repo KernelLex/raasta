@@ -1,6 +1,7 @@
 import { Briefcase, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { after } from "next/server";
 import { EmptyState } from "@/components/app/empty-state";
 import { PageHeader } from "@/components/app/page-header";
 import { JobCard } from "@/components/jobs/job-card";
@@ -52,8 +53,12 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const lastSeen = profile?.last_seen_feed_at ? new Date(profile.last_seen_feed_at).getTime() : null;
   const isNew = (iso: string | null) => lastSeen !== null && iso !== null && new Date(iso).getTime() > lastSeen;
   const newCount = rows.filter((r) => isNew(r.job.first_seen_at)).length;
-  // "New since your last visit" is relative to the previous visit (BUILD.md §9.5).
-  if (!f.page) await supabase.from("profiles").update({ last_seen_feed_at: new Date().toISOString() }).eq("id", user.id);
+  // "New since your last visit" is relative to the previous visit (BUILD.md §9.5). The stamp starts now, while the
+  // session is readable (Server Components can't read cookies inside after()), and doesn't hold up the page.
+  if (!f.page) {
+    const stamp = Promise.resolve(supabase.from("profiles").update({ last_seen_feed_at: new Date().toISOString() }).eq("id", user.id));
+    after(() => stamp);
+  }
 
   const keep = (extra: Record<string, string | undefined>) => {
     const p = new URLSearchParams();

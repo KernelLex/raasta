@@ -54,7 +54,6 @@ describe("assembleDoc", () => {
         { id: "E2", bullets: [] },
       ],
       projects: [],
-      keyword_coverage: [],
       missing_requirements: [],
     };
     const doc = assembleDoc(out, d, sel, ids);

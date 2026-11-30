@@ -47,10 +47,11 @@ export const ROUTES = {
   career_fit: careful(8_000),
   jd_extract: haiku(4_000),
   skill_normalize: haiku(2_000),
-  tailor_resume: careful(16_000, { structured: "prompt" }),
-  trim_to_one_page: careful(12_000, { structured: "prompt" }),
-  recruiter_critique: { ...grok(4_000), fallback: careful(4_000) },
-  apply_critique_fixes: careful(16_000, { structured: "prompt" }),
+  // Speed (D-031): low effort on the tailoring chain. Most of its wait was hidden thinking; provenance is checked
+  // in code, and the fit to one page is deterministic (no AI trim pass).
+  tailor_resume: haiku(16_000, { structured: "prompt" }),
+  recruiter_critique: { ...grok(4_000), fallback: haiku(4_000) },
+  apply_critique_fixes: haiku(6_000, { structured: "prompt" }), // a patch of changed bullets, not the whole resume
   job_match_explain: haiku(1_500),
   market_pulse: {
     ...grok(4_000, { tools: ["web_search", "x_search"], maxToolUses: 3 }),
@@ -61,7 +62,7 @@ export const ROUTES = {
   learning_roadmap: haiku(8_000, { tools: ["web_search"], maxToolUses: 5, effort: "medium" }),
   external_job_fetch: haiku(8_000, { tools: ["web_fetch"], maxToolUses: 2 }),
   external_job_parse: haiku(8_000),
-  application_answers: haiku(3_000, { effort: "medium" }),
+  application_answers: haiku(3_000),
   cover_letter: careful(4_000),
   cold_email: careful(2_000),
   linkedin_note: careful(1_000),
@@ -73,7 +74,7 @@ export const ROUTES = {
     // Haiku + web search: a shared, cached brief for about 4¢ instead of ~15¢ (D-020).
     fallback: haiku(8_000, { tools: ["web_search"], maxToolUses: 4, effort: "medium" }),
   },
-  interview_prep: careful(10_000, { structured: "prompt" }),
+  interview_prep: haiku(10_000, { structured: "prompt" }),
   // Fast, per-answer feedback; the better version is checked against the vault (D-020).
   interview_feedback: haiku(3_000, { effort: "medium" }),
   github_project_draft: haiku(2_000),

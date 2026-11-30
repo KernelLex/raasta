@@ -6,7 +6,9 @@ import { emptyDraft } from "@/lib/vault/draft";
 
 /**
  * JD-specific ATS score, 0–100 (BUILD.md §11.2). Deterministic: recomputed instantly on every edit.
- * must-haves 40 · nice-to-haves 15 · title 10 · experience 10 · keyword placement 10 · parseability 15.
+ * must-haves 35 · nice-to-haves 10 · title 10 · experience 10 · keyword placement 10 · focus 10 · parseability 15.
+ * Focus (D-031) is what tailoring changes: coverage only asks whether a skill appears anywhere, so the full master
+ * resume (every skill, every bullet) always matched a tailored one and "before → after" never moved.
  */
 export type JobForScore = {
   title: string;
@@ -50,8 +52,8 @@ export function atsScore(doc: ResumeDoc, job: JobForScore, opts: { parseability?
 
   const mustHit = must.filter(has);
   const niceHit = nice.filter(has);
-  const mustPts = must.length ? (40 * mustHit.length) / must.length : 20;
-  const nicePts = nice.length ? (15 * niceHit.length) / nice.length : 7.5;
+  const mustPts = must.length ? (35 * mustHit.length) / must.length : 17.5;
+  const nicePts = nice.length ? (10 * niceHit.length) / nice.length : 5;
 
   // Title: same role family, plus word overlap with the headline or latest title.
   const docTitles = [doc.basics.headline ?? "", doc.experience[0]?.title ?? ""].filter(Boolean);
@@ -74,6 +76,16 @@ export function atsScore(doc: ResumeDoc, job: JobForScore, opts: { parseability?
   const covered = [...mustHit, ...niceHit];
   const placementPts = covered.length ? (10 * covered.filter((s) => inBullets.has(skillKey(s))).length) / covered.length : 5;
 
+  // Focus: the share of points that show something this job asks for (a project's tech counts for its points).
+  // A focused one-page resume gets full marks from 60% up; a resume full of unrelated points scores low.
+  const wantedKeys = new Set([...must, ...nice].map(skillKey));
+  const points = [
+    ...doc.experience.flatMap((e) => e.bullets.map((b) => findSkillsInText(b.text))),
+    ...doc.projects.flatMap((p) => p.bullets.map((b) => [...findSkillsInText(b.text), ...p.tech.map(canon)])),
+  ];
+  const relevant = points.filter((skills) => skills.some((s) => wantedKeys.has(skillKey(s)))).length;
+  const focusPts = wantedKeys.size && points.length ? 10 * Math.min(1, relevant / points.length / 0.6) : 5;
+
   let parsePts = 15;
   if (opts.parseability) {
     const p = scoreResume({ draft: emptyDraft(), parseability: opts.parseability, demandSkills: null, rubric: null }).parts.find((x) => x.key === "parseability");
@@ -81,11 +93,12 @@ export function atsScore(doc: ResumeDoc, job: JobForScore, opts: { parseability?
   }
 
   const parts: AtsPart[] = [
-    { key: "must", label: "Must-have skills", max: 40, earned: r1(mustPts) },
-    { key: "nice", label: "Nice-to-have skills", max: 15, earned: r1(nicePts) },
+    { key: "must", label: "Must-have skills", max: 35, earned: r1(mustPts) },
+    { key: "nice", label: "Nice-to-have skills", max: 10, earned: r1(nicePts) },
     { key: "title", label: "Title match", max: 10, earned: r1(titlePts) },
     { key: "experience", label: "Experience level", max: 10, earned: r1(expPts) },
     { key: "placement", label: "Keywords in your points", max: 10, earned: r1(placementPts) },
+    { key: "focus", label: "Focused on this job", max: 10, earned: r1(focusPts) },
     { key: "parseability", label: "Readable by hiring systems", max: 15, earned: r1(parsePts) },
   ];
 

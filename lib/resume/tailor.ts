@@ -1,10 +1,10 @@
 import type { RunDeps } from "@/lib/ai/run";
 import { runRecruiterCritique, type Critique } from "@/lib/ai/tasks/recruiter-critique";
-import { buildIdMap, runApplyFixes, runTailor, runTrim, tailorUserMessage, vaultForPrompt, type TailorJob } from "@/lib/ai/tasks/tailor";
+import { buildIdMap, runApplyFixes, runTailor, tailorUserMessage, vaultForPrompt, type TailorJob } from "@/lib/ai/tasks/tailor";
 import { atsScore, type AtsResult } from "@/lib/scoring/ats-score";
 import type { ParseabilityFlags } from "@/lib/scoring/resume-score";
 import type { VaultDraft } from "@/lib/vault/draft";
-import { assembleDoc, deterministicTrimStep, docToPromptJson, selectionFromDoc } from "./assemble";
+import { applyFixPatch, assembleDoc, deterministicTrimStep, docToPromptJson } from "./assemble";
 import { masterResume, resumeToText } from "./master";
 import { checkProvenance } from "./provenance";
 import { lastPageFill, pageCount, renderDocx, renderPdf, selfTestPdf } from "./render";
@@ -43,7 +43,21 @@ export type TailorResult = {
   costUsd: number;
 };
 
-const MAX_AI_TRIMS = 3;
+type Checked = ReturnType<typeof checkProvenance>;
+
+/** Renders the doc and drops its least relevant bullets until it fits on one page (deterministic, no AI). */
+async function fitOnePage(checked: Checked, vault: VaultDraft, template: TemplateName): Promise<{ checked: Checked; pdf: Uint8Array; pages: number }> {
+  let pdf = await renderPdf(checked.doc, template);
+  let pages = await pageCount(pdf);
+  while (pages > 1) {
+    const next = deterministicTrimStep(checked.doc);
+    if (!next) break;
+    checked = checkProvenance(next, vault);
+    pdf = await renderPdf(checked.doc, template);
+    pages = await pageCount(pdf);
+  }
+  return { checked, pdf, pages };
+}
 
 export async function runTailorPipeline(input: TailorInput, deps: { run: RunDeps; progress?: (pct: number, msg: string) => Promise<void> }): Promise<TailorResult> {
   const progress = deps.progress ?? (async () => {});
@@ -51,7 +65,7 @@ export async function runTailorPipeline(input: TailorInput, deps: { run: RunDeps
   let cost = 0;
 
   await progress(10, "Picking your most relevant experience…");
-  let sel = selectCandidates(vault, { title: job.title, req: job.req }, { pinned: input.pinned, excluded: input.excluded, template });
+  const sel = selectCandidates(vault, { title: job.title, req: job.req }, { pinned: input.pinned, excluded: input.excluded, template });
   const ids = buildIdMap(vault);
   const vaultText = vaultForPrompt(vault, ids);
   const constraints = `one A4 page (${template} template); India/US/UK conventions: no photo, no date of birth, no marital status${vault.experiences.length === 0 ? "; fresher: education and projects matter most" : ""}`;
@@ -64,63 +78,41 @@ export async function runTailorPipeline(input: TailorInput, deps: { run: RunDeps
   const removed = [...checked.removed];
 
   // ── One page ──
+  // Code drops the least relevant bullets (they're ranked) until it fits: an AI trim pass cost ~13 s a round.
   await progress(45, "Fitting it on one page…");
-  let pdf = await renderPdf(checked.doc, template);
-  let pages = await pageCount(pdf);
-  for (let i = 0; i < MAX_AI_TRIMS && pages > 1; i++) {
-    sel = selectionFromDoc(checked.doc, sel);
-    const trimmed = await runTrim(vaultText, docToPromptJson(checked.doc, ids), `${pages} pages`, userId, deps.run);
-    cost += trimmed.costUsd;
-    checked = checkProvenance(assembleDoc(trimmed.output, vault, sel, ids), vault);
-    removed.push(...checked.removed);
-    pdf = await renderPdf(checked.doc, template);
-    pages = await pageCount(pdf);
-  }
-  while (pages > 1) {
-    const next = deterministicTrimStep(checked.doc);
-    if (!next) break;
-    checked = checkProvenance(next, vault);
-    pdf = await renderPdf(checked.doc, template);
-    pages = await pageCount(pdf);
-  }
+  const firstFit = await fitOnePage(checked, vault, template);
+  checked = firstFit.checked;
+  let pdf = firstFit.pdf;
+  let pages = firstFit.pages;
 
-  await progress(60, "Checking it reads cleanly…");
+  // ── Recruiter critique (runs while the PDF is checked) → fix pass ──
+  await progress(60, "Getting a recruiter's view…");
+  const critiqueRun = runRecruiterCritique(
+    { resumeText: resumeToText(checked.doc, { includeContact: false }), title: job.title, company: job.company, country: job.country ?? "India", req: job.req },
+    userId,
+    deps.run,
+  ).then(
+    (c) => c,
+    () => null, // critique is advice; the resume is still usable without it
+  );
   let selfTest = await selfTestPdf(pdf, checked.doc);
   const shownSkills = vaultSkills(vault).shown;
   const atsBefore = atsScore(masterResume(vault), job, { parseability: input.masterParseability, vaultSkills: shownSkills });
   let atsAfter = atsScore(checked.doc, job, { vaultSkills: shownSkills });
-
-  // ── Recruiter critique → fix pass ──
-  await progress(70, "Getting a recruiter's view…");
-  let critique: Critique | null = null;
+  const c = await critiqueRun;
+  if (c) cost += c.costUsd;
+  const critique: Critique | null = c?.output ?? null;
   let fixesApplied = false;
-  try {
-    const c = await runRecruiterCritique(
-      { resumeText: resumeToText(checked.doc, { includeContact: false }), title: job.title, company: job.company, country: job.country ?? "India", req: job.req },
-      userId,
-      deps.run,
-    );
-    cost += c.costUsd;
-    critique = c.output;
-  } catch {
-    critique = null; // critique is advice; the resume is still usable without it
-  }
 
   const actionable = critique?.issues.filter((i) => i.severity !== "low") ?? [];
   if (actionable.length) {
-    await progress(82, "Applying the recruiter's fixes…");
+    await progress(80, "Applying the recruiter's fixes…");
     const fixed = await runApplyFixes(vaultText, docToPromptJson(checked.doc, ids), actionable.map((i) => `- [${i.target_id}] (${i.severity}) ${i.problem} → ${i.fix}`).join("\n"), userId, deps.run);
     cost += fixed.costUsd;
-    let candidate = checkProvenance(assembleDoc(fixed.output, vault, selectionFromDoc(checked.doc, sel), ids), vault);
-    let candidatePdf = await renderPdf(candidate.doc, template);
-    let candidatePages = await pageCount(candidatePdf);
-    while (candidatePages > 1) {
-      const next = deterministicTrimStep(candidate.doc);
-      if (!next) break;
-      candidate = checkProvenance(next, vault);
-      candidatePdf = await renderPdf(candidate.doc, template);
-      candidatePages = await pageCount(candidatePdf);
-    }
+    const fit = await fitOnePage(checkProvenance(applyFixPatch(checked.doc, fixed.output, ids), vault), vault, template);
+    const candidate = fit.checked;
+    const candidatePdf = fit.pdf;
+    const candidatePages = fit.pages;
     const candidateAts = atsScore(candidate.doc, job, { vaultSkills: shownSkills });
     const candidateTest = await selfTestPdf(candidatePdf, candidate.doc);
     // Keep the fixes only if they don't make things worse.

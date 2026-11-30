@@ -33,9 +33,10 @@ const linkCls = "inline-flex items-center gap-1 text-meta text-primary hover:und
 export default async function DashboardPage() {
   const user = await requireUser();
   const supabase = await createClient();
-  const { score, draft, prefs, empty, prefsSaved } = await loadResumeScore(supabase, user.id);
-  const [top, { data: followUps }, { data: apps }, demand, matching] = await Promise.all([
-    prefsSaved ? loadFeed(supabase, user.id, feedFiltersSchema.parse({}), 8) : null,
+  // Everything that doesn't need the vault or preferences starts alongside the resume score.
+  const [{ score, draft, prefs, empty, prefsSaved }, feed, { data: followUps }, { data: apps }, matching] = await Promise.all([
+    loadResumeScore(supabase, user.id),
+    loadFeed(supabase, user.id, feedFiltersSchema.parse({}), 8),
     supabase
       .from("applications")
       .select("id, company, role, next_action_at, jobs(title, company)")
@@ -45,9 +46,10 @@ export default async function DashboardPage() {
       .order("next_action_at")
       .limit(2),
     supabase.from("applications").select("id, status, applied_at, updated_at, company, role, jobs(title, company)").eq("user_id", user.id).order("updated_at", { ascending: false }),
-    prefsSaved && prefs.target_titles.length && prefs.countries.length ? loadDemand(supabase, { titles: prefs.target_titles, country: prefs.countries[0], city: prefs.cities[0], vault: draft }, 6) : [],
     pendingMatchTask(supabase, user.id),
   ]);
+  const top = prefsSaved ? feed : null;
+  const demand = prefsSaved && prefs.target_titles.length && prefs.countries.length ? await loadDemand(supabase, { titles: prefs.target_titles, country: prefs.countries[0], city: prefs.cities[0], vault: draft }, 6) : [];
   const firstName = greetingName(draft.basics.full_name || user.fullName);
 
   const steps: { href: string; label: string }[] = [];

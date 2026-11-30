@@ -1,4 +1,4 @@
-import type { IdMap, TailorOutput } from "@/lib/ai/tasks/tailor";
+import type { FixPatch, IdMap, TailorOutput } from "@/lib/ai/tasks/tailor";
 import type { VaultDraft } from "@/lib/vault/draft";
 import { fixedParts, groupSkills, sectionOrder } from "./master";
 import type { ResumeDoc } from "./schema";
@@ -55,6 +55,25 @@ export function docToPromptJson(doc: ResumeDoc, ids: IdMap): string {
     experience: doc.experience.map((e) => ({ id: s(e.id), bullets: e.bullets.map((b) => ({ id: b.id, text: b.text, source_bullet_ids: b.source_bullet_ids.map(s) })) })),
     projects: doc.projects.map((p) => ({ id: s(p.id), tech: p.tech, bullets: p.bullets.map((b) => ({ id: b.id, text: b.text, source_bullet_ids: b.source_bullet_ids.map(s) })) })),
   });
+}
+
+/**
+ * Puts the recruiter fix pass into a doc: the bullets it rewrote (by doc bullet id) and the summary if it gave one.
+ * Ids it doesn't know are ignored; everything else stays as it was. The caller re-runs checkProvenance().
+ */
+export function applyFixPatch(doc: ResumeDoc, patch: FixPatch, ids: IdMap): ResumeDoc {
+  const real = (id: string) => ids.toReal.get(id) ?? id;
+  const byId = new Map(patch.bullets.filter((b) => b.text.trim()).map((b) => [b.id, b]));
+  const fix = <B extends ResumeDoc["experience"][number]["bullets"][number]>(b: B): B => {
+    const p = byId.get(b.id);
+    return p ? { ...b, text: p.text.trim(), source_bullet_ids: p.source_bullet_ids.length ? p.source_bullet_ids.map(real) : b.source_bullet_ids } : b;
+  };
+  return {
+    ...doc,
+    summary: patch.summary?.trim() ? patch.summary.trim() : doc.summary,
+    experience: doc.experience.map((e) => ({ ...e, bullets: e.bullets.map(fix) })),
+    projects: doc.projects.map((p) => ({ ...p, bullets: p.bullets.map(fix) })),
+  };
 }
 
 /** Selection that matches what a doc actually contains (so a trim pass can't add items back). */

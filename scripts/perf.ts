@@ -33,7 +33,9 @@ async function main() {
     const cookie = (await page.context().cookies()).map((c) => `${c.name}=${c.value}`).join("; ");
     await browser.close();
 
-    for (const path of ["/jobs", "/dashboard", "/jobs?setup=remote", "/"]) {
+    const { data: top } = await admin.from("job_matches").select("job_id").eq("user_id", u.user.id).order("score", { ascending: false }).limit(1).maybeSingle();
+    const pages = ["/dashboard", "/jobs", "/jobs?setup=remote", ...(top ? [`/jobs/${top.job_id}`, `/jobs/${top.job_id}/apply`] : []), "/resumes", "/applications", "/interview", "/insights", "/score", "/vault", "/settings", "/"];
+    for (const path of pages) {
       const times: number[] = [];
       for (let i = 0; i < 6; i++) {
         const t = performance.now();
